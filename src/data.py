@@ -13,13 +13,27 @@ from src import config
 RAW_COLUMNS = {
     "sensor_id",
     "location",
+    "lat",
+    "lon",
     "timestamp",
     "value_type",
     "value",
 }
 
+# Coordinates are rounded to this many decimals (about 100 m) to decide whether
+# two sensors sit at the same place.
+COLOCATION_DECIMALS = 3
 
-def _prepare_readings(frame: pd.DataFrame, source: str | Path) -> pd.DataFrame:
+
+def _prepare_readings(
+    frame: pd.DataFrame, source: str | Path, max_valid: float = config.PM25_MAX_VALID
+) -> pd.DataFrame:
+    """Keep valid PM2.5 readings.
+
+    Rules: value type is P2; the value is numeric and finite; 0 <= value <=
+    ``max_valid`` (``config.PM25_MAX_VALID``, the sensor's effective range); the
+    timestamp parses. Timestamps are converted to Accra time before the date is set.
+    """
     missing = RAW_COLUMNS.difference(frame.columns)
     if missing:
         raise ValueError(f"{source} is missing required columns: {sorted(missing)}")
@@ -28,7 +42,10 @@ def _prepare_readings(frame: pd.DataFrame, source: str | Path) -> pd.DataFrame:
     ].copy()
     readings["pm25"] = pd.to_numeric(readings["value"], errors="coerce")
     readings = readings.loc[
-        readings["pm25"].notna() & np.isfinite(readings["pm25"]) & (readings["pm25"] >= 0)
+        readings["pm25"].notna()
+        & np.isfinite(readings["pm25"])
+        & (readings["pm25"] >= 0)
+        & (readings["pm25"] <= max_valid)
     ].copy()
     readings["timestamp"] = pd.to_datetime(readings["timestamp"], utc=True, errors="coerce")
     readings = readings.loc[readings["timestamp"].notna()].copy()
@@ -36,7 +53,62 @@ def _prepare_readings(frame: pd.DataFrame, source: str | Path) -> pd.DataFrame:
     readings["site"] = readings["sensor_id"].astype("string")
     readings["date"] = readings["timestamp"].dt.date
     readings["hour"] = readings["timestamp"].dt.floor("h")
-    return readings[["site", "location", "timestamp", "date", "hour", "pm25"]]
+    readings["lat"] = pd.to_numeric(readings["lat"], errors="coerce")
+    readings["lon"] = pd.to_numeric(readings["lon"], errors="coerce")
+    return readings[["site", "location", "lat", "lon", "timestamp", "date", "hour", "pm25"]]
+
+
+def site_metadata(readings: pd.DataFrame) -> pd.DataFrame:
+    """Return one row per site with its location id, coordinates and co-location group.
+
+    Sites whose coordinates match after rounding to ``COLOCATION_DECIMALS`` share a
+    ``colocation_group`` named after their ids joined with "+" (e.g. "4827+4829").
+    A site on its own keeps its id as the group name. If a site reports more than
+    one position, the most common one is used.
+    """
+    required = {"site", "location", "lat", "lon"}
+    missing = required.difference(readings.columns)
+    if missing:
+        raise ValueError(f"readings is missing required columns: {sorted(missing)}")
+    columns = ["site", "location", "lat", "lon", "colocation_group"]
+    if readings.empty:
+        return pd.DataFrame(columns=columns)
+    counted = (
+        readings.groupby(["site", "location", "lat", "lon"], dropna=False)
+        .size()
+        .reset_index(name="n")
+        .sort_values(["site", "n"], ascending=[True, False])
+    )
+    sites = counted.drop_duplicates("site").drop(columns="n").reset_index(drop=True)
+    key = (
+        sites["lat"].round(COLOCATION_DECIMALS).astype(str)
+        + ","
+        + sites["lon"].round(COLOCATION_DECIMALS).astype(str)
+    )
+    names = sites.groupby(key)["site"].transform(lambda s: "+".join(sorted(s.astype(str))))
+    sites["colocation_group"] = names
+    return sites[columns].sort_values("site").reset_index(drop=True)
+
+
+def merge_colocated(daily: pd.DataFrame, sites: pd.DataFrame) -> pd.DataFrame:
+    """Average co-located sensors into one row per co-location group and day.
+
+    ``pm25_mean`` is the mean of the sensors' valid daily means (empty only when no
+    sensor in the group has a valid mean that day). ``n_readings`` is summed and
+    ``n_hours`` is the best coverage among the group's sensors. ``site`` becomes the
+    group name, so a sensor with no neighbour keeps its own id.
+    """
+    groups = sites.set_index(sites["site"].astype(str))["colocation_group"]
+    unknown = set(daily["site"].astype(str)).difference(groups.index)
+    if unknown:
+        raise ValueError(f"sites has no row for: {sorted(unknown)}")
+    merged = daily.assign(site=daily["site"].astype(str).map(groups))
+    out = merged.groupby(["site", "date"], as_index=False).agg(
+        pm25_mean=("pm25_mean", "mean"),
+        n_readings=("n_readings", "sum"),
+        n_hours=("n_hours", "max"),
+    )
+    return out.sort_values(["site", "date"]).reset_index(drop=True)
 
 
 def load_raw(paths: Iterable[str | Path]) -> pd.DataFrame:
@@ -102,8 +174,15 @@ def build_daily_file(
     raw_paths: Iterable[str | Path],
     output_path: str | Path | None = None,
     min_hours: int = config.DAILY_MIN_HOURS,
+    merge_sites: bool = config.MERGE_COLOCATED_SENSORS,
+    sites_path: str | Path | None = None,
 ) -> pd.DataFrame:
-    """Build and optionally write the shared daily PM2.5 data contract."""
+    """Build and optionally write the shared daily PM2.5 data contract.
+
+    ``sites_path`` (default: ``sites.csv`` next to ``output_path``) receives one row
+    per sensor with its coordinates and co-location group. With ``merge_sites``,
+    co-located sensors are averaged into one site (see ``merge_colocated``).
+    """
     if min_hours < 1 or min_hours > 24:
         raise ValueError("min_hours must be between 1 and 24")
     paths = list(raw_paths)
@@ -113,6 +192,7 @@ def build_daily_file(
     # Reduce each raw chunk to site-hour summaries before combining months.
     # This keeps the full multi-gigabyte archive out of memory.
     hourly_parts = []
+    site_parts = []
     columns = sorted(RAW_COLUMNS)
     for path in paths:
         for chunk in pd.read_csv(
@@ -121,6 +201,11 @@ def build_daily_file(
             readings = _prepare_readings(chunk, path)
             if readings.empty:
                 continue
+            site_parts.append(
+                readings.groupby(["site", "location", "lat", "lon"], dropna=False)
+                .size()
+                .reset_index(name="n")
+            )
             hourly_parts.append(
                 readings.groupby(["site", "date", "hour"], as_index=False).agg(
                     total=("pm25", "sum"), n_readings=("pm25", "count")
@@ -139,8 +224,29 @@ def build_daily_file(
         daily = _complete_daily(observed, min_hours)
     else:
         daily = _complete_daily(pd.DataFrame(), min_hours)
+
+    if site_parts:
+        counts = (
+            pd.concat(site_parts, ignore_index=True)
+            .groupby(["site", "location", "lat", "lon"], dropna=False, as_index=False)["n"]
+            .sum()
+        )
+        # Most common position per site, weighted by reading counts across chunks.
+        best = counts.sort_values(["site", "n"], ascending=[True, False]).drop_duplicates("site")
+        sites = site_metadata(best.drop(columns="n"))
+    else:
+        sites = site_metadata(pd.DataFrame(columns=["site", "location", "lat", "lon"]))
+    if merge_sites and not daily.empty:
+        daily = merge_colocated(daily, sites)
+
     if output_path is not None:
         path = Path(output_path)
         path.parent.mkdir(parents=True, exist_ok=True)
         daily.to_csv(path, index=False, date_format="%Y-%m-%d")
+        if sites_path is None:
+            sites_path = path.parent / "sites.csv"
+    if sites_path is not None:
+        sites_file = Path(sites_path)
+        sites_file.parent.mkdir(parents=True, exist_ok=True)
+        sites.to_csv(sites_file, index=False)
     return daily

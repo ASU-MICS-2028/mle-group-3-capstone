@@ -46,3 +46,81 @@ def test_daily_aggregate_has_one_row_per_date_and_blanks_low_coverage():
     assert pd.isna(daily.loc[1, "pm25_mean"])
     assert daily.loc[1, "n_readings"] == 0
     assert pd.isna(daily.loc[2, "pm25_mean"])
+
+
+def test_load_raw_drops_readings_above_the_sensor_range(tmp_path):
+    from src import config
+
+    path = tmp_path / "source.csv"
+    path.write_text(
+        "sensor_id;sensor_type;location;lat;lon;timestamp;value_type;value\n"
+        f"7;pms5003;11;5.6;-0.2;2024-02-01T10:00:00Z;P2;{config.PM25_MAX_VALID}\n"
+        f"7;pms5003;11;5.6;-0.2;2024-02-01T10:01:00Z;P2;{config.PM25_MAX_VALID + 0.1}\n"
+        "7;pms5003;11;5.6;-0.2;2024-02-01T10:02:00Z;P2;999.9\n",
+        encoding="utf-8",
+    )
+
+    readings = load_raw([path])
+
+    assert readings["pm25"].tolist() == [config.PM25_MAX_VALID]
+
+
+def test_site_metadata_groups_sensors_at_the_same_coordinates():
+    from src.data import site_metadata
+
+    readings = pd.DataFrame(
+        {
+            "site": ["a", "b", "c", "a"],
+            "location": [1, 2, 3, 1],
+            "lat": [5.6511, 5.6512, 5.568, 5.6511],
+            "lon": [-0.186, -0.186, -0.206, -0.186],
+        }
+    )
+
+    sites = site_metadata(readings)
+
+    assert sites["site"].tolist() == ["a", "b", "c"]
+    assert sites["colocation_group"].tolist() == ["a+b", "a+b", "c"]
+
+
+def test_merge_colocated_averages_valid_means_and_keeps_lone_sites():
+    from src.data import merge_colocated
+
+    day1, day2 = pd.Timestamp("2024-01-01").date(), pd.Timestamp("2024-01-02").date()
+    daily = pd.DataFrame(
+        {
+            "site": ["a", "b", "c", "a", "b"],
+            "date": [day1, day1, day1, day2, day2],
+            "pm25_mean": [10.0, 20.0, 50.0, float("nan"), 30.0],
+            "n_readings": [100, 120, 90, 5, 110],
+            "n_hours": [20, 22, 19, 2, 21],
+        }
+    )
+    sites = pd.DataFrame({"site": ["a", "b", "c"], "colocation_group": ["a+b", "a+b", "c"]})
+
+    merged = merge_colocated(daily, sites)
+
+    assert merged["site"].tolist() == ["a+b", "a+b", "c"]
+    assert merged["pm25_mean"].tolist() == [15.0, 30.0, 50.0]
+    assert merged["n_readings"].tolist() == [220, 115, 90]
+    assert merged["n_hours"].tolist() == [22, 21, 19]
+
+
+def test_build_daily_file_writes_sites_and_can_merge(tmp_path):
+    from src.data import build_daily_file
+
+    rows = ["sensor_id;sensor_type;location;lat;lon;timestamp;value_type;value"]
+    for sensor, value in [("1", 10), ("2", 30), ("3", 40)]:
+        lat, lon = ("5.651", "-0.186") if sensor != "3" else ("5.568", "-0.206")
+        for hour in range(2):
+            rows.append(f"{sensor};pms5003;{sensor};{lat};{lon};2024-01-01T{hour:02d}:10:00Z;P2;{value}")
+    path = tmp_path / "2024-01_sensor_data_archive.csv"
+    path.write_text("\n".join(rows) + "\n", encoding="utf-8")
+
+    separate = build_daily_file([path], tmp_path / "out" / "daily.csv", min_hours=2)
+    merged = build_daily_file([path], None, min_hours=2, merge_sites=True)
+
+    sites = pd.read_csv(tmp_path / "out" / "sites.csv", dtype={"site": str})
+    assert sites["colocation_group"].tolist() == ["1+2", "1+2", "3"]
+    assert sorted(separate["site"]) == ["1", "2", "3"]
+    assert dict(zip(merged["site"], merged["pm25_mean"])) == {"1+2": 20.0, "3": 40.0}

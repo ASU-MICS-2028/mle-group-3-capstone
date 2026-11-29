@@ -46,8 +46,11 @@ and outputs `site,date,pm25_mean,n_readings,n_hours`. A day is currently conside
 adequate when readings cover at least 18 distinct local hours. This is a provisional
 75% coverage rule for team review; it must be agreed before final modelling. Rows for
 gaps between a sensor's first and last observed dates are retained with an empty mean.
-Negative, non-numeric, and non-finite PM2.5 readings are excluded; no unverified upper
-cut-off is applied.
+Negative, non-numeric, and non-finite PM2.5 readings are excluded, and so are readings
+above `config.PM25_MAX_VALID` (500 µg/m³, the PMS5003 sensor's effective range; provisional,
+to be confirmed in the datasheet). It also writes `data/processed/sites.csv` with each
+sensor's location id, coordinates and `colocation_group`. Sensors 4827, 4829 and 4831 share
+one position; `--merge-colocated` averages them into one site (off by default, team decision).
 
 The weather file comes from Open-Meteo's historical archive at the Accra coordinates
 in `src/config.py`. It includes daily mean temperature, mean relative humidity,

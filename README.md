@@ -100,9 +100,10 @@ The weather output columns are `date`, `temperature_mean_c`, `relative_humidity_
 
 | File | Columns or contents |
 |---|---|
-| `data/raw/YYYY-MM_sensor_data_archive.csv` | Original monthly files. The importer uses `sensor_id`, `location`, `timestamp`, `value_type`, and `value`. |
+| `data/raw/YYYY-MM_sensor_data_archive.csv` | Original monthly files. The importer uses `sensor_id`, `location`, `lat`, `lon`, `timestamp`, `value_type`, and `value`. |
 | `reports/data_completeness.csv` | Month, sensor ID, file size, row counts, date range, days with P2, and day coverage. |
-| `data/processed/daily_pm25.csv` | `site`, `date`, `pm25_mean`, `n_readings`, and `n_hours`. `site` comes from `sensor_id`. |
+| `data/processed/daily_pm25.csv` | `site`, `date`, `pm25_mean`, `n_readings`, and `n_hours`. `site` comes from `sensor_id` (or a co-location group such as `4827+4829+4831` with `--merge-colocated`). |
+| `data/processed/sites.csv` | One row per PM2.5 sensor: `site`, `location`, `lat`, `lon`, `colocation_group`. |
 | `data/processed/weather_daily.csv` | One row per Accra date, with the weather columns listed above. |
 
 The raw archive files are large. Raw and processed files are ignored by Git and are not committed.
@@ -182,13 +183,14 @@ python scripts/download_data.py --start-month 2023-09 --end-month 2024-08
 ```
 
 Add `--force` to download those files again.
-The daily builder accepts `--min-hours` if the team approves a different coverage rule.
+The daily builder accepts `--min-hours` if the team approves a different coverage rule, and
+`--merge-colocated` to average sensors that share a position into one site.
 
 The scripts make these outputs:
 
 1. `scripts/download_data.py` saves unchanged monthly files under `data/raw/`.
 2. `scripts/assess_data.py` writes `reports/data_completeness.csv`.
-3. `scripts/build_data.py` writes `data/processed/daily_pm25.csv`.
+3. `scripts/build_data.py` writes `data/processed/daily_pm25.csv` and `data/processed/sites.csv`.
 4. `scripts/download_weather.py` writes `data/processed/weather_daily.csv` for the daily PM2.5 date range.
 5. `scripts/create_eda_figures.py` writes charts under `reports/figures/`.
 
