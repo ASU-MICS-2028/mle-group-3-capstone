@@ -32,7 +32,7 @@ OPENAFRICA_DATASET_URL = (
 )
 OPENAFRICA_API_URL = "https://open.africa/api/3/action/package_show"
 
-# First continuous year with a complete Harmattan season in the current catalog.
+# Selected recent 12-month range, including a complete Nov-Feb Harmattan season.
 DEFAULT_START_MONTH = "2023-09"
 DEFAULT_END_MONTH = "2024-08"
 
