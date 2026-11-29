@@ -39,7 +39,7 @@ def test_daily_aggregate_has_one_row_per_date_and_blanks_low_coverage():
 
     daily = daily_aggregate(readings, min_hours=2)
 
-    assert list(daily.columns) == ["site", "date", "pm25_mean", "n_readings", "n_hours"]
+    assert list(daily.columns[:5]) == ["site", "date", "pm25_mean", "n_readings", "n_hours"]
     assert len(daily) == 3
     assert daily.loc[0, "pm25_mean"] == 15
     assert daily.loc[0, "n_readings"] == 2
@@ -117,10 +117,75 @@ def test_build_daily_file_writes_sites_and_can_merge(tmp_path):
     path = tmp_path / "2024-01_sensor_data_archive.csv"
     path.write_text("\n".join(rows) + "\n", encoding="utf-8")
 
-    separate = build_daily_file([path], tmp_path / "out" / "daily.csv", min_hours=2)
+    separate = build_daily_file(
+        [path], tmp_path / "out" / "daily.csv", min_hours=2, merge_sites=False
+    )
     merged = build_daily_file([path], None, min_hours=2, merge_sites=True)
 
     sites = pd.read_csv(tmp_path / "out" / "sites.csv", dtype={"site": str})
     assert sites["colocation_group"].tolist() == ["1+2", "1+2", "3"]
     assert sorted(separate["site"]) == ["1", "2", "3"]
     assert dict(zip(merged["site"], merged["pm25_mean"])) == {"1+2": 20.0, "3": 40.0}
+
+
+def _hourly_readings(site, day, values_by_hour):
+    hours = pd.to_datetime([f"{day}T{h:02d}:15:00" for h in values_by_hour]).tz_localize(
+        "Africa/Accra"
+    )
+    return pd.DataFrame(
+        {
+            "site": site,
+            "date": pd.Timestamp(day).date(),
+            "hour": hours.floor("h"),
+            "pm25": list(values_by_hour.values()),
+        }
+    )
+
+
+def test_cutoff_columns_use_only_hours_before_the_decision_hour():
+    values = {h: 10.0 for h in range(24)}
+    values.update({12: 20.0, 13: 20.0, 14: 20.0, 15: 20.0, 16: 20.0, 17: 50.0})
+    base = daily_aggregate(_hourly_readings("a", "2024-01-01", values), min_hours=18,
+                           decision_hour=18)
+    # Changing readings at or after 18:00 must not change any cut-off value.
+    later = {**values, **{h: 400.0 for h in range(18, 24)}}
+    changed = daily_aggregate(_hourly_readings("a", "2024-01-01", later), min_hours=18,
+                              decision_hour=18)
+
+    row = base.iloc[0]
+    assert row["n_hours_to_cutoff"] == 18
+    assert row["pm25_to_cutoff"] == (12 * 10 + 5 * 20 + 50) / 18
+    assert row["pm25_last6h"] == (5 * 20 + 50) / 6
+    assert row["pm25_peak_hour"] == 50
+    for column in ["pm25_to_cutoff", "pm25_last6h", "pm25_peak_hour"]:
+        assert changed.iloc[0][column] == row[column]
+    assert changed.iloc[0]["pm25_mean"] != row["pm25_mean"]
+
+
+def test_cutoff_columns_blank_when_morning_coverage_is_too_low():
+    values = {h: 10.0 for h in range(10, 24)}  # only 8 hours before 18:00
+    daily = daily_aggregate(_hourly_readings("a", "2024-01-01", values), min_hours=12,
+                            decision_hour=18)
+    assert pd.isna(daily.iloc[0]["pm25_to_cutoff"])  # needs ceil(12 * 18 / 24) = 9
+    assert daily.iloc[0]["pm25_mean"] == 10.0
+
+
+def test_merge_colocated_drops_a_sensor_that_disagrees_with_the_group():
+    from src.data import merge_colocated
+
+    day = pd.Timestamp("2024-01-01").date()
+    daily = pd.DataFrame(
+        {
+            "site": ["a", "b", "c"],
+            "date": [day] * 3,
+            "pm25_mean": [20.0, 22.0, 80.0],  # c is far from the median of 22
+            "n_readings": [100, 100, 100],
+            "n_hours": [24, 24, 24],
+        }
+    )
+    sites = pd.DataFrame({"site": ["a", "b", "c"], "colocation_group": ["g", "g", "g"]})
+
+    merged = merge_colocated(daily, sites, max_abs_dev=5, max_rel_dev=0.3)
+
+    assert merged.loc[0, "pm25_mean"] == 21.0
+    assert merged.loc[0, "n_sensors"] == 2

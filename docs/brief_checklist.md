@@ -68,6 +68,9 @@ any line here.
 
 ## Points from the data review that affect grading
 
+Full write-up and proposed changes: Roadmap #35 comment (29 Nov). Implemented on `data/review-fixes`.
+
+
 - Three of the four main sensors (4827, 4829, 4831) share one position and read almost the same
   values. Per-site fairness (LO5) effectively compares two places, and pooled results count one
   place three times. State this in Data, Results and Limitations whichever way the team decides.

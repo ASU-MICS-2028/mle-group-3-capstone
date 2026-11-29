@@ -78,7 +78,7 @@ The primary source is the [sensors.AFRICA Accra Air Quality Archive](https://ope
 It contains readings from low-cost sensors. Its value codes are `P2` for PM2.5, `P1` for PM10, and `P0` for PM1.
 The dataset is listed as Creative Commons Attribution. See [data/README.md](data/README.md) for source and licence notes.
 
-The default period is **September 2023 through August 2024**. It has 12 consecutive monthly files and includes November through February, the project's Harmattan period.
+The default period is **September 2023 through October 2026**. April–September 2025 files are empty or near-empty and are skipped, which leaves three Harmattan seasons (2023/24, 2024/25, 2025/26): enough to train on one season, tune on the next and test on a season the model has never seen.
 Use `--start-month` and `--end-month` to select a different period.
 
 The current [coverage report](reports/data_completeness.csv) has 94 sensor-month rows.
@@ -102,7 +102,8 @@ The weather output columns are `date`, `temperature_mean_c`, `relative_humidity_
 |---|---|
 | `data/raw/YYYY-MM_sensor_data_archive.csv` | Original monthly files. The importer uses `sensor_id`, `location`, `lat`, `lon`, `timestamp`, `value_type`, and `value`. |
 | `reports/data_completeness.csv` | Month, sensor ID, file size, row counts, date range, days with P2, and day coverage. |
-| `data/processed/daily_pm25.csv` | `site`, `date`, `pm25_mean`, `n_readings`, and `n_hours`. `site` comes from `sensor_id` (or a co-location group such as `4827+4829+4831` with `--merge-colocated`). |
+| `data/processed/daily_pm25.csv` | `site`, `date`, `pm25_mean`, then `n_readings`, `n_hours`, `n_hours_to_cutoff`, the decision-time columns `pm25_to_cutoff`, `pm25_last6h`, `pm25_peak_hour`, and `n_sensors`. By default `site` is a co-location group (e.g. `4827+4829+4831`) or a lone sensor id. |
+| `data/processed/exogenous_daily.csv` | Per site and day: CAMS PM2.5/dust/AOD and ERA5 humidity, temperature, dew point, rain and wind, averaged over hours before the decision hour. |
 | `data/processed/sites.csv` | One row per PM2.5 sensor: `site`, `location`, `lat`, `lon`, `colocation_group`. |
 | `data/processed/weather_daily.csv` | One row per Accra date, with the weather columns listed above. |
 
@@ -171,11 +172,12 @@ Run these commands from the repository root:
 python scripts/download_data.py
 python scripts/assess_data.py
 python scripts/build_data.py
+python scripts/download_exogenous.py
 python scripts/download_weather.py
 python scripts/create_eda_figures.py
 ```
 
-The downloader defaults to September 2023 through August 2024.
+The downloader defaults to September 2023 through October 2026 (about 2 GB; empty archive months are skipped).
 To choose a period, use `YYYY-MM` values:
 
 ```bash
@@ -184,15 +186,16 @@ python scripts/download_data.py --start-month 2023-09 --end-month 2024-08
 
 Add `--force` to download those files again.
 The daily builder accepts `--min-hours` if the team approves a different coverage rule, and
-`--merge-colocated` to average sensors that share a position into one site.
+`--no-merge-colocated` to keep sensors that share a position apart (they are averaged by default).
 
 The scripts make these outputs:
 
 1. `scripts/download_data.py` saves unchanged monthly files under `data/raw/`.
 2. `scripts/assess_data.py` writes `reports/data_completeness.csv`.
 3. `scripts/build_data.py` writes `data/processed/daily_pm25.csv` and `data/processed/sites.csv`.
-4. `scripts/download_weather.py` writes `data/processed/weather_daily.csv` for the daily PM2.5 date range.
-5. `scripts/create_eda_figures.py` writes charts under `reports/figures/`.
+4. `scripts/download_exogenous.py` writes `data/processed/exogenous_daily.csv` (CAMS and ERA5, decision-time only). Use this for model features.
+5. `scripts/download_weather.py` writes `data/processed/weather_daily.csv` (full-day values; for EDA only, not features).
+6. `scripts/create_eda_figures.py` writes charts under `reports/figures/`.
 
 There is no single end-to-end training command yet.
 The modelling lead's M1–M6 work must be added before data, training, and evaluation can run together.

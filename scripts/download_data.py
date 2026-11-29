@@ -49,6 +49,10 @@ def get_resources(session: requests.Session) -> list[dict]:
     return payload["result"].get("resources", [])
 
 
+class EmptySourceError(ValueError):
+    """The catalogue lists a month, but its file has no content."""
+
+
 def download_resource(
     session: requests.Session, resource: dict, destination: Path, force: bool = False
 ) -> str:
@@ -68,7 +72,7 @@ def download_resource(
                     if chunk:
                         output.write(chunk)
         if temporary.stat().st_size == 0:
-            raise ValueError(f"Downloaded an empty file for {resource.get('name')}")
+            raise EmptySourceError(f"Downloaded an empty file for {resource.get('name')}")
         temporary.replace(destination)
     except Exception:
         temporary.unlink(missing_ok=True)
@@ -110,7 +114,13 @@ def main() -> None:
             print(f"Catalog gap after {expected:%Y-%m} through requested end {end:%Y-%m}")
         for month, resource in selected:
             destination = config.DATA_RAW / f"{month:%Y-%m}_sensor_data_archive.csv"
-            status = download_resource(session, resource, destination, force=args.force)
+            try:
+                status = download_resource(session, resource, destination, force=args.force)
+            except EmptySourceError:
+                # Some archive months (e.g. Apr-Sep 2025) are published but empty;
+                # record the gap and keep going rather than abort the whole range.
+                print(f"{month:%Y-%m}: skipped (source file is empty)")
+                continue
             print(f"{month:%Y-%m}: {status} -> {destination.relative_to(config.ROOT)}")
 
 

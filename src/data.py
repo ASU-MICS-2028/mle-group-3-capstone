@@ -1,4 +1,11 @@
-"""Load immutable sensors.AFRICA files and create local daily PM2.5 tables."""
+"""Load immutable sensors.AFRICA files and create local daily PM2.5 tables.
+
+The daily table has the shared contract columns first (``config.DAILY_COLUMNS``:
+``site, date, pm25_mean``), then quality counts, then "decision-time" columns that
+only use readings taken before ``config.DECISION_HOUR`` on that day. Those are the
+values a user deciding in the evening of day D can actually know; the full-day
+``pm25_mean`` for day D is only known after midnight (see docs/leakage_check.md).
+"""
 
 from __future__ import annotations
 
@@ -23,6 +30,11 @@ RAW_COLUMNS = {
 # Coordinates are rounded to this many decimals (about 100 m) to decide whether
 # two sensors sit at the same place.
 COLOCATION_DECIMALS = 3
+
+COUNT_COLUMNS = ["n_readings", "n_hours", "n_hours_to_cutoff"]
+CUTOFF_COLUMNS = ["pm25_to_cutoff", "pm25_last6h", "pm25_peak_hour"]
+DAILY_OUTPUT_COLUMNS = ["site", "date", "pm25_mean", *COUNT_COLUMNS, *CUTOFF_COLUMNS]
+VALUE_COLUMNS = ["pm25_mean", *CUTOFF_COLUMNS]
 
 
 def _prepare_readings(
@@ -58,6 +70,116 @@ def _prepare_readings(
     return readings[["site", "location", "lat", "lon", "timestamp", "date", "hour", "pm25"]]
 
 
+def load_raw(paths: Iterable[str | Path]) -> pd.DataFrame:
+    """Read P2 readings from one or more semicolon-separated archive files.
+
+    Raw files are never modified. Timestamps are converted from their source
+    timezone to Africa/Accra before dates are assigned.
+    """
+    frames = []
+    for path in paths:
+        frame = pd.read_csv(path, sep=";", low_memory=False)
+        frames.append(_prepare_readings(frame, path))
+    if not frames:
+        raise ValueError("At least one raw CSV path is required")
+    return pd.concat(frames, ignore_index=True)
+
+
+# --- Daily aggregation ---------------------------------------------------------
+
+
+def _summarise_hours(hourly: pd.DataFrame, decision_hour: int) -> pd.DataFrame:
+    """Turn site-date-hour sums into one row per site-date.
+
+    ``hourly`` has ``site, date, hour, total, n_readings`` where ``total`` is the
+    sum of readings in that hour. Full-day values use every hour; cut-off values
+    use only hours that start before ``decision_hour`` local time.
+    """
+    hourly = hourly.copy()
+    hourly["hour_mean"] = hourly["total"] / hourly["n_readings"]
+    hour_of_day = pd.to_datetime(hourly["hour"]).dt.hour
+    before = hourly.loc[hour_of_day < decision_hour]
+    last6 = hourly.loc[(hour_of_day >= decision_hour - 6) & (hour_of_day < decision_hour)]
+
+    keys = ["site", "date"]
+    full = hourly.groupby(keys, as_index=False).agg(
+        total=("total", "sum"), n_readings=("n_readings", "sum"), n_hours=("hour", "nunique")
+    )
+    full["pm25_mean"] = full["total"] / full["n_readings"]
+
+    cut = before.groupby(keys, as_index=False).agg(
+        cut_total=("total", "sum"),
+        cut_n=("n_readings", "sum"),
+        n_hours_to_cutoff=("hour", "nunique"),
+        pm25_peak_hour=("hour_mean", "max"),
+    )
+    cut["pm25_to_cutoff"] = cut["cut_total"] / cut["cut_n"]
+    late = last6.groupby(keys, as_index=False).agg(t=("total", "sum"), n=("n_readings", "sum"))
+    late["pm25_last6h"] = late["t"] / late["n"]
+
+    out = full.merge(
+        cut[[*keys, "n_hours_to_cutoff", "pm25_to_cutoff", "pm25_peak_hour"]], on=keys, how="left"
+    ).merge(late[[*keys, "pm25_last6h"]], on=keys, how="left")
+    return out.drop(columns="total")
+
+
+def _complete_daily(
+    observed: pd.DataFrame, min_hours: int, decision_hour: int = config.DECISION_HOUR
+) -> pd.DataFrame:
+    """Add empty rows for missing dates and blank values that fail coverage rules.
+
+    Full-day mean: needs ``min_hours`` distinct hours. Cut-off values: need the same
+    share of the hours before the cut-off (e.g. 18 of 24 → 14 of 18).
+    """
+    if observed.empty:
+        return pd.DataFrame(columns=DAILY_OUTPUT_COLUMNS)
+    observed = observed.copy()
+    for column in DAILY_OUTPUT_COLUMNS:
+        if column not in observed.columns:
+            observed[column] = np.nan
+    min_cut = int(np.ceil(min_hours * decision_hour / 24))
+    completed = []
+    for site, site_rows in observed.groupby("site", sort=False):
+        start = pd.Timestamp(site_rows["date"].min())
+        end = pd.Timestamp(site_rows["date"].max())
+        calendar = pd.DataFrame({"date": pd.date_range(start, end, freq="D").date})
+        calendar["site"] = site
+        daily = calendar.merge(site_rows, on=["site", "date"], how="left")
+        for column in COUNT_COLUMNS:
+            daily[column] = daily[column].fillna(0).astype(int)
+        daily.loc[daily["n_hours"] < min_hours, "pm25_mean"] = np.nan
+        daily.loc[daily["n_hours_to_cutoff"] < min_cut, CUTOFF_COLUMNS] = np.nan
+        completed.append(daily)
+    return pd.concat(completed, ignore_index=True)[DAILY_OUTPUT_COLUMNS]
+
+
+def daily_aggregate(
+    readings: pd.DataFrame,
+    min_hours: int = config.DAILY_MIN_HOURS,
+    decision_hour: int = config.DECISION_HOUR,
+) -> pd.DataFrame:
+    """Return one row per sensor-day, blanking means below the coverage rule.
+
+    Coverage is counted as distinct observed local hours so a high-frequency
+    sensor cannot satisfy the daily minimum using one short burst.
+    """
+    if min_hours < 1 or min_hours > 24:
+        raise ValueError("min_hours must be between 1 and 24")
+    required = {"site", "date", "hour", "pm25"}
+    missing = required.difference(readings.columns)
+    if missing:
+        raise ValueError(f"readings is missing required columns: {sorted(missing)}")
+    if readings.empty:
+        return pd.DataFrame(columns=DAILY_OUTPUT_COLUMNS)
+    hourly = readings.groupby(["site", "date", "hour"], as_index=False).agg(
+        total=("pm25", "sum"), n_readings=("pm25", "count")
+    )
+    return _complete_daily(_summarise_hours(hourly, decision_hour), min_hours, decision_hour)
+
+
+# --- Sites and co-located sensors ----------------------------------------------
+
+
 def site_metadata(readings: pd.DataFrame) -> pd.DataFrame:
     """Return one row per site with its location id, coordinates and co-location group.
 
@@ -90,84 +212,55 @@ def site_metadata(readings: pd.DataFrame) -> pd.DataFrame:
     return sites[columns].sort_values("site").reset_index(drop=True)
 
 
-def merge_colocated(daily: pd.DataFrame, sites: pd.DataFrame) -> pd.DataFrame:
+def _drop_disagreeing(values: pd.Series, max_abs: float, max_rel: float) -> pd.Series:
+    """Blank sensor values far from their group's median (needs 3+ sensors to judge)."""
+    if values.notna().sum() < 3:
+        return values
+    median = values.median()
+    limit = max(max_abs, max_rel * median)
+    return values.where((values - median).abs() <= limit)
+
+
+def merge_colocated(
+    daily: pd.DataFrame,
+    sites: pd.DataFrame,
+    max_abs_dev: float = config.COLOCATED_MAX_ABS_DEV,
+    max_rel_dev: float = config.COLOCATED_MAX_REL_DEV,
+) -> pd.DataFrame:
     """Average co-located sensors into one row per co-location group and day.
 
-    ``pm25_mean`` is the mean of the sensors' valid daily means (empty only when no
-    sensor in the group has a valid mean that day). ``n_readings`` is summed and
-    ``n_hours`` is the best coverage among the group's sensors. ``site`` becomes the
+    Quality check first: when 3 or more sensors in a group report a value, any sensor
+    further than ``max(max_abs_dev, max_rel_dev × median)`` from the group median is
+    treated as faulty for that value and day. Each value column is checked on its own,
+    so the decision-time columns never depend on readings after the cut-off.
+
+    Value columns become the mean of the remaining sensors (empty only when none is
+    valid). ``n_readings`` is summed; hour counts take the best sensor; ``n_sensors``
+    counts sensors with a valid full-day mean after the check. ``site`` becomes the
     group name, so a sensor with no neighbour keeps its own id.
     """
     groups = sites.set_index(sites["site"].astype(str))["colocation_group"]
     unknown = set(daily["site"].astype(str)).difference(groups.index)
     if unknown:
         raise ValueError(f"sites has no row for: {sorted(unknown)}")
-    merged = daily.assign(site=daily["site"].astype(str).map(groups))
-    out = merged.groupby(["site", "date"], as_index=False).agg(
-        pm25_mean=("pm25_mean", "mean"),
-        n_readings=("n_readings", "sum"),
-        n_hours=("n_hours", "max"),
-    )
-    return out.sort_values(["site", "date"]).reset_index(drop=True)
+    merged = daily.assign(site=daily["site"].astype(str).map(groups)).copy()
+    values = [c for c in VALUE_COLUMNS if c in merged.columns]
+    for column in values:
+        merged[column] = merged.groupby(["site", "date"])[column].transform(
+            _drop_disagreeing, max_abs=max_abs_dev, max_rel=max_rel_dev
+        )
+    aggregations = {column: (column, "mean") for column in values}
+    aggregations["n_readings"] = ("n_readings", "sum")
+    for column in ("n_hours", "n_hours_to_cutoff"):
+        if column in merged.columns:
+            aggregations[column] = (column, "max")
+    aggregations["n_sensors"] = ("pm25_mean", "count")
+    out = merged.groupby(["site", "date"], as_index=False).agg(**aggregations)
+    ordered = [c for c in DAILY_OUTPUT_COLUMNS if c in out.columns] + ["n_sensors"]
+    return out[ordered].sort_values(["site", "date"]).reset_index(drop=True)
 
 
-def load_raw(paths: Iterable[str | Path]) -> pd.DataFrame:
-    """Read P2 readings from one or more semicolon-separated archive files.
-
-    Raw files are never modified. Timestamps are converted from their source
-    timezone to Africa/Accra before dates are assigned.
-    """
-    frames = []
-    for path in paths:
-        frame = pd.read_csv(path, sep=";", low_memory=False)
-        frames.append(_prepare_readings(frame, path))
-    if not frames:
-        raise ValueError("At least one raw CSV path is required")
-    return pd.concat(frames, ignore_index=True)
-
-
-def _complete_daily(observed: pd.DataFrame, min_hours: int) -> pd.DataFrame:
-    if observed.empty:
-        return pd.DataFrame(columns=["site", "date", "pm25_mean", "n_readings", "n_hours"])
-    completed = []
-    for site, site_rows in observed.groupby("site", sort=False):
-        start = pd.Timestamp(site_rows["date"].min())
-        end = pd.Timestamp(site_rows["date"].max())
-        calendar = pd.DataFrame({"date": pd.date_range(start, end, freq="D").date})
-        calendar["site"] = site
-        daily = calendar.merge(site_rows, on=["site", "date"], how="left")
-        daily["n_readings"] = daily["n_readings"].fillna(0).astype(int)
-        daily["n_hours"] = daily["n_hours"].fillna(0).astype(int)
-        daily.loc[daily["n_hours"] < min_hours, "pm25_mean"] = float("nan")
-        completed.append(daily)
-    return pd.concat(completed, ignore_index=True)[
-        ["site", "date", "pm25_mean", "n_readings", "n_hours"]
-    ]
-
-
-def daily_aggregate(
-    readings: pd.DataFrame, min_hours: int = config.DAILY_MIN_HOURS
-) -> pd.DataFrame:
-    """Return one row per sensor-day, blanking means below the coverage rule.
-
-    Coverage is counted as distinct observed local hours so a high-frequency
-    sensor cannot satisfy the daily minimum using one short burst.
-    """
-    if min_hours < 1 or min_hours > 24:
-        raise ValueError("min_hours must be between 1 and 24")
-    required = {"site", "date", "hour", "pm25"}
-    missing = required.difference(readings.columns)
-    if missing:
-        raise ValueError(f"readings is missing required columns: {sorted(missing)}")
-    if readings.empty:
-        return pd.DataFrame(columns=["site", "date", "pm25_mean", "n_readings", "n_hours"])
-
-    observed = readings.groupby(["site", "date"], as_index=False).agg(
-        pm25_mean=("pm25", "mean"),
-        n_readings=("pm25", "count"),
-        n_hours=("hour", "nunique"),
-    )
-    return _complete_daily(observed, min_hours)
+# --- Build the shared file -----------------------------------------------------
 
 
 def build_daily_file(
@@ -176,6 +269,7 @@ def build_daily_file(
     min_hours: int = config.DAILY_MIN_HOURS,
     merge_sites: bool = config.MERGE_COLOCATED_SENSORS,
     sites_path: str | Path | None = None,
+    decision_hour: int = config.DECISION_HOUR,
 ) -> pd.DataFrame:
     """Build and optionally write the shared daily PM2.5 data contract.
 
@@ -217,13 +311,9 @@ def build_daily_file(
             .groupby(["site", "date", "hour"], as_index=False)
             .agg(total=("total", "sum"), n_readings=("n_readings", "sum"))
         )
-        observed = hourly.groupby(["site", "date"], as_index=False).agg(
-            total=("total", "sum"), n_readings=("n_readings", "sum"), n_hours=("hour", "nunique")
-        )
-        observed["pm25_mean"] = observed["total"] / observed["n_readings"]
-        daily = _complete_daily(observed, min_hours)
+        daily = _complete_daily(_summarise_hours(hourly, decision_hour), min_hours, decision_hour)
     else:
-        daily = _complete_daily(pd.DataFrame(), min_hours)
+        daily = _complete_daily(pd.DataFrame(), min_hours, decision_hour)
 
     if site_parts:
         counts = (

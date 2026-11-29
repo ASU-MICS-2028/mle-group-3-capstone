@@ -49,8 +49,26 @@ gaps between a sensor's first and last observed dates are retained with an empty
 Negative, non-numeric, and non-finite PM2.5 readings are excluded, and so are readings
 above `config.PM25_MAX_VALID` (500 µg/m³, the PMS5003 sensor's effective range; provisional,
 to be confirmed in the datasheet). It also writes `data/processed/sites.csv` with each
-sensor's location id, coordinates and `colocation_group`. Sensors 4827, 4829 and 4831 share
-one position; `--merge-colocated` averages them into one site (off by default, team decision).
+sensor's location id, coordinates and `colocation_group`.
+
+**Co-located sensors.** 4827, 4829, 4831 (and from late 2025, 4947, 4948, 4950) share one
+position and read almost the same values. By default they are averaged into one site
+(`4827+4829+4831+...`) after a fault check: with 3+ sensors reporting, a sensor more than
+max(5 µg/m³, 30%) from the group median is dropped for that day. `n_sensors` records how
+many contributed. Use `--no-merge-colocated` to keep sensors apart.
+
+**Decision-time columns.** `pm25_to_cutoff`, `pm25_last6h`, `pm25_peak_hour` and
+`n_hours_to_cutoff` use only readings in hours starting before `config.DECISION_HOUR`
+(proposed 18:00) on that day. These are what a user deciding in the evening can know.
+
+**Outside drivers.** `scripts/download_exogenous.py` writes `data/processed/exogenous_daily.csv`:
+CAMS PM2.5, dust and aerosol optical depth, and ERA5 humidity, temperature, dew point, rain
+and wind (as u/v vectors), averaged over the same pre-cut-off hours at each sensor position.
+Source: Open-Meteo (CAMS © ECMWF/Copernicus; ERA5 © ECMWF), free for non-commercial use.
+
+**Period.** The default range is September 2023 to October 2026. April–September 2025
+files are empty or near-empty in the archive and are skipped, so the data covers three
+Harmattan seasons: 2023/24, 2024/25 and 2025/26.
 
 The weather file comes from Open-Meteo's historical archive at the Accra coordinates
 in `src/config.py`. It includes daily mean temperature, mean relative humidity,
