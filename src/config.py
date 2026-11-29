@@ -61,6 +61,24 @@ mean of day D is not known yet at decision time (docs/leakage_check.md).
 HARMATTAN_MONTHS = (11, 12, 1, 2)
 """November to February: the dry, dusty Harmattan season (Alli et al., 2021)."""
 
+# --- Validation design ---------------------------------------------------------
+# Owned by the Modelling lead. Seasons start on 1 September so each one holds a
+# whole Harmattan (Nov-Feb). Every site shares the same cut-off dates.
+
+VALIDATION_START = "2024-09-01"
+"""First day of the validation season (2024/25). Training uses 2023/24 only."""
+
+TEST_START = "2025-09-01"
+"""First day of the test season (2025/26). Touched once, at the very end (M6)."""
+
+MIN_SITE_LABELLED_DAYS = 100
+"""Sites with fewer labelled days than this are left out of modelling (sensor 4847
+has about 10). Too few to learn from or to evaluate on."""
+
+MIN_FOLD_POSITIVES = 10
+"""Rolling folds whose test block has fewer unhealthy days are skipped: recall and
+PR-AUC are undefined or meaningless with a handful of positives."""
+
 WHO_24H_GUIDELINE = 15.0
 """µg/m³. WHO 2021 guideline for the 24-hour mean. Context only; not our label."""
 

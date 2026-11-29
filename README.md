@@ -216,6 +216,23 @@ Each saved chart names the notebook and data file that produced it.
 
 The findings section is left for a student to write after reviewing the charts.
 
+## Labels and time-based splits
+
+```bash
+python scripts/make_splits.py
+```
+
+- **Label** (`src/labels.py`): 1 when the site's mean PM2.5 on the next day is above
+  35 µg/m³. Days are matched by date + 1, never by shifting rows, so a missing day
+  gives no label instead of a wrong one.
+- **Season split** (`src/validation.py`): train on 2023/24, choose settings and the warning
+  threshold on 2024/25, test once on 2025/26 (`config.VALIDATION_START`, `config.TEST_START`).
+  All sites share the cut-off dates, and the last training day before each boundary is
+  dropped because its label falls in the next season.
+- **Rolling folds** for tuning: expanding window, 3-month blocks inside 2023/24 + 2024/25,
+  same purge; blocks with fewer than 10 unhealthy days are skipped.
+- The script writes `reports/split_summary.csv` and `reports/rolling_folds.csv`.
+
 ## Run tests
 
 ```bash
