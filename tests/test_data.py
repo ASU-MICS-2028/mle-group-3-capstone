@@ -80,7 +80,7 @@ def test_site_metadata_groups_sensors_at_the_same_coordinates():
     sites = site_metadata(readings)
 
     assert sites["site"].tolist() == ["a", "b", "c"]
-    assert sites["colocation_group"].tolist() == ["a+b", "a+b", "c"]
+    assert sites["colocation_group"].tolist() == ["5.651_-0.186", "5.651_-0.186", "5.568_-0.206"]
 
 
 def test_merge_colocated_averages_valid_means_and_keeps_lone_sites():
@@ -123,9 +123,10 @@ def test_build_daily_file_writes_sites_and_can_merge(tmp_path):
     merged = build_daily_file([path], None, min_hours=2, merge_sites=True)
 
     sites = pd.read_csv(tmp_path / "out" / "sites.csv", dtype={"site": str})
-    assert sites["colocation_group"].tolist() == ["1+2", "1+2", "3"]
+    assert sites["colocation_group"].tolist() == ["5.651_-0.186", "5.651_-0.186", "5.568_-0.206"]
     assert sorted(separate["site"]) == ["1", "2", "3"]
-    assert dict(zip(merged["site"], merged["pm25_mean"])) == {"1+2": 20.0, "3": 40.0}
+    assert dict(zip(merged["site"], merged["pm25_mean"])) == {"5.651_-0.186": 20.0,
+                                                               "5.568_-0.206": 40.0}
 
 
 def _hourly_readings(site, day, values_by_hour):

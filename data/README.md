@@ -52,8 +52,8 @@ to be confirmed in the datasheet). It also writes `data/processed/sites.csv` wit
 sensor's location id, coordinates and `colocation_group`.
 
 **Co-located sensors.** 4827, 4829, 4831 (and from late 2025, 4947, 4948, 4950) share one
-position and read almost the same values. By default they are averaged into one site
-(`4827+4829+4831+...`) after a fault check: with 3+ sensors reporting, a sensor more than
+position and read almost the same values. By default they are averaged into one site named
+after the position (`5.651_-0.186`) after a fault check: with 3+ sensors reporting, a sensor more than
 max(5 µg/m³, 30%) from the group median is dropped for that day. `n_sensors` records how
 many contributed. Use `--no-merge-colocated` to keep sensors apart.
 

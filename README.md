@@ -102,7 +102,7 @@ The weather output columns are `date`, `temperature_mean_c`, `relative_humidity_
 |---|---|
 | `data/raw/YYYY-MM_sensor_data_archive.csv` | Original monthly files. The importer uses `sensor_id`, `location`, `lat`, `lon`, `timestamp`, `value_type`, and `value`. |
 | `reports/data_completeness.csv` | Month, sensor ID, file size, row counts, date range, days with P2, and day coverage. |
-| `data/processed/daily_pm25.csv` | `site`, `date`, `pm25_mean`, then `n_readings`, `n_hours`, `n_hours_to_cutoff`, the decision-time columns `pm25_to_cutoff`, `pm25_last6h`, `pm25_peak_hour`, and `n_sensors`. By default `site` is a co-location group (e.g. `4827+4829+4831`) or a lone sensor id. |
+| `data/processed/daily_pm25.csv` | `site`, `date`, `pm25_mean`, then `n_readings`, `n_hours`, `n_hours_to_cutoff`, the decision-time columns `pm25_to_cutoff`, `pm25_last6h`, `pm25_peak_hour`, and `n_sensors`. By default `site` is a position name such as `5.651_-0.186` (co-located sensors averaged); with `--no-merge-colocated` it is the sensor id. |
 | `data/processed/exogenous_daily.csv` | Per site and day: CAMS PM2.5/dust/AOD and ERA5 humidity, temperature, dew point, rain and wind, averaged over hours before the decision hour. |
 | `data/processed/sites.csv` | One row per PM2.5 sensor: `site`, `location`, `lat`, `lon`, `colocation_group`. |
 | `data/processed/weather_daily.csv` | One row per Accra date, with the weather columns listed above. |

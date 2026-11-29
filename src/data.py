@@ -184,9 +184,10 @@ def site_metadata(readings: pd.DataFrame) -> pd.DataFrame:
     """Return one row per site with its location id, coordinates and co-location group.
 
     Sites whose coordinates match after rounding to ``COLOCATION_DECIMALS`` share a
-    ``colocation_group`` named after their ids joined with "+" (e.g. "4827+4829").
-    A site on its own keeps its id as the group name. If a site reports more than
-    one position, the most common one is used.
+    ``colocation_group`` named after that position, e.g. "5.651_-0.186". The name
+    depends only on where the sensors are, so it stays the same whichever months are
+    downloaded (sensor membership changes over the years). If a site reports more
+    than one position, the most common one is used.
     """
     required = {"site", "location", "lat", "lon"}
     missing = required.difference(readings.columns)
@@ -202,14 +203,16 @@ def site_metadata(readings: pd.DataFrame) -> pd.DataFrame:
         .sort_values(["site", "n"], ascending=[True, False])
     )
     sites = counted.drop_duplicates("site").drop(columns="n").reset_index(drop=True)
-    key = (
-        sites["lat"].round(COLOCATION_DECIMALS).astype(str)
-        + ","
-        + sites["lon"].round(COLOCATION_DECIMALS).astype(str)
-    )
-    names = sites.groupby(key)["site"].transform(lambda s: "+".join(sorted(s.astype(str))))
-    sites["colocation_group"] = names
+    sites["colocation_group"] = [
+        position_name(lat, lon) for lat, lon in zip(sites["lat"], sites["lon"])
+    ]
     return sites[columns].sort_values("site").reset_index(drop=True)
+
+
+def position_name(lat: float, lon: float) -> str:
+    """Stable site name for a position, e.g. ``position_name(5.6511, -0.186)`` → "5.651_-0.186"."""
+    d = COLOCATION_DECIMALS
+    return f"{round(float(lat), d):.{d}f}_{round(float(lon), d):.{d}f}"
 
 
 def _drop_disagreeing(values: pd.Series, max_abs: float, max_rel: float) -> pd.Series:
@@ -237,7 +240,7 @@ def merge_colocated(
     Value columns become the mean of the remaining sensors (empty only when none is
     valid). ``n_readings`` is summed; hour counts take the best sensor; ``n_sensors``
     counts sensors with a valid full-day mean after the check. ``site`` becomes the
-    group name, so a sensor with no neighbour keeps its own id.
+    group (position) name.
     """
     groups = sites.set_index(sites["site"].astype(str))["colocation_group"]
     unknown = set(daily["site"].astype(str)).difference(groups.index)

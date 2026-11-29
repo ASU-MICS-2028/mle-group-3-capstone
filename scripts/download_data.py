@@ -6,6 +6,7 @@ import argparse
 import calendar
 import re
 import sys
+import time
 from datetime import date
 from pathlib import Path
 
@@ -54,9 +55,34 @@ class EmptySourceError(ValueError):
 
 
 def download_resource(
-    session: requests.Session, resource: dict, destination: Path, force: bool = False
+    session: requests.Session,
+    resource: dict,
+    destination: Path,
+    force: bool = False,
+    attempts: int = 4,
+    backoff_seconds: float = 15.0,
 ) -> str:
-    """Save one source resource atomically and return its download status."""
+    """Save one source resource atomically and return its download status.
+
+    The openAFRICA server sometimes drops long downloads, so network errors are
+    retried ``attempts`` times with a growing pause. An empty file is not retried.
+    """
+    for attempt in range(1, attempts + 1):
+        try:
+            return _download_once(session, resource, destination, force)
+        except (requests.ConnectionError, requests.Timeout) as error:
+            if attempt == attempts:
+                raise
+            wait = backoff_seconds * attempt
+            print(f"{resource.get('name')}: {type(error).__name__}, retry {attempt}/"
+                  f"{attempts - 1} in {wait:.0f}s")
+            time.sleep(wait)
+    raise AssertionError("unreachable")
+
+
+def _download_once(
+    session: requests.Session, resource: dict, destination: Path, force: bool
+) -> str:
     if destination.exists() and not force:
         return "skipped (already exists)"
     url = resource.get("url")
