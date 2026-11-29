@@ -89,6 +89,19 @@ copies of one location. Keeping them apart would count one place several times a
 make any split by site leak. Proposed on the Roadmap (#35); set False to compare.
 """
 
+QC_MAX_ZERO_SHARE = 0.5
+QC_MIN_HOURLY_STD = 0.05
+"""A sensor-day is treated as a stuck sensor when over half its readings are exactly
+0 µg/m³, or its hourly means barely move (std < 0.05). Sensor 4831 read 0.0 for most
+of Apr-Aug 2026; real Accra air never does."""
+
+QC_SPIKE_RATIO = 4.0
+QC_SPIKE_MIN_DIFF = 30.0
+"""A sensor-day more than 4x AND 30 µg/m³ above the median of the other position that
+day is treated as faulty. The two positions (~9 km apart) rise together in regional
+episodes such as Harmattan; sensor 4831 read 145-339 in Sep 2026 while the other
+position and CAMS read about 15."""
+
 COLOCATED_MAX_ABS_DEV = 5.0
 COLOCATED_MAX_REL_DEV = 0.30
 """With 3+ co-located sensors reporting, a sensor whose daily value is further than

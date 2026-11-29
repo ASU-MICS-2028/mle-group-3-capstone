@@ -35,6 +35,8 @@ COUNT_COLUMNS = ["n_readings", "n_hours", "n_hours_to_cutoff"]
 CUTOFF_COLUMNS = ["pm25_to_cutoff", "pm25_last6h", "pm25_peak_hour"]
 DAILY_OUTPUT_COLUMNS = ["site", "date", "pm25_mean", *COUNT_COLUMNS, *CUTOFF_COLUMNS]
 VALUE_COLUMNS = ["pm25_mean", *CUTOFF_COLUMNS]
+# Internal per-day statistics used by the sensor fault checks, then dropped.
+QC_STAT_COLUMNS = ["zero_share", "hour_std", "zero_share_to_cutoff", "hour_std_to_cutoff"]
 
 
 def _prepare_readings(
@@ -91,11 +93,15 @@ def load_raw(paths: Iterable[str | Path]) -> pd.DataFrame:
 def _summarise_hours(hourly: pd.DataFrame, decision_hour: int) -> pd.DataFrame:
     """Turn site-date-hour sums into one row per site-date.
 
-    ``hourly`` has ``site, date, hour, total, n_readings`` where ``total`` is the
-    sum of readings in that hour. Full-day values use every hour; cut-off values
-    use only hours that start before ``decision_hour`` local time.
+    ``hourly`` has ``site, date, hour, total, n_readings, n_zero`` where ``total`` is
+    the sum of readings in that hour and ``n_zero`` counts readings of exactly 0.
+    Full-day values use every hour; cut-off values use only hours that start before
+    ``decision_hour`` local time. Fault-check statistics are computed the same way,
+    so a cut-off value is never judged using readings taken after the cut-off.
     """
     hourly = hourly.copy()
+    if "n_zero" not in hourly.columns:
+        hourly["n_zero"] = 0
     hourly["hour_mean"] = hourly["total"] / hourly["n_readings"]
     hour_of_day = pd.to_datetime(hourly["hour"]).dt.hour
     before = hourly.loc[hour_of_day < decision_hour]
@@ -103,24 +109,36 @@ def _summarise_hours(hourly: pd.DataFrame, decision_hour: int) -> pd.DataFrame:
 
     keys = ["site", "date"]
     full = hourly.groupby(keys, as_index=False).agg(
-        total=("total", "sum"), n_readings=("n_readings", "sum"), n_hours=("hour", "nunique")
+        total=("total", "sum"),
+        n_readings=("n_readings", "sum"),
+        n_hours=("hour", "nunique"),
+        n_zero=("n_zero", "sum"),
+        hour_std=("hour_mean", lambda s: s.std(ddof=0)),
     )
     full["pm25_mean"] = full["total"] / full["n_readings"]
+    full["zero_share"] = full["n_zero"] / full["n_readings"]
 
     cut = before.groupby(keys, as_index=False).agg(
         cut_total=("total", "sum"),
         cut_n=("n_readings", "sum"),
+        cut_zero=("n_zero", "sum"),
         n_hours_to_cutoff=("hour", "nunique"),
         pm25_peak_hour=("hour_mean", "max"),
+        hour_std_to_cutoff=("hour_mean", lambda s: s.std(ddof=0)),
     )
     cut["pm25_to_cutoff"] = cut["cut_total"] / cut["cut_n"]
+    cut["zero_share_to_cutoff"] = cut["cut_zero"] / cut["cut_n"]
     late = last6.groupby(keys, as_index=False).agg(t=("total", "sum"), n=("n_readings", "sum"))
     late["pm25_last6h"] = late["t"] / late["n"]
 
-    out = full.merge(
-        cut[[*keys, "n_hours_to_cutoff", "pm25_to_cutoff", "pm25_peak_hour"]], on=keys, how="left"
-    ).merge(late[[*keys, "pm25_last6h"]], on=keys, how="left")
-    return out.drop(columns="total")
+    cut_columns = [
+        "n_hours_to_cutoff", "pm25_to_cutoff", "pm25_peak_hour",
+        "zero_share_to_cutoff", "hour_std_to_cutoff",
+    ]
+    out = full.merge(cut[[*keys, *cut_columns]], on=keys, how="left").merge(
+        late[[*keys, "pm25_last6h"]], on=keys, how="left"
+    )
+    return out.drop(columns=["total", "n_zero"])
 
 
 def _complete_daily(
@@ -131,10 +149,11 @@ def _complete_daily(
     Full-day mean: needs ``min_hours`` distinct hours. Cut-off values: need the same
     share of the hours before the cut-off (e.g. 18 of 24 → 14 of 18).
     """
+    columns = DAILY_OUTPUT_COLUMNS + QC_STAT_COLUMNS
     if observed.empty:
-        return pd.DataFrame(columns=DAILY_OUTPUT_COLUMNS)
+        return pd.DataFrame(columns=columns)
     observed = observed.copy()
-    for column in DAILY_OUTPUT_COLUMNS:
+    for column in columns:
         if column not in observed.columns:
             observed[column] = np.nan
     min_cut = int(np.ceil(min_hours * decision_hour / 24))
@@ -150,7 +169,86 @@ def _complete_daily(
         daily.loc[daily["n_hours"] < min_hours, "pm25_mean"] = np.nan
         daily.loc[daily["n_hours_to_cutoff"] < min_cut, CUTOFF_COLUMNS] = np.nan
         completed.append(daily)
-    return pd.concat(completed, ignore_index=True)[DAILY_OUTPUT_COLUMNS]
+    return pd.concat(completed, ignore_index=True)[columns]
+
+
+# --- Sensor fault checks -------------------------------------------------------
+
+
+def _append_flag(flags: pd.Series, mask: pd.Series, label: str) -> pd.Series:
+    mask = mask.fillna(False).astype(bool)
+    return flags.where(~mask, flags.where(flags == "", flags + ";") + label)
+
+
+def flag_sensor_faults(
+    daily: pd.DataFrame,
+    max_zero_share: float = config.QC_MAX_ZERO_SHARE,
+    min_hourly_std: float = config.QC_MIN_HOURLY_STD,
+) -> pd.DataFrame:
+    """Blank values from a sensor that is stuck, and say why in ``qc_flag``.
+
+    * ``stuck_zero``: more than ``max_zero_share`` of the day's readings are exactly 0.
+      Real Accra air is never 0 µg/m³ all day; this is a sensor failure mode.
+    * ``flatline``: hourly means barely move (std below ``min_hourly_std``).
+
+    Full-day and cut-off values are judged separately, each from its own hours, so
+    a fault after the cut-off cannot remove a decision-time value (no leakage).
+    """
+    out = daily.copy()
+    flags = pd.Series("", index=out.index, dtype=object)
+    checks = [
+        ("pm25_mean", ["pm25_mean"], "zero_share", "hour_std", ""),
+        ("pm25_to_cutoff", CUTOFF_COLUMNS, "zero_share_to_cutoff", "hour_std_to_cutoff", "_cutoff"),
+    ]
+    for value, targets, zero, std, suffix in checks:
+        if zero not in out.columns:
+            continue
+        has_value = out[value].notna()
+        stuck = has_value & (out[zero] > max_zero_share)
+        flat = has_value & ~stuck & (out[std] < min_hourly_std)
+        flags = _append_flag(flags, stuck, f"stuck_zero{suffix}")
+        flags = _append_flag(flags, flat, f"flatline{suffix}")
+        out.loc[stuck | flat, targets] = np.nan
+    out["qc_flag"] = flags
+    return out.drop(columns=[c for c in QC_STAT_COLUMNS if c in out.columns])
+
+
+def flag_cross_site_spikes(
+    daily: pd.DataFrame,
+    sites: pd.DataFrame,
+    ratio: float = config.QC_SPIKE_RATIO,
+    min_diff: float = config.QC_SPIKE_MIN_DIFF,
+) -> pd.DataFrame:
+    """Blank a sensor's value when it towers over every sensor at other positions.
+
+    Accra's two positions are ~9 km apart and track each other closely (regional
+    episodes such as Harmattan raise both). A sensor more than ``ratio`` times AND
+    more than ``min_diff`` µg/m³ above the median of the other positions that day is
+    treated as faulty (``spike`` / ``spike_cutoff`` in ``qc_flag``). Days with no
+    reading elsewhere are left alone. Full-day and cut-off values are checked
+    against their own kind, so the cut-off check uses only pre-cut-off readings.
+    """
+    out = daily.copy()
+    if "qc_flag" not in out.columns:
+        out["qc_flag"] = ""
+    position = sites.set_index(sites["site"].astype(str))["colocation_group"]
+    out["_position"] = out["site"].astype(str).map(position)
+    if out["_position"].nunique(dropna=True) < 2:
+        return out.drop(columns="_position")
+    for value, targets, label in [
+        ("pm25_mean", ["pm25_mean"], "spike"),
+        ("pm25_to_cutoff", CUTOFF_COLUMNS, "spike_cutoff"),
+    ]:
+        per_position = out.groupby(["date", "_position"])[value].median().unstack()
+        reference = pd.Series(np.nan, index=out.index)
+        for name in per_position.columns:
+            others = per_position.drop(columns=name).median(axis=1)
+            rows = out["_position"] == name
+            reference[rows] = out.loc[rows, "date"].map(others).to_numpy()
+        spike = (out[value] > ratio * reference) & (out[value] - reference > min_diff)
+        out["qc_flag"] = _append_flag(out["qc_flag"], spike, label)
+        out.loc[spike.fillna(False), targets] = np.nan
+    return out.drop(columns="_position")
 
 
 def daily_aggregate(
@@ -171,10 +269,13 @@ def daily_aggregate(
         raise ValueError(f"readings is missing required columns: {sorted(missing)}")
     if readings.empty:
         return pd.DataFrame(columns=DAILY_OUTPUT_COLUMNS)
-    hourly = readings.groupby(["site", "date", "hour"], as_index=False).agg(
-        total=("pm25", "sum"), n_readings=("pm25", "count")
+    hourly = (
+        readings.assign(is_zero=readings["pm25"] == 0)
+        .groupby(["site", "date", "hour"], as_index=False)
+        .agg(total=("pm25", "sum"), n_readings=("pm25", "count"), n_zero=("is_zero", "sum"))
     )
-    return _complete_daily(_summarise_hours(hourly, decision_hour), min_hours, decision_hour)
+    daily = _complete_daily(_summarise_hours(hourly, decision_hour), min_hours, decision_hour)
+    return flag_sensor_faults(daily)
 
 
 # --- Sites and co-located sensors ----------------------------------------------
@@ -258,8 +359,12 @@ def merge_colocated(
         if column in merged.columns:
             aggregations[column] = (column, "max")
     aggregations["n_sensors"] = ("pm25_mean", "count")
+    if "qc_flag" in merged.columns:
+        merged["_flagged"] = merged["qc_flag"].fillna("") != ""
+        aggregations["n_flagged"] = ("_flagged", "sum")
     out = merged.groupby(["site", "date"], as_index=False).agg(**aggregations)
-    ordered = [c for c in DAILY_OUTPUT_COLUMNS if c in out.columns] + ["n_sensors"]
+    extra = ["n_sensors"] + (["n_flagged"] if "n_flagged" in out.columns else [])
+    ordered = [c for c in DAILY_OUTPUT_COLUMNS if c in out.columns] + extra
     return out[ordered].sort_values(["site", "date"]).reset_index(drop=True)
 
 
@@ -304,15 +409,19 @@ def build_daily_file(
                 .reset_index(name="n")
             )
             hourly_parts.append(
-                readings.groupby(["site", "date", "hour"], as_index=False).agg(
-                    total=("pm25", "sum"), n_readings=("pm25", "count")
+                readings.assign(is_zero=readings["pm25"] == 0)
+                .groupby(["site", "date", "hour"], as_index=False)
+                .agg(
+                    total=("pm25", "sum"),
+                    n_readings=("pm25", "count"),
+                    n_zero=("is_zero", "sum"),
                 )
             )
     if hourly_parts:
         hourly = (
             pd.concat(hourly_parts, ignore_index=True)
             .groupby(["site", "date", "hour"], as_index=False)
-            .agg(total=("total", "sum"), n_readings=("n_readings", "sum"))
+            .agg(total=("total", "sum"), n_readings=("n_readings", "sum"), n_zero=("n_zero", "sum"))
         )
         daily = _complete_daily(_summarise_hours(hourly, decision_hour), min_hours, decision_hour)
     else:
@@ -329,6 +438,9 @@ def build_daily_file(
         sites = site_metadata(best.drop(columns="n"))
     else:
         sites = site_metadata(pd.DataFrame(columns=["site", "location", "lat", "lon"]))
+    daily = flag_sensor_faults(daily)
+    if not daily.empty:
+        daily = flag_cross_site_spikes(daily, sites)
     if merge_sites and not daily.empty:
         daily = merge_colocated(daily, sites)
 

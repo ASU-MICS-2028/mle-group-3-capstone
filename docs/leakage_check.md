@@ -16,6 +16,7 @@ not in this checkout. Review and update this table with the problem and modellin
 | Rolling means and lags | Modelling pipeline (not yet present) | Unknown | **Not audited:** modelling lead must show each window is shifted so it uses only observations available by the cutoff. |
 | Target `pm25_next_day` / unhealthy label | Next local day's daily PM2.5 mean; threshold in project configuration | End of D+1 | Target only; must never appear in the feature matrix. |
 | Train/test split and preprocessing | Modelling pipeline (not yet present) | Unknown | **Not audited:** confirm chronological split and fit imputers/scalers inside training-only pipelines. |
+| Sensor fault checks (`qc_flag`) | Same readings | Full-day checks use the whole day; `_cutoff` checks use only hours before `DECISION_HOUR` | **Safe**: a fault after the cut-off cannot blank a decision-time value (tested in `tests/test_data.py`). The cross-site spike check compares like with like (full-day vs full-day, cut-off vs cut-off). |
 | Co-located sensors (4827, 4829, 4831) | `data/processed/sites.csv` (same rounded coordinates, `colocation_group`) | Static | **Risk for any split by site:** these three read almost the same values (hourly correlation 0.996–0.999), so holding one out while training on the others leaks. A date split shared by all sites is safe. Either merge them (`config.MERGE_COLOCATED_SENSORS`, `--merge-colocated`) or keep them apart and report the effective sample size honestly. Team decision. |
 
 ## Required decisions and handoff

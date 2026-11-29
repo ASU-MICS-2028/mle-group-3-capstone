@@ -57,6 +57,18 @@ after the position (`5.651_-0.186`) after a fault check: with 3+ sensors reporti
 max(5 µg/m³, 30%) from the group median is dropped for that day. `n_sensors` records how
 many contributed. Use `--no-merge-colocated` to keep sensors apart.
 
+**Sensor fault checks** (before merging; reason recorded per sensor-day in `qc_flag`, and
+merged rows count them in `n_flagged`):
+- `stuck_zero`: over half of a day's readings are exactly 0 (`config.QC_MAX_ZERO_SHARE`).
+  Sensor 4829 did this for most of Dec 2024 – Mar 2025 and parts of 2026; 4831 for Apr–Oct 2026.
+- `flatline`: hourly means barely move (`config.QC_MIN_HOURLY_STD`).
+- `spike`: more than 4× and 30 µg/m³ above the other position on the same day
+  (`config.QC_SPIKE_RATIO`, `QC_SPIKE_MIN_DIFF`). Caught 4831 reading 145–339 in Sep 2026
+  while the other position and CAMS read about 15. No Harmattan day was flagged.
+Full-day and decision-time values are checked separately, each from its own hours, so the
+checks cannot leak post-cut-off information into features. The `_cutoff` suffix marks the
+decision-time version of a flag.
+
 **Decision-time columns.** `pm25_to_cutoff`, `pm25_last6h`, `pm25_peak_hour` and
 `n_hours_to_cutoff` use only readings in hours starting before `config.DECISION_HOUR`
 (proposed 18:00) on that day. These are what a user deciding in the evening can know.
