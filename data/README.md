@@ -20,3 +20,38 @@ into `data/raw/`, and cleaning code writes to `data/processed/`.
 ## Rules
 - Files in `raw/` stay exactly as downloaded. All cleaning happens in code.
 - API keys go in `.env` at the repo root, never in code or notebooks.
+
+## Current data workflow
+
+The downloader reads the monthly resource catalog and stores a selected date range
+under `data/raw/` without changing the source bytes. The checked-in default range is
+September 2023 through August 2024, which covers twelve consecutive months and the
+November–February Harmattan season. It can be changed with `--start-month` and
+`--end-month` on `scripts/download_data.py`.
+
+```bash
+python scripts/download_data.py
+python scripts/assess_data.py
+python scripts/build_data.py
+python scripts/download_weather.py
+```
+
+`scripts/assess_data.py` measures raw rows, valid P2 rows, date range, and the share
+of calendar days with at least one valid P2 observation for every sensor-month. It
+writes `reports/data_completeness.csv`; the measurements are generated from downloaded
+files and must not be hand-edited.
+
+`scripts/build_data.py` converts source timestamps to `Africa/Accra`, keeps P2 only,
+and outputs `site,date,pm25_mean,n_readings,n_hours`. A day is currently considered
+adequate when readings cover at least 18 distinct local hours. This is a provisional
+75% coverage rule for team review; it must be agreed before final modelling. Rows for
+gaps between a sensor's first and last observed dates are retained with an empty mean.
+Negative, non-numeric, and non-finite PM2.5 readings are excluded; no unverified upper
+cut-off is applied.
+
+The weather file comes from Open-Meteo's historical archive at the Accra coordinates
+in `src/config.py`. It includes daily mean temperature, mean relative humidity,
+precipitation sum, mean wind speed, and dominant wind direction. The day D weather
+values are observed historical values, so they may only be used when day D has fully
+elapsed before the prediction cutoff. Confirm the cutoff with the problem lead and
+check all features in `docs/leakage_check.md`.

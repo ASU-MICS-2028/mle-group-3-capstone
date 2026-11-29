@@ -18,6 +18,28 @@ MODELS = ROOT / "models"
 FIGURES = ROOT / "reports" / "figures"
 DOCS = ROOT / "docs"
 
+# Data acquisition and aggregation settings. Source resources are selected from
+# the openAFRICA catalog, then copied byte-for-byte into DATA_RAW.
+TIMEZONE = "Africa/Accra"
+PM25_VALUE_TYPE = "P2"
+DAILY_MIN_HOURS = 18  # Provisional: 75% of local hours; confirm with the team.
+UNHEALTHY_PM25_THRESHOLD = 35.0
+HARMATTAN_MONTHS = (11, 12, 1, 2)
+
+OPENAFRICA_DATASET_ID = "sensorsafrica-airquality-archive-accra"
+OPENAFRICA_DATASET_URL = (
+    "https://open.africa/dataset/sensorsafrica-airquality-archive-accra"
+)
+OPENAFRICA_API_URL = "https://open.africa/api/3/action/package_show"
+
+# First continuous year with a complete Harmattan season in the current catalog.
+DEFAULT_START_MONTH = "2023-09"
+DEFAULT_END_MONTH = "2024-08"
+
+ACCRA_LATITUDE = 5.6037
+ACCRA_LONGITUDE = -0.1870
+OPEN_METEO_ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
+
 
 def set_seed(seed: int = SEED) -> None:
     """Fix every random number generator we use. Call at the top of each notebook.

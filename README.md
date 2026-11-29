@@ -32,10 +32,25 @@ pip install -r requirements.txt
 python -m pytest -q            # check everything works
 ```
 
-## How to reproduce (to be completed)
-1. Download the data: *(script to come, `scripts/`)*
-2. Build the dataset, train, evaluate: *(to come)*
-3. Run the app: `streamlit run app/app.py`
+## How to reproduce
+
+The data pipeline is available now. It downloads the selected twelve-month Accra archive
+range, writes a measured completeness table, builds the daily PM2.5 file, and retrieves
+matching historical weather:
+
+```bash
+python -m pip install -r requirements.txt
+python scripts/download_data.py
+python scripts/assess_data.py
+python scripts/build_data.py
+python scripts/download_weather.py
+python -m pytest -q
+```
+
+The default source period is September 2023–August 2024. See `data/README.md` for changing
+the range and the provisional daily coverage rule. The modelling, evaluation, and app
+stages depend on the M1–M6 work and are not yet present in this checkout; the full
+end-to-end reproduction command will be added when those stages are available.
 
 ## Conventions
 - Constants (paths, seed, the 35 µg/m³ threshold) come from `src/config.py`, never hard-coded.
