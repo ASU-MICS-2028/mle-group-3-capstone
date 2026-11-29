@@ -233,6 +233,16 @@ python scripts/make_splits.py
   same purge; blocks with fewer than 10 unhealthy days are skipped.
 - The script writes `reports/split_summary.csv` and `reports/rolling_folds.csv`.
 
+## Features
+
+`src/features.py` (`make_features(daily, weather)`) builds 23 inputs per site-day from what
+is known at 18:00 on day D: today's PM2.5 so far, the last 6 hours and the hourly peak;
+yesterday's mean; 3- and 7-day means; unhealthy days in the past week; calendar terms
+(cyclical month, Harmattan month); and CAMS dust/PM2.5/AOD, humidity, temperature, dew
+point, rain and wind from `exogenous_daily.csv`, plus day-on-day changes in humidity and
+dust. Lags use a complete calendar, so "yesterday" is always the previous calendar day.
+The full list is `FEATURE_COLUMNS`.
+
 ## Run tests
 
 ```bash
