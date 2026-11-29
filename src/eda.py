@@ -125,10 +125,17 @@ def create_eda_figures(
     save("03_unhealthy_share_by_site", fig)
 
     # 4. Class balance over calendar months, with one line per site.
+    # Plot against real month dates (not text labels, which matplotlib orders by
+    # first appearance) and leave empty months blank so lines break across gaps.
     monthly = usable.groupby(["month", "site"], as_index=False)["unhealthy"].mean()
+    monthly["month_start"] = pd.to_datetime(monthly["month"])
+    all_months = pd.date_range(
+        monthly["month_start"].min(), monthly["month_start"].max(), freq="MS"
+    )
     fig, ax = plt.subplots(figsize=(12, 5))
     for site, site_rows in monthly.groupby("site"):
-        ax.plot(site_rows["month"], site_rows["unhealthy"], marker="o", label=str(site))
+        series = site_rows.set_index("month_start")["unhealthy"].reindex(all_months)
+        ax.plot(series.index, series.to_numpy(), marker="o", label=str(site))
     ax.set_ylim(0, 1)
     ax.set_title("Share of accepted days above 35 µg/m³ by month and site")
     ax.set_xlabel("Month")
