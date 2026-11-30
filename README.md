@@ -243,6 +243,19 @@ point, rain and wind from `exogenous_daily.csv`, plus day-on-day changes in humi
 dust. Lags use a complete calendar, so "yesterday" is always the previous calendar day.
 The full list is `FEATURE_COLUMNS`.
 
+## Baselines and model comparison
+
+```bash
+PYTHONPATH=. jupyter nbconvert --to notebook --execute --inplace notebooks/02_baselines.ipynb
+PYTHONPATH=. jupyter nbconvert --to notebook --execute --inplace notebooks/03_models.ipynb
+```
+
+Models are fitted on 2023/24 and compared on 2024/25; the test season is kept for M6.
+Logic lives in `src/models.py` (the line-up), `src/evaluate.py` (metrics, including skill
+over the naive rule, onset/clearing results and week-block bootstrap intervals) and
+`src/experiment.py` (fit, score, compare). Outputs: `reports/results_baselines.csv`,
+`reports/results_models.csv`, `reports/results_models_ci.csv`, `reports/results_feature_sets.csv`.
+
 ## Run tests
 
 ```bash
