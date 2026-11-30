@@ -245,6 +245,11 @@ The full list is `FEATURE_COLUMNS`.
 
 ## Baselines and model comparison
 
+Run notebooks with the project environment **activated** (`source .venv/bin/activate`), so
+`jupyter` and the kernel use the pinned packages in `requirements.txt` and not another Python
+on your machine (for example Anaconda's): results and the saved model depend on the
+scikit-learn version.
+
 ```bash
 PYTHONPATH=. jupyter nbconvert --to notebook --execute --inplace notebooks/02_baselines.ipynb
 PYTHONPATH=. jupyter nbconvert --to notebook --execute --inplace notebooks/03_models.ipynb
@@ -267,6 +272,19 @@ trained only on earlier data; all months' predictions are pooled and scored. 80 
 (5 model families × small grids × class weighting × 2 feature sets) in `src/tuning.py`.
 Outputs: `reports/results_cv.csv`, `reports/results_cv_selected.csv` and
 `reports/selected_model.json` (the model carried into M6).
+
+## Final model and test-season results
+
+```bash
+python scripts/train_final.py          # or run notebooks/05_final.ipynb
+```
+
+Chooses the warning threshold on the validation folds to reach `config.RECALL_TARGET`
+(0.80, provisional until P2), refits the selected model on 2023/24 + 2024/25, scores the
+test season once, and saves `models/final_model.joblib` + `models/final_model.json` (read by
+`src/predict.py`). Outputs: `reports/results_final.csv`, `reports/results_final_ci.csv`,
+`reports/test_predictions.csv`, `reports/final_threshold.json`,
+`reports/final_model_coefficients.csv`.
 
 ## Run tests
 

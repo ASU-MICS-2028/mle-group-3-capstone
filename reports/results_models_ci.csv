@@ -5,11 +5,11 @@ Logistic regression,pr_auc_minus_naive,-0.0,-0.025,0.016
 Logistic regression,matched_precision_minus_naive,-0.051,-0.172,0.039
 Decision tree,pr_auc_minus_naive,-0.081,-0.149,-0.027
 Decision tree,matched_precision_minus_naive,-0.141,-0.264,-0.021
-Random forest,pr_auc_minus_naive,-0.004,-0.032,0.017
-Random forest,matched_precision_minus_naive,-0.032,-0.185,0.031
-Gradient boosting,pr_auc_minus_naive,-0.0,-0.015,0.024
-Gradient boosting,matched_precision_minus_naive,-0.013,-0.201,0.026
+Random forest,pr_auc_minus_naive,-0.004,-0.033,0.016
+Random forest,matched_precision_minus_naive,-0.045,-0.185,0.029
+Gradient boosting,pr_auc_minus_naive,-0.003,-0.018,0.016
+Gradient boosting,matched_precision_minus_naive,-0.045,-0.194,0.025
 SVM (RBF),pr_auc_minus_naive,-0.035,-0.09,0.004
 SVM (RBF),matched_precision_minus_naive,-0.063,-0.209,-0.013
-Gradient boosting regression,pr_auc_minus_naive,-0.043,-0.093,-0.013
-Gradient boosting regression,matched_precision_minus_naive,-0.096,-0.231,-0.016
+Gradient boosting regression,pr_auc_minus_naive,-0.042,-0.093,-0.013
+Gradient boosting regression,matched_precision_minus_naive,-0.112,-0.216,-0.021

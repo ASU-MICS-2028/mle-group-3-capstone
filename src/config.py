@@ -71,6 +71,12 @@ VALIDATION_START = "2024-09-01"
 TEST_START = "2025-09-01"
 """First day of the test season (2025/26). Touched once, at the very end (M6)."""
 
+RECALL_TARGET = 0.80
+"""Share of unhealthy days the warning must catch, used to set the probability
+threshold on validation folds (M6). PROVISIONAL: matches the naive rule's recall on
+the validation folds until the Problem lead's cost matrix and recall floor are agreed
+(P2, #24). Change it here; scripts/train_final.py picks it up."""
+
 MIN_SITE_LABELLED_DAYS = 100
 """Sites with fewer labelled days than this are left out of modelling (sensor 4847
 has about 10). Too few to learn from or to evaluate on."""
