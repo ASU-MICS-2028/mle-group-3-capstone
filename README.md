@@ -256,6 +256,18 @@ over the naive rule, onset/clearing results and week-block bootstrap intervals) 
 `src/experiment.py` (fit, score, compare). Outputs: `reports/results_baselines.csv`,
 `reports/results_models.csv`, `reports/results_models_ci.csv`, `reports/results_feature_sets.csv`.
 
+## Rolling-origin validation and tuning
+
+```bash
+PYTHONPATH=. jupyter nbconvert --to notebook --execute --inplace notebooks/04_validation.ipynb
+```
+
+Each month from March 2024 to the end of the validation season is predicted by a model
+trained only on earlier data; all months' predictions are pooled and scored. 80 candidates
+(5 model families × small grids × class weighting × 2 feature sets) in `src/tuning.py`.
+Outputs: `reports/results_cv.csv`, `reports/results_cv_selected.csv` and
+`reports/selected_model.json` (the model carried into M6).
+
 ## Run tests
 
 ```bash

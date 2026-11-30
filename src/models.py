@@ -57,34 +57,41 @@ def _imputer() -> SimpleImputer:
     return SimpleImputer(strategy="median", add_indicator=True, keep_empty_features=True)
 
 
-def logistic_regression(C: float = 1.0) -> Pipeline:
+def logistic_regression(C: float = 1.0, class_weight: str | None = "balanced") -> Pipeline:
     return make_pipeline(
         _imputer(),
         StandardScaler(),
-        LogisticRegression(C=C, class_weight="balanced", max_iter=5000, random_state=config.SEED),
+        LogisticRegression(C=C, class_weight=class_weight, max_iter=5000, random_state=config.SEED),
     )
 
 
-def decision_tree(max_depth: int = 4, min_samples_leaf: int = 20) -> Pipeline:
+def decision_tree(
+    max_depth: int = 4, min_samples_leaf: int = 20, class_weight: str | None = "balanced"
+) -> Pipeline:
     return make_pipeline(
         _imputer(),
         DecisionTreeClassifier(
             max_depth=max_depth,
             min_samples_leaf=min_samples_leaf,
-            class_weight="balanced",
+            class_weight=class_weight,
             random_state=config.SEED,
         ),
     )
 
 
-def random_forest(min_samples_leaf: int = 5, max_features: str | float = "sqrt") -> Pipeline:
+def random_forest(
+    min_samples_leaf: int = 5,
+    max_features: str | float = "sqrt",
+    class_weight: str | None = "balanced_subsample",
+    n_estimators: int = 500,
+) -> Pipeline:
     return make_pipeline(
         _imputer(),
         RandomForestClassifier(
-            n_estimators=500,
+            n_estimators=n_estimators,
             min_samples_leaf=min_samples_leaf,
             max_features=max_features,
-            class_weight="balanced_subsample",
+            class_weight=class_weight,
             n_jobs=-1,
             random_state=config.SEED,
         ),
@@ -92,7 +99,10 @@ def random_forest(min_samples_leaf: int = 5, max_features: str | float = "sqrt")
 
 
 def gradient_boosting(
-    learning_rate: float = 0.05, max_depth: int = 3, max_iter: int = 300
+    learning_rate: float = 0.05,
+    max_depth: int = 3,
+    max_iter: int = 300,
+    class_weight: str | None = "balanced",
 ) -> Pipeline:
     # Histogram gradient boosting handles missing values itself; no imputer needed.
     return make_pipeline(
@@ -101,14 +111,14 @@ def gradient_boosting(
             max_depth=max_depth,
             max_iter=max_iter,
             l2_regularization=1.0,
-            class_weight="balanced",
+            class_weight=class_weight,
             early_stopping=False,
             random_state=config.SEED,
         )
     )
 
 
-def svm(C: float = 1.0, gamma: str | float = "scale") -> Pipeline:
+def svm(C: float = 1.0, gamma: str | float = "scale", class_weight: str | None = "balanced") -> Pipeline:
     return make_pipeline(
         _imputer(),
         StandardScaler(),
@@ -116,7 +126,7 @@ def svm(C: float = 1.0, gamma: str | float = "scale") -> Pipeline:
             C=C,
             gamma=gamma,
             kernel="rbf",
-            class_weight="balanced",
+            class_weight=class_weight,
             probability=True,
             random_state=config.SEED,
         ),

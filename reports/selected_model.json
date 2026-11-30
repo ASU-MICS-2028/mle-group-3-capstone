@@ -1,0 +1,9 @@
+{
+  "model": "Logistic regression (C=0.3, class_weight=None) | PM2.5 history",
+  "family": "Logistic regression",
+  "feature_set": "PM2.5 history",
+  "params": "{'C': 0.3, 'class_weight': None}",
+  "cv_pr_auc": 0.8888,
+  "cv_bss_vs_persistence": 0.263,
+  "naive_cv_pr_auc": 0.8837
+}
