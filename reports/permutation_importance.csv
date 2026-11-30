@@ -1,0 +1,9 @@
+feature,importance,std
+pm25_peak_hour,-0.0025,0.0025
+pm25_change_1d,0.0014,0.0067
+pm25_mean_3d,0.0071,0.0107
+pm25_mean_7d,0.0122,0.0126
+pm25_today,0.0154,0.0106
+pm25_yesterday,0.0166,0.0089
+days_above_7d,0.0202,0.008
+pm25_last6h,0.1019,0.024

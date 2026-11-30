@@ -286,6 +286,16 @@ test season once, and saves `models/final_model.joblib` + `models/final_model.js
 `reports/test_predictions.csv`, `reports/final_threshold.json`,
 `reports/final_model_coefficients.csv`.
 
+## Diagnostics
+
+```bash
+PYTHONPATH=. jupyter nbconvert --to notebook --execute --inplace notebooks/06_diagnostics.ipynb
+```
+
+Six charts in `reports/figures/m7_*.png` (precision–recall with the threshold, confusion
+matrices, calibration, permutation importance, errors by month, and a timeline of tomorrow's
+air vs the model's chance), from `src/diagnostics.py`. Needs `scripts/train_final.py` first.
+
 ## Run tests
 
 ```bash
