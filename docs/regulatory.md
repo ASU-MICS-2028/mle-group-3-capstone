@@ -14,7 +14,7 @@ Owner: Kobina (Ethics & documentation lead) · Reviewer: Eric · Issue: #20 · S
 | Data Protection Act, 2012 (Act 843) | Not as a data controller: we process no personal data (§2) | Keep it that way: no user accounts, no logging of who uses the app | [1] |
 | Environmental Protection Authority (formerly Agency) and Act 1124 | The EPA is the official body for air-quality monitoring and public information; we are not | Label every output as advice, not an official alert (§3) | [2], [3] |
 | GS 1236:2019 ambient air-quality standard | Our 35 µg/m³ threshold equals its 24-hour PM2.5 limit, but our sensors are not compliance monitors | Do not describe a warning as a breach of the national standard (§3.2) | [4] |
-| CC BY 4.0 (sensors.AFRICA archive, Open-Meteo) | Yes: we redistribute derived data and show it in the app | Attribution block in README, app and report (§4) | [5], [6], [7] |
+| CC BY (sensors.AFRICA archive, version unconfirmed, §4); CC BY 4.0 (Open-Meteo) | Yes: we redistribute derived data and show it in the app | Attribution block in README, app and report (§4) | [5], [6], [7] |
 | WHO 2021 air-quality guidelines | Not binding; context only | Quoted as context, never as our label | [8] |
 
 [YOUR WORDS: two or three sentences on the overall position: the project is low-risk legally
@@ -78,13 +78,15 @@ need.]
   (`src/config.py`, `PM25_THRESHOLD`). The number is the same as the national limit.
 - But our readings come from uncorrected low-cost sensors, which read higher than reference
   monitors, especially in humid air (`data/README.md`; Roadmap #35 found the sensor reads about 2.3×
-  the CAMS model in Sep–Nov). A sensor day above 35 is therefore **not** evidence that the GS 1236
+  the CAMS model in Sep–Nov; **CHECK:** that figure is from a Roadmap comment, not yet a committed
+  notebook). A sensor day above 35 is therefore **not** evidence that the GS 1236
   limit was breached.
 
 ### 3.3 How the tool stays on the right side of this
-1. Every warning screen and the user guide say: "This is advice from a student project, not an
-   official EPA alert." (Problem lead: P7, #29.)
-2. The app links to the Ghana Air Quality Portal for official readings [3].
+1. The app ends every forecast with "Advice only, not an official Ghana EPA alert." and the user
+   guide says the same (`app/app.py`, `docs/user_guide.md`; Problem lead: P7, #29).
+2. **Not done yet:** a link from the app to the Ghana Air Quality Portal for official readings
+   [3] (P7, #29).
 3. The report calls the label "sensor 24-hour mean above 35", never "unhealthy by the national
    standard".
 

@@ -128,8 +128,9 @@ per-site threshold mitigation: `docs/fairness.md` §2 (E3, #48). **Mitigation re
   indicative.
 - The label depends on uncorrected low-cost sensors that over-read in humid air (`docs/datasheet.md`
   §3); the sensor check against the US Embassy reference monitor is **not yet done**.
-- The recall target (0.80) and the 18:00 decision time are provisional (#24, #23).
-- April–September 2025 is missing, so the model has seen only two full dry-to-wet transitions.
+- The 18:00 decision time is confirmed (#23); the recall target (0.80) is provisional (#24).
+- April–September 2025 is missing, so training holds only one full dry-to-wet transition (2024);
+  the 2025 one falls in the gap.
 - [YOUR WORDS: two or three recommendations for anyone using or extending the model.]
 
 ---

@@ -25,7 +25,8 @@ summaries up to 18:00, quality flags, and CAMS/ERA5 weather drivers. Built by
 ## 2. Composition
 
 **What an instance is.** One site-day: a sensor position on one local calendar day
-(`Africa/Accra`). Columns are documented in `src/config.py` (`DAILY_COLUMNS`) and `data/README.md`:
+(`Africa/Accra`). The shared columns are in `src/config.py` (`DAILY_COLUMNS`: `site`, `date`,
+`pm25_mean`); `src/data.py` adds the rest, listed in `data/README.md`:
 `site`, `date`, `pm25_mean`, `n_readings`, `n_hours`, decision-time columns (`pm25_to_cutoff`,
 `pm25_last6h`, `pm25_peak_hour`, `n_hours_to_cutoff`), `n_sensors`, `n_flagged` and `qc_flag`.
 A second table, `sites.csv`, lists every sensor with its location id, coordinates and
@@ -35,18 +36,19 @@ co-location group.
 
 | Site (position name) | Sensors | Months with PM2.5 data | Used for modelling? |
 |---|---|---|---|
-| `5.651_-0.186` | 4827, 4829, 4831; from Nov 2025 also 4947, 4948, 4950 | Sep 2023 – Oct 2026 (4827 to Jun 2026) | Yes, merged into one site |
+| `5.651_-0.186` | 4827, 4829, 4831; also 4947, 4948, 4950 (PM2.5 in Dec 2025 – Jan 2026 only) | Sep 2023 – Oct 2026 (4827 to Jun 2026) | Yes, merged into one site |
 | `5.568_-0.206` | 4833 | Sep 2023 – Oct 2026 | Yes |
 | **CHECK (Clifford)** | 4847 | Feb 2024 – Jan 2025, 155 days with data | No: 155 days with any reading but about 10 labelled days (`src/config.py`; **CHECK (Clifford):** why so few), under `config.MIN_SITE_LABELLED_DAYS` (100) |
 | **CHECK (Clifford)** | 4906, 4908, 4910, 4912, 4914, 4916, 4918, 4920 | Dec 2024 – May 2025 at most | **CHECK:** are these in the daily table, and where are they? |
-| **CHECK (Clifford)** | 4946, 4949, 4951 | Nov 2025 – Jan 2026, 0–22 PM2.5 rows | No |
+| **CHECK (Clifford)** | 4946, 4949, 4951 | Dec 2025 – Jan 2026 at most (4949 has no PM2.5) | No |
 
 Source: `reports/data_completeness.csv` (`scripts/assess_data.py`), positions from
-`config.MERGE_COLOCATED_SENSORS` and `data/README.md`. Sensor ids with even numbers (4828, 4832,
-4834, …) have rows but **no** PM2.5 (P2) readings; **CHECK (Clifford):** say what they measure
+`config.MERGE_COLOCATED_SENSORS` and `data/README.md`. These sensor ids have rows but **no** PM2.5 (P2)
+readings: 4828, 4832, 4834, 4848, 4907, 4909, 4913, 4915, 4917, 4919, 4921 and 4949; **CHECK (Clifford):** say what they measure
 (probably temperature/humidity).
 
-The two modelled positions are about 9 km apart (`src/config.py`, note on the spike check).
+The two modelled positions are about 9.5 km apart (straight-line distance between the two
+coordinates; `docs/fairness.md`).
 
 **Labels.** The label is derived, not collected: 1 if the next day's 24-hour mean PM2.5 at the
 site is above `config.PM25_THRESHOLD` (35 µg/m³), built by `src/labels.py` (#40). Class balance
@@ -156,8 +158,10 @@ Is the raw data saved? Yes, in `data/raw/` on each member's machine, re-download
 
 ## 6. Distribution
 
-- The dataset is **not redistributed**: `data/` is git-ignored; anyone can rebuild it from the
-  sources with the scripts.
+- Raw files are **not redistributed**: `data/raw/` is git-ignored; anyone can rebuild them from
+  the sources with the scripts. Derived site-day values **are** in the repo
+  (`reports/test_predictions.csv`, and the built daily files once committed, #35), so the
+  attribution below applies to the repo too.
 - Source licences: sensors.AFRICA archive CC BY (`data/README.md`; version **CHECK (Clifford)**);
   Open-Meteo data CC BY 4.0; CAMS and ERA5 under the Copernicus licence. What attribution we owe
   is in `docs/regulatory.md` §4.
