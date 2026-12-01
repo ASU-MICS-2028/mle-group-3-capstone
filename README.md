@@ -16,7 +16,7 @@ the code, the current state, and the next work.
 1. Read the project rules in [CLAUDE.md](CLAUDE.md).
 2. Read the roles and review rules in [TASKS.md](TASKS.md).
 3. Read [data/README.md](data/README.md) before changing the data pipeline.
-4. Use the commands in [Run the current data pipeline](#run-the-current-data-pipeline) to rebuild the data outputs.
+4. Use [Reproduce end to end](#reproduce-end-to-end) to rebuild everything with one command.
 5. Check [docs/leakage_check.md](docs/leakage_check.md) before adding model features.
 
 ## Project goal
@@ -33,34 +33,13 @@ A missed unhealthy day is the most serious mistake. The team plans to prioritise
 
 ## Project status
 
-The current data branch includes these working parts:
+Every part of the pipeline is in `main`: download and cleaning, labels and the season split,
+decision-time features, five models against the naive rule, rolling validation, the final model
+scored once on the 2025/26 test season, diagnostics, two derivations, the fairness review and the
+Streamlit app. The [Roadmap (#35)](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/35)
+tracks what is left.
 
-- Download monthly sensors.AFRICA files.
-- Measure coverage by sensor and month.
-- Clean PM2.5 readings and build daily sensor data.
-- Download matching historical weather from Open-Meteo.
-- Explore the data in a notebook and save six charts.
-
-The model feature join, target-building code, time-based validation, model training, saved model, and Streamlit app are not in this checkout yet.
-There is no complete `run_all.sh` command yet.
-
-The data work is in [draft PR #38](https://github.com/ASU-MICS-2028/mle-group-3-capstone/pull/38).
-The PR must be reviewed and approved before it is merged.
-
-### Issue status
-
-The issue descriptions are the source of truth for checklists and handoffs.
-
-| Issue | Current state |
-|---|---|
-| [#1 — Download and assess sensor data](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/1) | The download and coverage report are ready. The team still needs to record its go/no-go decision. |
-| [#2 — Clean daily PM2.5 data](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/2) | The data code is ready for review. The daily coverage rule and prediction cutoff need team decisions. |
-| [#3 — Add daily weather](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/3) | The weather download is implemented. The model feature join is still pending. |
-| [#4 — Audit data leakage](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/4) | A first audit is in `docs/leakage_check.md`. The feature audit needs the cutoff and modelling code. |
-| [#5 — Explore the data](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/5) | The notebook and charts are ready. A student must write the findings in their own words. |
-| [#6 — Reproduce the full project](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/6) | The data commands are documented. A full run still depends on modelling work M1–M6. |
-| [#7 — AirQo fallback](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/7) | Conditional. Start it only if the team records a no-go for sensors.AFRICA. |
-| [#31–#34 — Shared report, slides, contribution, and final review](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues) | See each issue for team owners, personal writing, review, rehearsal, and submission steps. |
+To rebuild everything, see [Reproduce end to end](#reproduce-end-to-end).
 
 ## How the pieces fit together
 
@@ -178,7 +157,7 @@ The project plans to use classical machine learning only. Deep learning is outsi
 2. **Check coverage.** Count rows and observed days for each sensor and month.
 3. **Clean.** Keep valid P2 values and make daily site averages in Accra time.
 4. **Get weather.** Download daily weather for the same dates.
-5. **Join features.** Join weather and sensor data by date. This model feature join is not built yet.
+5. **Join features.** Join weather and sensor data by date (`src/features.py`).
 6. **Make the target.** Set the target to 1 when tomorrow's 24-hour mean is above 35 µg/m³. Otherwise set it to 0.
 7. **Choose safe inputs.** Use only information available when the evening prediction is made.
 8. **Split by time.** Train on earlier dates and test on later dates. Do not shuffle dates at random.
@@ -187,15 +166,16 @@ The project plans to use classical machine learning only. Deep learning is outsi
 11. **Check errors.** Report recall and precision. Pay special attention to missed unhealthy days.
 12. **Save and explain.** Save the selected model and connect it to the Streamlit app. Explain its limits in plain language.
 
-The problem lead still needs to set the exact prediction cutoff.
-This matters because the historical weather file and daily PM2.5 file contain full-day values.
-At an evening cutoff, the full value for that same day may include readings from later that night.
-Do not use such values as model inputs until their timing is checked.
+The decision time is **18:00 on day D** (`config.DECISION_HOUR`, agreed in #23).
+Features for day D use readings before 18:00 (`pm25_to_cutoff`, `pm25_last6h`, `pm25_peak_hour`)
+and full days up to D−1. The full-day values of day D, and `weather_daily.csv`, include readings
+from later that night, so they are never model inputs.
 See [docs/leakage_check.md](docs/leakage_check.md).
 
 ## Set up the project
 
-Use Python 3. Create a virtual environment from the repository root:
+Use **Python 3.12 or newer** (the pinned numpy 2.5.5 needs it; the GitHub test check runs 3.12).
+Create a virtual environment from the repository root:
 
 ```bash
 python -m venv .venv
@@ -213,7 +193,27 @@ python -m pip install -r requirements.txt
 You need an internet connection to download the public air quality and weather data.
 The current pipeline does not need an API key.
 
-## Run the current data pipeline
+## Reproduce end to end
+
+With the environment active, from the repository root:
+
+```bash
+bash scripts/run_all.sh
+```
+
+It runs every step in this README in order and stops at the first error: the data scripts
+(skipped when `data/processed/daily_pm25.csv` already exists), the EDA charts, the season split,
+notebooks 01 to 04 (EDA, baselines, five models, rolling validation), the final model and its
+one-time test score, diagnostics (notebook 06), the derivation checks, the fairness review with
+its mitigation, and the tests. Then start the app with `streamlit run app/app.py`.
+
+**If the download stops with `403 Forbidden`:** on 1 Dec 2026 openAFRICA showed a browser check
+to scripts. Open the [dataset page](https://open.africa/dataset/sensorsafrica-airquality-archive-accra)
+in a browser, download each monthly file from September 2023 to October 2026, and save it as
+`data/raw/YYYY-MM_sensor_data_archive.csv` (for example `data/raw/2023-09_sensor_data_archive.csv`).
+The downloader skips files that already exist, so `run_all.sh` then carries on.
+
+## Run the data pipeline step by step
 
 Run these commands from the repository root:
 
@@ -246,8 +246,7 @@ The scripts make these outputs:
 5. `scripts/download_weather.py` writes `data/processed/weather_daily.csv` (full-day values; for EDA only, not features).
 6. `scripts/create_eda_figures.py` writes charts under `reports/figures/`.
 
-There is no single end-to-end training command yet.
-The modelling lead's M1–M6 work must be added before data, training, and evaluation can run together.
+`scripts/run_all.sh` runs these and every modelling step in one go.
 
 ## Explore the data
 
