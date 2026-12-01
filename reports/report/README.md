@@ -8,9 +8,12 @@ merge conflicts.
 
 ## Build
 
-- **Overleaf (easiest):** New Project → Upload Project → zip this folder. `IEEEtran` is built in.
-  Set the main document to `main.tex`. Figures are read from `../figures/`, so either upload
-  `reports/figures/` as `figures/` beside `main.tex` and change `\graphicspath`, or build locally.
+- **Overleaf (easiest):** on GitHub, open branch `ethics/ieee-report` → Code → Download ZIP.
+  Unzip, then zip **only** the `reports/report/` folder (so `main.tex` is at the top of the zip).
+  In Overleaf: New Project → Upload Project → choose that zip. Menu → Main document: `main.tex`;
+  Compiler: pdfLaTeX. `IEEEtran` is built in. When figures are added, upload `reports/figures/`
+  into the project as a folder named `figures` (`\graphicspath` looks in both places).
+  Until a section cites something, BibTeX warns "I found no \citation commands"; the PDF still builds.
 - **Locally:** `cd reports/report && latexmk -pdf main.tex` (needs a TeX distribution with
   `IEEEtran`, e.g. TeX Live).
 
