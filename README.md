@@ -109,8 +109,8 @@ The dataset is listed as Creative Commons Attribution. See [data/README.md](data
 The default period is **September 2023 through October 2026**. April–September 2025 files are empty or near-empty and are skipped, which leaves three Harmattan seasons (2023/24, 2024/25, 2025/26): enough to train on one season, tune on the next and test on a season the model has never seen.
 Use `--start-month` and `--end-month` to select a different period.
 
-The current [coverage report](reports/data_completeness.csv) has 94 sensor-month rows.
-Sensors 4827, 4829, 4831, and 4833 have PM2.5 readings in all 12 months.
+The current [coverage report](reports/data_completeness.csv) has 347 sensor-month rows over 37 months.
+Of the main sensors, 4831 and 4833 have PM2.5 readings in all 37 months, 4829 in 36 and 4827 in 33.
 Sensor 4847 has much less usable data.
 These are measurements from the selected period, not a claim that every day is complete.
 Run the assessment script after downloading data to regenerate the report.
@@ -142,7 +142,7 @@ Download them with the scripts below. The completeness report and generated char
 
 The data code keeps `P2` readings only. It converts timestamps to Accra time before making daily dates.
 It drops missing, non-numeric, non-finite, and negative PM2.5 values.
-It does not apply an upper cut-off because the team has not confirmed one.
+Readings above 500 µg/m³ (`config.PM25_MAX_VALID`, the top of the sensor's range) are dropped as implausible.
 
 The current daily coverage rule requires readings in **18 distinct local hours**.
 That is 75% of the day. It is a provisional rule and needs team approval.
@@ -274,7 +274,7 @@ python scripts/make_splits.py
   35 µg/m³. Days are matched by date + 1, never by shifting rows, so a missing day
   gives no label instead of a wrong one.
 - **Season split** (`src/validation.py`): train on 2023/24, choose settings and the warning
-  threshold on 2024/25, test once on 2025/26 (`config.VALIDATION_START`, `config.TEST_START`).
+  threshold on rolling folds from March 2024 to March 2025, test once on 2025/26 (`config.VALIDATION_START`, `config.TEST_START`).
   All sites share the cut-off dates, and the last training day before each boundary is
   dropped because its label falls in the next season.
 - **Rolling folds** for tuning: expanding window, 3-month blocks inside 2023/24 + 2024/25,
@@ -299,8 +299,8 @@ on your machine (for example Anaconda's): results and the saved model depend on 
 scikit-learn version.
 
 ```bash
-PYTHONPATH=. jupyter nbconvert --to notebook --execute --inplace notebooks/02_baselines.ipynb
-PYTHONPATH=. jupyter nbconvert --to notebook --execute --inplace notebooks/03_models.ipynb
+PYTHONPATH="$PWD" jupyter nbconvert --to notebook --execute --inplace notebooks/02_baselines.ipynb
+PYTHONPATH="$PWD" jupyter nbconvert --to notebook --execute --inplace notebooks/03_models.ipynb
 ```
 
 Models are fitted on 2023/24 and compared on 2024/25; the test season is kept for M6.
@@ -312,7 +312,7 @@ over the naive rule, onset/clearing results and week-block bootstrap intervals) 
 ## Rolling-origin validation and tuning
 
 ```bash
-PYTHONPATH=. jupyter nbconvert --to notebook --execute --inplace notebooks/04_validation.ipynb
+PYTHONPATH="$PWD" jupyter nbconvert --to notebook --execute --inplace notebooks/04_validation.ipynb
 ```
 
 Each month from March 2024 to the end of the validation season is predicted by a model
@@ -337,7 +337,7 @@ test season once, and saves `models/final_model.joblib` + `models/final_model.js
 ## Diagnostics
 
 ```bash
-PYTHONPATH=. jupyter nbconvert --to notebook --execute --inplace notebooks/06_diagnostics.ipynb
+PYTHONPATH="$PWD" jupyter nbconvert --to notebook --execute --inplace notebooks/06_diagnostics.ipynb
 ```
 
 Six charts in `reports/figures/m7_*.png` (precision–recall with the threshold, confusion

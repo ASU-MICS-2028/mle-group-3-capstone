@@ -3,7 +3,7 @@
 # Run from the repository root with the project environment active:  bash scripts/run_all.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export PYTHONPATH=.
+export PYTHONPATH="$PWD"  # absolute: notebook kernels start inside notebooks/
 
 if [ ! -f data/processed/daily_pm25.csv ]; then
   echo "== Data: download, check, clean, drivers, weather"

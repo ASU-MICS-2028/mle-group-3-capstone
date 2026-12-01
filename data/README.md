@@ -25,8 +25,8 @@ into `data/raw/`, and cleaning code writes to `data/processed/`.
 
 The downloader reads the monthly resource catalog and stores a selected date range
 under `data/raw/` without changing the source bytes. The checked-in default range is
-September 2023 through August 2024, which covers twelve consecutive months and the
-November–February Harmattan season. It can be changed with `--start-month` and
+September 2023 through October 2026, which covers three November–February Harmattan
+seasons. It can be changed with `--start-month` and
 `--end-month` on `scripts/download_data.py`.
 
 ```bash
