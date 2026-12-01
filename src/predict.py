@@ -33,7 +33,12 @@ Status = Literal["warning", "safe", "no_data"]
 BASELINE_METHOD = "Simple rule: tomorrow will be like today"
 MODEL_FILE = config.MODELS / "final_model.joblib"
 MODEL_META = config.MODELS / "final_model.json"
-WEATHER_FILE = config.DATA_PROCESSED / "weather_daily.csv"
+DRIVERS_FILE = config.EXOGENOUS_FILE
+"""CAMS and weather up to the decision hour. Not weather_daily.csv: its full-day
+values include the hours after the decision, so a model reading them would leak."""
+TODAY_COLUMN = "pm25_to_cutoff"
+"""Day D's mean PM2.5 from readings before ``config.DECISION_HOUR`` (src/data.py).
+The full-day mean of D is not known yet at the evening decision."""
 
 
 @dataclass(frozen=True)
@@ -44,7 +49,7 @@ class Forecast:
     as_of: date              # the evening the prediction is made (day D)
     for_date: date           # the day being predicted (D + horizon)
     status: Status           # "warning", "safe", or "no_data"
-    latest_pm25: Optional[float]  # day D's mean PM2.5, µg/m³
+    latest_pm25: Optional[float]  # day D's mean PM2.5 so far (before the cut-off), µg/m³
     probability: Optional[float]  # chance tomorrow is unhealthy; None for the rule
     method: str              # how the prediction was made, in plain words
 
@@ -73,7 +78,7 @@ def load_model() -> Optional[TrainedModel]:
     from src.features import make_features  # written in issue M3
 
     meta = json.loads(MODEL_META.read_text())
-    weather = pd.read_csv(WEATHER_FILE) if WEATHER_FILE.exists() else None
+    weather = pd.read_csv(DRIVERS_FILE) if DRIVERS_FILE.exists() else None
     return TrainedModel(
         pipeline=joblib.load(MODEL_FILE),
         threshold=float(meta["threshold"]),
@@ -88,8 +93,11 @@ def predict_next_day(daily: pd.DataFrame, as_of: date, site: str = "",
     """Predict whether ``site`` will be above the threshold the day after ``as_of``.
 
     ``daily`` holds one site's rows with columns ``site``, ``date`` and
-    ``pm25_mean`` (see ``config.DAILY_COLUMNS``). Rows after ``as_of`` are
+    ``pm25_mean`` (see ``config.DAILY_COLUMNS``), plus the decision-time columns
+    from ``src.data`` when the real table is used. Rows after ``as_of`` are
     dropped first, so neither the rule nor the model can see the future.
+    "Today" is ``pm25_to_cutoff`` (readings before the decision hour) when that
+    column exists; demo data without it falls back to ``pm25_mean``.
     With no reading for ``as_of`` we return "no_data" rather than guess.
     """
     for_date = as_of + timedelta(days=config.HORIZON_DAYS)
@@ -97,7 +105,8 @@ def predict_next_day(daily: pd.DataFrame, as_of: date, site: str = "",
     known = daily.loc[dates <= as_of]
     known_dates = dates[dates <= as_of]
 
-    today = known.loc[known_dates == as_of, "pm25_mean"].dropna()
+    column = TODAY_COLUMN if TODAY_COLUMN in known else "pm25_mean"
+    today = known.loc[known_dates == as_of, column].dropna()
     if today.empty:
         method = model.method if model else BASELINE_METHOD
         return Forecast(site, as_of, for_date, "no_data", None, None, method)

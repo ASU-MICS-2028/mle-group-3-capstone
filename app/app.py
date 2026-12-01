@@ -15,6 +15,7 @@ import streamlit as st  # noqa: E402
 
 from app.demo_data import make_demo_daily  # noqa: E402
 from src import config  # noqa: E402
+from src.data import CUTOFF_COLUMNS  # noqa: E402
 from src.predict import Forecast, load_model, predict_next_day  # noqa: E402
 
 # Draft wording: Eric to confirm in docs/problem_framing.md (tasks P1 and P3).
@@ -32,10 +33,15 @@ COLOURS = {"warning": "#c2410c", "safe": "#15803d", "no_data": "#6b7280"}
 
 @st.cache_data
 def load_daily() -> tuple[pd.DataFrame, bool]:
-    """The cleaned daily table if it exists, otherwise demo data. Returns (table, is_demo)."""
+    """The cleaned daily table if it exists, otherwise demo data. Returns (table, is_demo).
+
+    Keeps the decision-time columns (readings before 18:00 on day D): the model's
+    strongest inputs come from them, and the simple rule uses them as "today".
+    """
     if config.DAILY_PM25_FILE.exists():
         df = pd.read_csv(config.DAILY_PM25_FILE)
-        return df[list(config.DAILY_COLUMNS)], False
+        keep = [c for c in (*config.DAILY_COLUMNS, *CUTOFF_COLUMNS) if c in df]
+        return df[keep], False
     return make_demo_daily(end=date.today()), True
 
 
@@ -43,6 +49,15 @@ def load_daily() -> tuple[pd.DataFrame, bool]:
 def get_model():
     """The Modelling lead's saved model, or None (then the simple rule is used)."""
     return load_model()
+
+
+def site_label(site: str) -> str:
+    """'5.651_-0.186' -> 'Sensor at 5.651° N, 0.186° W'. Other names are shown as they are."""
+    try:
+        lat, lon = (float(x) for x in str(site).split("_"))
+    except ValueError:
+        return str(site)
+    return f"Sensor at {abs(lat):.3f}° {'N' if lat >= 0 else 'S'}, {abs(lon):.3f}° {'E' if lon >= 0 else 'W'}"
 
 
 def nice_date(d: date) -> str:
@@ -54,7 +69,7 @@ def status_card(f: Forecast) -> None:
     st.markdown(
         f"""<div style="border-left: 8px solid {colour}; padding: 1rem 1.25rem;
         border-radius: 8px; background: {colour}14; margin-bottom: 0.5rem;">
-        <div style="font-size: 0.9rem; opacity: 0.8;">{nice_date(f.for_date)} · {f.site}</div>
+        <div style="font-size: 0.9rem; opacity: 0.8;">{nice_date(f.for_date)} · {site_label(f.site)}</div>
         <div style="font-size: 1.8rem; font-weight: 700; color: {colour};">{HEADLINE[f.status]}</div>
         <div style="font-size: 1.05rem; margin-top: 0.4rem;">{ADVICE[f.status]}</div></div>""",
         unsafe_allow_html=True,
@@ -63,7 +78,8 @@ def status_card(f: Forecast) -> None:
 
 def history_chart(site_rows: pd.DataFrame, as_of: date) -> alt.Chart:
     data = site_rows.assign(date=pd.to_datetime(site_rows["date"]))
-    data = data[data["date"] <= pd.Timestamp(as_of)].tail(14)
+    # Complete days only: at 18:00 today's full-day average is not known yet.
+    data = data[data["date"] < pd.Timestamp(as_of)].tail(14)
     top = max(config.PM25_THRESHOLD * 1.4, float(data["pm25_mean"].max(skipna=True) or 0) * 1.1)
     line = alt.Chart(data).mark_line(point=True).encode(
         x=alt.X("date:T", title=None, axis=alt.Axis(format="%d %b")),
@@ -80,7 +96,9 @@ def history_chart(site_rows: pd.DataFrame, as_of: date) -> alt.Chart:
 
 
 def main() -> None:
-    st.set_page_config(page_title="AirWatch Accra", page_icon="🌫️", layout="centered")
+    # Tab icon drawn for this app (app/icon.svg is the source, icon.png the 180 px copy).
+    st.set_page_config(page_title="AirWatch Accra", page_icon=str(ROOT / "app" / "icon.png"),
+                       layout="centered")
     st.title("AirWatch Accra")
     st.caption("Tomorrow's air quality at your nearest sensor, for school decisions.")
 
@@ -90,7 +108,7 @@ def main() -> None:
                    "not real readings. Real Accra sensor data will replace them.")
 
     sites = sorted(daily["site"].dropna().unique())
-    site = st.selectbox("Choose the sensor nearest your school", sites)
+    site = st.selectbox("Choose the sensor nearest your school", sites, format_func=site_label)
     site_rows = daily[daily["site"] == site].sort_values("date")
     as_of = pd.to_datetime(daily["date"]).max().date()
 
@@ -99,13 +117,16 @@ def main() -> None:
 
     st.subheader("How we worked this out")
     if f.latest_pm25 is not None:
-        st.write(f"Today's average at this sensor was **{f.latest_pm25:.1f} µg/m³**. "
+        today = (f"Today's average up to {config.DECISION_HOUR}:00" if "pm25_to_cutoff" in site_rows
+                 else "Today's average")
+        st.write(f"{today} at this sensor is **{f.latest_pm25:.1f} µg/m³**. "
                  f"We warn when we expect tomorrow to go above **{config.PM25_THRESHOLD:g} µg/m³**, "
                  "the level where air becomes unhealthy for sensitive groups such as children "
                  "with asthma.")
     if f.probability is not None:
         st.metric("Chance of unhealthy air tomorrow", f"{f.probability:.0%}")
     st.write(f"Method: {f.method}.")
+    st.caption("Daily averages for the last 14 complete days.")
     st.altair_chart(history_chart(site_rows, as_of), width="stretch")
 
     with st.expander("What do these words mean?"):
