@@ -89,6 +89,28 @@ WHO_24H_GUIDELINE = 15.0
 """µg/m³. WHO 2021 guideline for the 24-hour mean. Context only; not our label."""
 
 
+# --- Fairness review (E2-E4) -------------------------------------------------
+# Owned by the Ethics lead. Reasoning in docs/fairness.md.
+
+FAIRNESS_MIN_POSITIVES = 10
+"""A site or season with fewer unhealthy days than this in a split is flagged
+"few positives": its recall rests on too few days to compare (same bar as
+MIN_FOLD_POSITIVES)."""
+
+FAIRNESS_RECALL_GAP = 0.20
+"""A group whose recall is this far or more below the overall recall is flagged
+"much worse recall" (E3, #18)."""
+
+SITE_THRESHOLD_MIN_POSITIVES = 10
+"""Per-site threshold mitigation (E3): a site needs at least this many unhealthy days
+in the validation folds to get its own threshold; otherwise it keeps the shared one."""
+
+COVERAGE_RADIUS_KM = 2.0
+"""Distance within which we treat a sensor as "nearby" for the coverage map (E2).
+An assumption for illustration, not a measured footprint; docs/fairness.md section 1
+says why and how the picture changes with other radii."""
+
+
 # --- Data acquisition and aggregation ----------------------------------------
 # Owned by the Data lead. Source resources are selected from the openAFRICA
 # catalog, then copied byte-for-byte into DATA_RAW.
