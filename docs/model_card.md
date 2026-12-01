@@ -113,8 +113,8 @@ per-site threshold mitigation: `docs/fairness.md` §2 (E3, #48). **Mitigation re
 
 ## 9. Ethical considerations
 
-- **Uneven protection:** the model caught none of the 9 unhealthy days at 5.568_-0.206. A school
-  there would have had no warning all season (`docs/fairness.md` §2).
+- **Uneven protection:** the model caught none of the 12 unhealthy test days at 5.568_-0.206 (9 it
+  scored, plus 3 with no reading before 18:00). A school there would have had no warning all season (`docs/fairness.md` §2).
 - **Coverage:** most of Accra is far from both sensors (`docs/fairness.md` §1).
 - **Proxies:** no site or location feature; the risk lies in sensor placement and sensor level
   (`docs/fairness.md` §3).
@@ -128,8 +128,9 @@ per-site threshold mitigation: `docs/fairness.md` §2 (E3, #48). **Mitigation re
   indicative.
 - The label depends on uncorrected low-cost sensors that over-read in humid air (`docs/datasheet.md`
   §3); the sensor check against the US Embassy reference monitor is **not yet done**.
-- The recall target (0.80) and the 18:00 decision time are provisional (#24, #23).
-- April–September 2025 is missing, so the model has seen only two full dry-to-wet transitions.
+- The 18:00 decision time is confirmed (#23); the recall target (0.80) is provisional (#24).
+- April–September 2025 is missing, so training holds only one full dry-to-wet transition (2024);
+  the 2025 one falls in the gap.
 - [YOUR WORDS: two or three recommendations for anyone using or extending the model.]
 
 ---

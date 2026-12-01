@@ -129,5 +129,21 @@ def test_mitigation_script_runs_end_to_end_on_toy_splits():
                           "model_warn": [1, 0], "naive_warn": [1, 0]})
     thresholds, table = module.mitigation(preds, splits)
     assert set(thresholds["site"]) == {"a", "b"}
-    assert {"validation folds 2024/25", "test 2025/26"} == set(table["split"])
+    assert {"rolling folds Mar 2024 to Mar 2025", "test 2025/26"} == set(table["split"])
     assert "final model + site thresholds" in set(table["method"])
+
+
+def test_unscored_bad_days_count_as_missed():
+    from src.fairness import add_unscored_bad_days
+
+    table = pd.DataFrame({
+        "split": ["test 2025/26", "test 2025/26", "test 2025/26"],
+        "site": ["all", "A", "A"], "period": ["all", "all", "Harmattan"],
+        "positives": [48, 9, 6], "caught": [29, 0, 0],
+    })
+    summary = pd.DataFrame({"split": ["train", "test", "test"], "site": ["A", "all", "A"],
+                            "positives": [99, 52, 12]})
+    out = add_unscored_bad_days(table, summary)
+    assert out["unscored_positives"].tolist()[:2] == [4, 3]
+    assert round(out["recall_all_bad_days"].iloc[0], 4) == round(29 / 52, 4)
+    assert pd.isna(out["labelled_positives"].iloc[2])  # no labelled count per season period

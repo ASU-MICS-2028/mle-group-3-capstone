@@ -92,6 +92,28 @@ def disaggregate(
     return flag_groups(pd.DataFrame(records))
 
 
+def add_unscored_bad_days(table: pd.DataFrame, split_summary: pd.DataFrame) -> pd.DataFrame:
+    """Add the test-season bad days that got no prediction at all.
+
+    The model only scores days with a reading before 18:00 on day D, so ``positives`` in
+    ``disaggregate`` leaves out bad days without one. A school gets no warning on those days
+    either. ``split_summary`` (``reports/split_summary.csv``) counts every labelled day per
+    site, so for each test-season row with ``period == "all"`` this adds:
+
+    * ``labelled_positives``: every labelled bad day in the group;
+    * ``unscored_positives``: bad days with no prediction (labelled minus scored);
+    * ``recall_all_bad_days``: caught / labelled, counting unscored bad days as missed.
+    """
+    labelled = (split_summary.loc[split_summary["split"] == "test"]
+                .set_index("site")["positives"])
+    out = table.copy()
+    rows = out["split"].str.startswith("test") & (out["period"] == "all")
+    out["labelled_positives"] = np.where(rows, out["site"].map(labelled), np.nan)
+    out["unscored_positives"] = out["labelled_positives"] - out["positives"]
+    out["recall_all_bad_days"] = out["caught"] / out["labelled_positives"]
+    return out
+
+
 def flag_groups(
     table: pd.DataFrame,
     min_positives: int = config.FAIRNESS_MIN_POSITIVES,
