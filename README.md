@@ -1,15 +1,66 @@
 # AirWatch Accra
 
-Next-day unhealthy-air warnings for Accra neighbourhoods, built with classical machine learning.
+AirWatch Accra is a student project for predicting unhealthy air in Greater Accra.
+The planned model predicts whether a sensor site's PM2.5 average will be above **35 µg/m³ tomorrow**.
+A school leader or district health officer could use a warning to move outdoor activities indoors.
 
 **Course:** ICS553 Machine Learning Essentials, Ashesi University, Fall 2026 (Final Capstone Project)
 **Group 3:** Eric Elikplim Sunu (Problem lead) · Clifford Yeboah (Data lead) · Mubarak Tijani (Modelling lead) · Kobina (Ethics & documentation lead)
 **Status:** see the [Roadmap issue](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/35) for every task, owner and deadline.
 
-## The problem in one sentence
-Each evening, predict whether tomorrow's average PM2.5 at an Accra sensor site will go above
-35 µg/m³ ("unhealthy for sensitive groups"), so a school head or district health officer can decide
-whether to move outdoor activities indoors.
+This README is a handoff guide for teammates and new contributors. It explains the goal, the data,
+the code, the current state, and the next work.
+
+## Start here
+
+1. Read the project rules in [CLAUDE.md](CLAUDE.md).
+2. Read the roles and review rules in [TASKS.md](TASKS.md).
+3. Read [data/README.md](data/README.md) before changing the data pipeline.
+4. Use the commands in [Run the current data pipeline](#run-the-current-data-pipeline) to rebuild the data outputs.
+5. Check [docs/leakage_check.md](docs/leakage_check.md) before adding model features.
+
+## Project goal
+
+The model will make one binary prediction for each sensor site and date:
+
+- `1` means tomorrow's 24-hour PM2.5 mean is above 35 µg/m³.
+- `0` means tomorrow's 24-hour PM2.5 mean is 35 µg/m³ or lower.
+
+The user is a school leader or district environmental health officer making an evening decision.
+A missed unhealthy day is the most serious mistake. The team plans to prioritise recall while keeping precision useful.
+
+**Recall** measures how many unhealthy days the model catches. **Precision** measures how many of its warnings are correct.
+
+## Project status
+
+The current data branch includes these working parts:
+
+- Download monthly sensors.AFRICA files.
+- Measure coverage by sensor and month.
+- Clean PM2.5 readings and build daily sensor data.
+- Download matching historical weather from Open-Meteo.
+- Explore the data in a notebook and save six charts.
+
+The model feature join, target-building code, time-based validation, model training, saved model, and Streamlit app are not in this checkout yet.
+There is no complete `run_all.sh` command yet.
+
+The data work is in [draft PR #38](https://github.com/ASU-MICS-2028/mle-group-3-capstone/pull/38).
+The PR must be reviewed and approved before it is merged.
+
+### Issue status
+
+The issue descriptions are the source of truth for checklists and handoffs.
+
+| Issue | Current state |
+|---|---|
+| [#1 — Download and assess sensor data](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/1) | The download and coverage report are ready. The team still needs to record its go/no-go decision. |
+| [#2 — Clean daily PM2.5 data](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/2) | The data code is ready for review. The daily coverage rule and prediction cutoff need team decisions. |
+| [#3 — Add daily weather](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/3) | The weather download is implemented. The model feature join is still pending. |
+| [#4 — Audit data leakage](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/4) | A first audit is in `docs/leakage_check.md`. The feature audit needs the cutoff and modelling code. |
+| [#5 — Explore the data](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/5) | The notebook and charts are ready. A student must write the findings in their own words. |
+| [#6 — Reproduce the full project](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/6) | The data commands are documented. A full run still depends on modelling work M1–M6. |
+| [#7 — AirQo fallback](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/7) | Conditional. Start it only if the team records a no-go for sensors.AFRICA. |
+| [#31–#34 — Shared report, slides, contribution, and final review](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues) | See each issue for team owners, personal writing, review, rehearsal, and submission steps. |
 
 ## How the pieces fit together
 
@@ -56,39 +107,315 @@ flowchart TB
   class E1,E3 kob
 ```
 
-## Layout
-| Path | What goes in it |
-|---|---|
-| `src/` | Reusable Python modules, one job each (`config.py`, then data loading, features, models, validation). |
-| `notebooks/` | Numbered notebooks (`01_…`, `02_…`) that import from `src/` and run top to bottom. |
-| `tests/` | Automatic checks for `src/` (run with `python -m pytest -q`). |
-| `app/` | The Streamlit app people actually use. |
-| `docs/` | Problem framing, datasheet, model card, app explainer. |
-| `reports/` | Report, result tables (CSV) and `figures/`. |
-| `scripts/` | Command-line helpers (download data, run everything). |
-| `data/` | Not committed. `data/README.md` says where each file comes from. |
-| `models/` | Not committed. Saved trained models. |
+## Team and ownership
 
-## Setup
+| Role | Owner | Main responsibility | Reviews |
+|---|---|---|---|
+| Problem lead | Eric | Define the decision, user, error costs, and app. | Ethics and documentation work. |
+| Data lead | Clifford | Download, clean, and check the data. Review model features for leakage. | Modelling work. |
+| Modelling lead | Mubarak | Build features, models, time-based validation, metrics, and the saved model. | Data work. |
+| Ethics and documentation lead | Kobina | Datasheet, model card, fairness work, regulation, and report assembly. | Problem work. |
+
+The issue board is the live checklist. [TASKS.md](TASKS.md) records the project roles and presentation assignments.
+Do not mark a task done until its named reviewer approves the pull request.
+
+## Dataset
+
+### Air quality
+
+The primary source is the [sensors.AFRICA Accra Air Quality Archive](https://open.africa/dataset/sensorsafrica-airquality-archive-accra).
+It contains readings from low-cost sensors. Its value codes are `P2` for PM2.5, `P1` for PM10, and `P0` for PM1.
+The dataset is listed as Creative Commons Attribution. See [data/README.md](data/README.md) for source and licence notes.
+
+The default period is **September 2023 through October 2026**. April–September 2025 files are empty or near-empty and are skipped, which leaves three Harmattan seasons (2023/24, 2024/25, 2025/26): enough to train on one season, tune on the next and test on a season the model has never seen.
+Use `--start-month` and `--end-month` to select a different period.
+
+The current [coverage report](reports/data_completeness.csv) has 94 sensor-month rows.
+Sensors 4827, 4829, 4831, and 4833 have PM2.5 readings in all 12 months.
+Sensor 4847 has much less usable data.
+These are measurements from the selected period, not a claim that every day is complete.
+Run the assessment script after downloading data to regenerate the report.
+
+### Weather
+
+Weather comes from the [Open-Meteo historical weather archive](https://open-meteo.com/en/docs/historical-weather-api).
+The script uses the Accra coordinates in `src/config.py` and the `Africa/Accra` timezone.
+It does not need an API key.
+
+The weather output columns are `date`, `temperature_mean_c`, `relative_humidity_mean_pct`, `precipitation_mm`,
+`wind_speed_mean_kmh`, and `wind_direction_dominant_deg`.
+
+### Data files and columns
+
+| File | Columns or contents |
+|---|---|
+| `data/raw/YYYY-MM_sensor_data_archive.csv` | Original monthly files. The importer uses `sensor_id`, `location`, `lat`, `lon`, `timestamp`, `value_type`, and `value`. |
+| `reports/data_completeness.csv` | Month, sensor ID, file size, row counts, date range, days with P2, and day coverage. |
+| `data/processed/daily_pm25.csv` | `site`, `date`, `pm25_mean`, then `n_readings`, `n_hours`, `n_hours_to_cutoff`, the decision-time columns `pm25_to_cutoff`, `pm25_last6h`, `pm25_peak_hour`, and `n_sensors`. By default `site` is a position name such as `5.651_-0.186` (co-located sensors averaged); with `--no-merge-colocated` it is the sensor id. |
+| `data/processed/exogenous_daily.csv` | Per site and day: CAMS PM2.5/dust/AOD and ERA5 humidity, temperature, dew point, rain and wind, averaged over hours before the decision hour. |
+| `data/processed/sites.csv` | One row per PM2.5 sensor: `site`, `location`, `lat`, `lon`, `colocation_group`. |
+| `data/processed/weather_daily.csv` | One row per Accra date, with the weather columns listed above. |
+
+The raw archive files are large. Raw and processed files are ignored by Git and are not committed.
+Download them with the scripts below. The completeness report and generated charts are tracked in Git.
+
+### Cleaning rules
+
+The data code keeps `P2` readings only. It converts timestamps to Accra time before making daily dates.
+It drops missing, non-numeric, non-finite, and negative PM2.5 values.
+It does not apply an upper cut-off because the team has not confirmed one.
+
+The current daily coverage rule requires readings in **18 distinct local hours**.
+That is 75% of the day. It is a provisional rule and needs team approval.
+The code keeps days below the rule, but leaves their `pm25_mean` empty.
+The `n_readings` and `n_hours` columns help explain why a day was kept or blanked.
+
+## Planned machine learning process
+
+The project plans to use classical machine learning only. Deep learning is outside the course rules.
+
+1. **Download.** Get the monthly Accra sensor files.
+2. **Check coverage.** Count rows and observed days for each sensor and month.
+3. **Clean.** Keep valid P2 values and make daily site averages in Accra time.
+4. **Get weather.** Download daily weather for the same dates.
+5. **Join features.** Join weather and sensor data by date. This model feature join is not built yet.
+6. **Make the target.** Set the target to 1 when tomorrow's 24-hour mean is above 35 µg/m³. Otherwise set it to 0.
+7. **Choose safe inputs.** Use only information available when the evening prediction is made.
+8. **Split by time.** Train on earlier dates and test on later dates. Do not shuffle dates at random.
+9. **Fit preprocessing on training data only.** Use scikit-learn Pipelines for imputers and scalers.
+10. **Compare models.** Compare a “tomorrow is like today” baseline with logistic regression, a decision tree, a random forest, gradient boosting, and an SVM.
+11. **Check errors.** Report recall and precision. Pay special attention to missed unhealthy days.
+12. **Save and explain.** Save the selected model and connect it to the Streamlit app. Explain its limits in plain language.
+
+The problem lead still needs to set the exact prediction cutoff.
+This matters because the historical weather file and daily PM2.5 file contain full-day values.
+At an evening cutoff, the full value for that same day may include readings from later that night.
+Do not use such values as model inputs until their timing is checked.
+See [docs/leakage_check.md](docs/leakage_check.md).
+
+## Set up the project
+
+Use Python 3. Create a virtual environment from the repository root:
+
 ```bash
 python -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python -m pytest -q            # check everything works
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-## How to reproduce (to be completed)
-1. Download the data: *(script to come, `scripts/`)*
-2. Build the dataset, train, evaluate: *(to come)*
-3. Run the app: `streamlit run app/app.py`
+On Windows PowerShell, activate the environment with:
 
-## Conventions
-- Constants (paths, seed, the 35 µg/m³ threshold) come from `src/config.py`, never hard-coded.
-- Split by time, never at random. Preprocessing is fitted on training data only.
-- Work on a branch (`problem/…`, `data/…`, `modelling/…`, `ethics/…`) and open a pull request;
-  the reviewer in `TASKS.md` approves it.
-- Keep personal notes in `personal/` (ignored by Git).
+```powershell
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
 
-## Who does what
-Roles and reviewers: `TASKS.md`. Every task is a GitHub issue, grouped by milestone in the
-[Roadmap issue](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/35).
+You need an internet connection to download the public air quality and weather data.
+The current pipeline does not need an API key.
+
+## Run the current data pipeline
+
+Run these commands from the repository root:
+
+```bash
+python scripts/download_data.py
+python scripts/assess_data.py
+python scripts/build_data.py
+python scripts/download_exogenous.py
+python scripts/download_weather.py
+python scripts/create_eda_figures.py
+```
+
+The downloader defaults to September 2023 through October 2026 (about 2 GB; empty archive months are skipped).
+To choose a period, use `YYYY-MM` values:
+
+```bash
+python scripts/download_data.py --start-month 2023-09 --end-month 2024-08
+```
+
+Add `--force` to download those files again.
+The daily builder accepts `--min-hours` if the team approves a different coverage rule, and
+`--no-merge-colocated` to keep sensors that share a position apart (they are averaged by default).
+
+The scripts make these outputs:
+
+1. `scripts/download_data.py` saves unchanged monthly files under `data/raw/`.
+2. `scripts/assess_data.py` writes `reports/data_completeness.csv`.
+3. `scripts/build_data.py` writes `data/processed/daily_pm25.csv` and `data/processed/sites.csv`.
+4. `scripts/download_exogenous.py` writes `data/processed/exogenous_daily.csv` (CAMS and ERA5, decision-time only). Use this for model features.
+5. `scripts/download_weather.py` writes `data/processed/weather_daily.csv` (full-day values; for EDA only, not features).
+6. `scripts/create_eda_figures.py` writes charts under `reports/figures/`.
+
+There is no single end-to-end training command yet.
+The modelling lead's M1–M6 work must be added before data, training, and evaluation can run together.
+
+## Explore the data
+
+Run the notebook from the repository root:
+
+```bash
+jupyter notebook notebooks/01_eda.ipynb
+```
+
+The notebook calls shared functions in `src/eda.py`.
+It makes six charts: missing days, PM2.5 distribution, days above the threshold by site, monthly threshold share,
+Harmattan compared with other months, and adjacent-day PM2.5 values.
+The charts describe the data. They do not show model performance.
+Each saved chart names the notebook and data file that produced it.
+
+The findings section is left for a student to write after reviewing the charts.
+
+## Labels and time-based splits
+
+```bash
+python scripts/make_splits.py
+```
+
+- **Label** (`src/labels.py`): 1 when the site's mean PM2.5 on the next day is above
+  35 µg/m³. Days are matched by date + 1, never by shifting rows, so a missing day
+  gives no label instead of a wrong one.
+- **Season split** (`src/validation.py`): train on 2023/24, choose settings and the warning
+  threshold on 2024/25, test once on 2025/26 (`config.VALIDATION_START`, `config.TEST_START`).
+  All sites share the cut-off dates, and the last training day before each boundary is
+  dropped because its label falls in the next season.
+- **Rolling folds** for tuning: expanding window, 3-month blocks inside 2023/24 + 2024/25,
+  same purge; blocks with fewer than 10 unhealthy days are skipped.
+- The script writes `reports/split_summary.csv` and `reports/rolling_folds.csv`.
+
+## Features
+
+`src/features.py` (`make_features(daily, weather)`) builds 23 inputs per site-day from what
+is known at 18:00 on day D: today's PM2.5 so far, the last 6 hours and the hourly peak;
+yesterday's mean; 3- and 7-day means; unhealthy days in the past week; calendar terms
+(cyclical month, Harmattan month); and CAMS dust/PM2.5/AOD, humidity, temperature, dew
+point, rain and wind from `exogenous_daily.csv`, plus day-on-day changes in humidity and
+dust. Lags use a complete calendar, so "yesterday" is always the previous calendar day.
+The full list is `FEATURE_COLUMNS`.
+
+## Baselines and model comparison
+
+Run notebooks with the project environment **activated** (`source .venv/bin/activate`), so
+`jupyter` and the kernel use the pinned packages in `requirements.txt` and not another Python
+on your machine (for example Anaconda's): results and the saved model depend on the
+scikit-learn version.
+
+```bash
+PYTHONPATH=. jupyter nbconvert --to notebook --execute --inplace notebooks/02_baselines.ipynb
+PYTHONPATH=. jupyter nbconvert --to notebook --execute --inplace notebooks/03_models.ipynb
+```
+
+Models are fitted on 2023/24 and compared on 2024/25; the test season is kept for M6.
+Logic lives in `src/models.py` (the line-up), `src/evaluate.py` (metrics, including skill
+over the naive rule, onset/clearing results and week-block bootstrap intervals) and
+`src/experiment.py` (fit, score, compare). Outputs: `reports/results_baselines.csv`,
+`reports/results_models.csv`, `reports/results_models_ci.csv`, `reports/results_feature_sets.csv`.
+
+## Rolling-origin validation and tuning
+
+```bash
+PYTHONPATH=. jupyter nbconvert --to notebook --execute --inplace notebooks/04_validation.ipynb
+```
+
+Each month from March 2024 to the end of the validation season is predicted by a model
+trained only on earlier data; all months' predictions are pooled and scored. 80 candidates
+(5 model families × small grids × class weighting × 2 feature sets) in `src/tuning.py`.
+Outputs: `reports/results_cv.csv`, `reports/results_cv_selected.csv` and
+`reports/selected_model.json` (the model carried into M6).
+
+## Final model and test-season results
+
+```bash
+python scripts/train_final.py          # or run notebooks/05_final.ipynb
+```
+
+Chooses the warning threshold on the validation folds to reach `config.RECALL_TARGET`
+(0.80, provisional until P2), refits the selected model on 2023/24 + 2024/25, scores the
+test season once, and saves `models/final_model.joblib` + `models/final_model.json` (read by
+`src/predict.py`). Outputs: `reports/results_final.csv`, `reports/results_final_ci.csv`,
+`reports/test_predictions.csv`, `reports/final_threshold.json`,
+`reports/final_model_coefficients.csv`.
+
+## Diagnostics
+
+```bash
+PYTHONPATH=. jupyter nbconvert --to notebook --execute --inplace notebooks/06_diagnostics.ipynb
+```
+
+Six charts in `reports/figures/m7_*.png` (precision–recall with the threshold, confusion
+matrices, calibration, permutation importance, errors by month, and a timeline of tomorrow's
+air vs the model's chance), from `src/diagnostics.py`. Needs `scripts/train_final.py` first.
+
+## Derivations (report Methods, LO3)
+
+```bash
+python scripts/check_derivations.py
+```
+
+Checks the two derivations in `reports/methods_derivations.md` against scikit-learn on the
+final model's fitting rows: the hand-derived logistic-regression gradient is ~0 at the fitted
+weights, and an exhaustive Gini search picks the same root split as scikit-learn's tree.
+Writes `reports/derivation_checks.json`. The formulas are in `src/derivations.py`.
+
+## Run tests
+
+```bash
+python -m pytest -q
+```
+
+Tests cover the data filter, Accra date conversion, daily coverage rule, completeness report, weather response, and adjacent-day pairing.
+
+## Project layout
+
+| Path | Purpose |
+|---|---|
+| `src/config.py` | Shared paths, timezone, threshold, coverage setting, and source locations. |
+| `src/data.py` | Reads raw P2 data and builds daily sensor tables. |
+| `src/weather.py` | Downloads and shapes daily Open-Meteo weather. |
+| `src/eda.py` | Loads the daily table and makes EDA figures. |
+| `scripts/` | Command-line data and figure workflows. |
+| `notebooks/` | Numbered notebooks that import reusable code from `src/`. |
+| `tests/` | Automated tests for shared project code. |
+| `data/raw/` | Original downloaded sensor files. Git ignores this folder. |
+| `data/processed/` | Daily sensor and weather files. Git ignores this folder. |
+| `docs/` | Project documentation, including the leakage audit. |
+| `reports/` | Generated coverage report, figures, and student-written report outlines. |
+| `app/` | Planned Streamlit application. It is not implemented yet. |
+| `models/` | Saved models. Git ignores this folder. |
+
+## Team decisions and next work
+
+- **Problem lead:** Add the prediction cutoff and error-cost decision to `docs/problem_framing.md`.
+- **Data lead:** Confirm the 18-hour daily coverage rule with the team. Update the code and README if it changes.
+- **Modelling lead:** Build features, a time-based split, model pipelines, metrics, and the saved model. Review the data branch for leakage.
+- **Ethics and documentation lead:** Complete the datasheet, model card, fairness review, and report using the course template.
+- **Whole team:** Finish the app, presentation, rehearsals, declarations, final review, and submission steps listed in `TASKS.md` and the issue board.
+
+AirQo is the fallback data source only if the team decides the sensors.AFRICA data is not usable.
+Do not start the fallback until that go/no-go decision is recorded.
+
+## Working rules
+
+- Put reusable code in `src/`. Notebooks should import it instead of copying it.
+- Keep raw data unchanged. Do all cleaning in code.
+- Keep API keys in `.env`. Never commit keys or personal files.
+- Use a time-based split. Never split dates at random.
+- Fit preprocessing on training data only.
+- Do not use information that would arrive after the prediction cutoff.
+- Cite the notebook or script that produced every figure.
+- Use British spelling in documentation.
+- Write submitted reports and personal statements in the student's own words.
+- End each course deliverable with the required AI-use declaration.
+- Work on an area branch and open a pull request. Wait for the named reviewer before merging.
+
+## Useful links
+
+- [Project task split](TASKS.md)
+- [Data sources and data rules](data/README.md)
+- [Leakage audit](docs/leakage_check.md)
+- [sensors.AFRICA Accra archive](https://open.africa/dataset/sensorsafrica-airquality-archive-accra)
+- [Open-Meteo historical weather API](https://open-meteo.com/en/docs/historical-weather-api)
+- [Current data pipeline pull request](https://github.com/ASU-MICS-2028/mle-group-3-capstone/pull/38)
+
+## AI-use declaration
+
+[YOUR WORDS: add the declaration required by the course if this README is submitted as a project deliverable.]

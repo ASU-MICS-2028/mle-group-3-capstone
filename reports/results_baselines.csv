@@ -1,0 +1,4 @@
+model,family,rows,positives,recall,precision,f1,warning_rate,pr_auc,roc_auc,brier,bss_vs_persistence,bss_vs_climatology,onset_days,onset_recall,clearing_days,clearing_specificity,matched_recall,matched_precision,matched_warning_rate
+Naive rule (tomorrow = today),reference,366,129,0.884,0.877,0.88,0.355,0.95,0.973,0.085,0.0,0.125,15,0.0,16,0.0,0.884,0.877,0.355
+Climatology (monthly rate),reference,366,129,0.946,0.753,0.838,0.443,0.786,0.892,0.097,-0.143,0.0,15,0.8,16,0.062,0.946,0.753,0.443
+Logistic regression (PM2.5 only),baseline,366,129,0.922,0.758,0.832,0.429,0.946,0.966,0.087,-0.024,0.104,15,0.533,16,0.0,0.884,0.851,0.366
