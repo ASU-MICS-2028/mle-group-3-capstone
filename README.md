@@ -296,6 +296,17 @@ Six charts in `reports/figures/m7_*.png` (precision–recall with the threshold,
 matrices, calibration, permutation importance, errors by month, and a timeline of tomorrow's
 air vs the model's chance), from `src/diagnostics.py`. Needs `scripts/train_final.py` first.
 
+## Derivations (report Methods, LO3)
+
+```bash
+python scripts/check_derivations.py
+```
+
+Checks the two derivations in `reports/methods_derivations.md` against scikit-learn on the
+final model's fitting rows: the hand-derived logistic-regression gradient is ~0 at the fitted
+weights, and an exhaustive Gini search picks the same root split as scikit-learn's tree.
+Writes `reports/derivation_checks.json`. The formulas are in `src/derivations.py`.
+
 ## Run tests
 
 ```bash
