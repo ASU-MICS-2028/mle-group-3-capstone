@@ -72,7 +72,7 @@ def pr_curve(preds: pd.DataFrame, threshold: float, path: Path | None = None):
     model_warn = preds["model_prob"] >= threshold
     naive_warn = preds["naive_warn"].astype(bool)
     for warn, color, text, offset in [
-        (model_warn, MODEL_COLOR, f"Model at threshold {threshold:.2f}", (10, 8)),
+        (model_warn, MODEL_COLOR, f"Model at threshold {threshold:.4f}", (10, 8)),
         (naive_warn, NAIVE_COLOR, "Naive rule: warn if today > 35", (-175, -42)),
     ]:
         rec = (warn & (y == 1)).sum() / max((y == 1).sum(), 1)
@@ -122,7 +122,7 @@ def confusion_matrices(preds: pd.DataFrame, path: Path | None = None):
         for spine in ax.spines.values():
             spine.set_visible(False)
         ax.set_title(name, loc="left", fontsize=11, color=INK)
-    fig.suptitle("What happened on each test-season day", x=0.01, ha="left", fontsize=12,
+    fig.suptitle("What happened on each scored test-season day (days with a reading before 18:00)", x=0.01, ha="left", fontsize=12,
                  color=INK, y=1.02)
     fig.tight_layout()
     _finish(fig, path)
@@ -259,7 +259,7 @@ def timeline(preds: pd.DataFrame, daily: pd.DataFrame, site: str, threshold: flo
     bottom.plot(line.index, line["model_prob"], color=MODEL_COLOR, linewidth=2,
                 label="Model's chance for that day")
     bottom.axhline(threshold, color=MODEL_COLOR, linewidth=1, linestyle=":")
-    bottom.text(rows["target_date"].min(), threshold + 0.03, f"model warns above {threshold:.2f}",
+    bottom.text(rows["target_date"].min(), threshold + 0.03, f"model warns at or above {threshold:.4f}",
                 fontsize=8, color=INK)
     naive_days = rows.loc[rows["naive_warn"] == 1, "target_date"]
     bottom.scatter(naive_days, np.full(len(naive_days), -0.06), marker="|", s=60,

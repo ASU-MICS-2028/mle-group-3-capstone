@@ -113,8 +113,8 @@ per-site threshold mitigation: `docs/fairness.md` §2 (E3, #48). **Mitigation re
 
 ## 9. Ethical considerations
 
-- **Uneven protection:** the model caught none of the 9 unhealthy days at 5.568_-0.206. A school
-  there would have had no warning all season (`docs/fairness.md` §2).
+- **Uneven protection:** the model caught none of the 12 unhealthy test days at 5.568_-0.206 (9 it
+  scored, plus 3 with no reading before 18:00). A school there would have had no warning all season (`docs/fairness.md` §2).
 - **Coverage:** most of Accra is far from both sensors (`docs/fairness.md` §1).
 - **Proxies:** no site or location feature; the risk lies in sensor placement and sensor level
   (`docs/fairness.md` §3).

@@ -90,7 +90,7 @@ test season the share fell to **4%** at 5.568_-0.206 against 16% at 5.651_-0.186
 change (drift, relocation, repair) in 2025, or was 2025/26 really cleaner there?
 
 [YOUR WORDS: what these numbers mean for a school near each site. Be concrete: "a school near
-5.568_-0.206 would have received no warning on any of the 9 unhealthy days."]
+5.568_-0.206 would have received no warning on any of the 12 unhealthy days."]
 
 ### 2.2 Why the model misses at 5.568_-0.206
 
@@ -133,7 +133,7 @@ unhealthy days are rare. [YOUR WORDS: is that trade-off acceptable for the schoo
 that a missed day is the worst error (`CLAUDE.md`)?]
 
 **Fallback if the threshold does not help.** Show a site-level reliability note in the app ("At
-this sensor the model caught 0 of 9 unhealthy days last season; also check the naive reading")
+this sensor the model warned on 0 of 12 unhealthy days last season; also check the naive reading")
 instead of a confident "Likely safe". [YOUR WORDS: which you recommend and why.]
 
 ## 3. Proxy analysis (E4, #19)
