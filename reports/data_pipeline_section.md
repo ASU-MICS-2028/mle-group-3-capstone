@@ -6,8 +6,8 @@ present in this checkout, so transfer this outline into that template before sub
 ## Sources and study period
 
 [YOUR WORDS: describe the sensors.AFRICA Accra archive and Open-Meteo source, the selected
-September 2023–August 2024 period, and why it includes the full November–February Harmattan
-season. Cite the sources in the format required by the report template.]
+September 2023–October 2026 period, and why it includes three November–February Harmattan
+seasons. Cite the sources in the format required by the report template.]
 
 ## Coverage and data quality
 
