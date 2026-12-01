@@ -3,7 +3,8 @@
 % CLAUDE.md: never invent references. Each entry says how far it has been checked:
 %   checked:  fields confirmed against the publisher's page on 1 Dec 2026.
 %   VERIFY:   real paper, but some fields were not confirmed online; check against the PDF
-%             before citing, then change the note to "checked".
+%             before citing, then change it to "checked". The `review` field is ignored by
+%             BibTeX, so these notes never print in the PDF.
 % Before citing a paper, read it (at least the abstract and the part you rely on).
 
 @article{alli2021accra,
@@ -16,7 +17,7 @@
   pages   = {074013},
   year    = {2021},
   doi     = {10.1088/1748-9326/ac074a},
-  note    = {VERIFY: full author list and exact title. Journal, volume, article number and DOI
+  review    = {VERIFY: full author list and exact title. Journal, volume, article number and DOI
              checked. Finding used: Harmattan mean 89 vs 23 ug/m3 otherwise, 146 sites,
              Apr 2019 - Jun 2020.}
 }
@@ -30,7 +31,7 @@
   number  = {29},
   pages   = {10708--10720},
   year    = {2023},
-  note    = {VERIFY: author list, year and DOI. Title, journal, volume, issue and pages checked
+  review    = {VERIFY: author list, year and DOI. Title, journal, volume, issue and pages checked
              (NSF PAR record 10431338).}
 }
 
@@ -44,7 +45,7 @@
   pages   = {4617--4637},
   year    = {2021},
   doi     = {10.5194/amt-14-4617-2021},
-  note    = {checked. Finding used: raw sensors over-read by about 40 percent; a humidity term
+  review    = {checked. Finding used: raw sensors over-read by about 40 percent; a humidity term
              in the correction reduces bias.}
 }
 
@@ -58,7 +59,7 @@
   pages   = {e0118432},
   year    = {2015},
   doi     = {10.1371/journal.pone.0118432},
-  note    = {checked}
+  review    = {checked}
 }
 
 @article{bergmeir2012cv,
@@ -69,7 +70,7 @@
   pages   = {192--213},
   year    = {2012},
   doi     = {10.1016/j.ins.2011.12.028},
-  note    = {VERIFY: publisher page did not load on 1 Dec 2026; check every field.}
+  review    = {VERIFY: publisher page did not load on 1 Dec 2026; check every field.}
 }
 
 @article{cerqueira2020evaluating,
@@ -81,7 +82,7 @@
   pages   = {1997--2028},
   year    = {2020},
   doi     = {10.1007/s10994-020-05910-7},
-  note    = {VERIFY: publisher page did not load on 1 Dec 2026; check every field.}
+  review    = {VERIFY: publisher page did not load on 1 Dec 2026; check every field.}
 }
 
 @article{kunsch1989jackknife,
@@ -92,7 +93,7 @@
   number  = {3},
   pages   = {1217--1241},
   year    = {1989},
-  note    = {VERIFY: not checked online; the source of the block bootstrap behind our
+  review    = {VERIFY: not checked online; the source of the block bootstrap behind our
              week-block intervals (src/evaluate.py).}
 }
 
@@ -104,7 +105,7 @@
   number  = {1},
   pages   = {1--3},
   year    = {1950},
-  note    = {VERIFY: not checked online.}
+  review    = {VERIFY: not checked online.}
 }
 
 @article{gebru2021datasheets,
@@ -117,7 +118,7 @@
   pages   = {86--92},
   year    = {2021},
   doi     = {10.1145/3458723},
-  note    = {VERIFY: publisher page did not load on 1 Dec 2026; check every field.}
+  review    = {VERIFY: publisher page did not load on 1 Dec 2026; check every field.}
 }
 
 @inproceedings{mitchell2019modelcards,
@@ -130,7 +131,7 @@
   pages     = {220--229},
   year      = {2019},
   doi       = {10.1145/3287560.3287596},
-  note      = {VERIFY: publisher page did not load on 1 Dec 2026; check every field.}
+  review      = {VERIFY: publisher page did not load on 1 Dec 2026; check every field.}
 }
 
 @misc{who2021aqg,
@@ -139,7 +140,7 @@
                   ozone, nitrogen dioxide, sulfur dioxide and carbon monoxide},
   year         = {2021},
   howpublished = {Geneva: World Health Organization},
-  note         = {VERIFY: add ISBN/URL. 24-hour PM2.5 guideline 15 ug/m3 (src/config.py).}
+  review         = {VERIFY: add ISBN/URL. 24-hour PM2.5 guideline 15 ug/m3 (src/config.py).}
 }
 
 @misc{gs1236,
@@ -147,7 +148,7 @@
                   Air Quality and Point Source/Stack Emissions},
   year         = {2019},
   howpublished = {\url{https://ghalii.org/akn/gh/act/standard/2019/1236/eng@2019-12-31}},
-  note         = {checked: Table 2, PM2.5 35 ug/m3 over 24 h. Issuing body not stated on the page.}
+  review         = {checked: Table 2, PM2.5 35 ug/m3 over 24 h. Issuing body not stated on the page.}
 }
 
 @misc{act843,
@@ -155,5 +156,5 @@
   title        = {Data Protection Act, 2012 ({Act} 843)},
   year         = {2012},
   howpublished = {\url{https://ghalii.org/akn/gh/act/2012/843/eng@2012-05-18}},
-  note         = {checked: ss.1, 24, 25, 27.}
+  review         = {checked: ss.1, 24, 25, 27.}
 }
