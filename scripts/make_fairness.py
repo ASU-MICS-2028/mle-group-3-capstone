@@ -21,6 +21,7 @@ Usage:  python scripts/make_fairness.py [--mitigation]
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import warnings
 from pathlib import Path
@@ -36,6 +37,7 @@ import pandas as pd  # noqa: E402
 
 from src import config  # noqa: E402
 from src.fairness import (  # noqa: E402
+    add_unscored_bad_days,
     apply_site_thresholds,
     disaggregate,
     haversine_km,
@@ -48,6 +50,7 @@ REPORTS = config.ROOT / "reports"
 PREDICTIONS = REPORTS / "test_predictions.csv"
 COMPLETENESS = REPORTS / "data_completeness.csv"
 THRESHOLD = REPORTS / "final_threshold.json"
+SPLIT_SUMMARY = REPORTS / "split_summary.csv"
 
 
 def coverage_figure(completeness: pd.DataFrame, path: Path) -> None:
@@ -123,13 +126,17 @@ def mitigation(preds: pd.DataFrame, splits: dict[str, pd.DataFrame]
     cv = out_of_sample(candidate, tuning, monthly_folds(tuning))
     thresholds = site_thresholds(cv)
     shared = float(thresholds["shared_threshold"].iloc[0])
+    saved = json.loads(THRESHOLD.read_text())["threshold"]
+    if abs(shared - saved) > 1e-6:  # e.g. RECALL_TARGET changed after train_final.py ran
+        print(f"WARNING: shared threshold {shared:.4f} differs from the final model's "
+              f"{saved:.4f}; re-run scripts/train_final.py so both use the same settings.")
 
     cv["model_warn"] = (cv["prob"] >= shared).astype(int)
     cv["site_warn"] = apply_site_thresholds(cv, thresholds, shared, prob_column="prob")
     cv["naive_warn"] = (cv["pm25_today"] > config.PM25_THRESHOLD).astype(int)
     cv_table = disaggregate(cv, {"final model": "model_warn", "naive rule": "naive_warn",
                                  "final model + site thresholds": "site_warn"},
-                            split="validation folds 2024/25")
+                            split="rolling folds Mar 2024 to Mar 2025")
 
     preds = preds.copy()
     preds["site_warn"] = apply_site_thresholds(preds, thresholds, shared)
@@ -156,9 +163,11 @@ def main() -> None:
         table = pd.concat([table, extra], ignore_index=True)
         print(thresholds.round(3).to_string(index=False))
 
+    table = add_unscored_bad_days(table, pd.read_csv(SPLIT_SUMMARY))
     table.round(4).to_csv(REPORTS / "fairness_by_site.csv", index=False)
     show = table.loc[table["period"] == "all",
-                     ["split", "site", "method", "positives", "caught", "recall", "precision",
+                     ["split", "site", "method", "positives", "unscored_positives", "caught",
+                      "recall", "recall_all_bad_days", "precision",
                       "few_positives", "much_worse_recall"]]
     print(show.round(3).to_string(index=False))
 

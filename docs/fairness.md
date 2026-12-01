@@ -19,7 +19,7 @@ built) their positions are in `reports/sensor_coverage.csv` (`scripts/make_fairn
 | The model covers **two positions**: `5.651_-0.186` (3 to 6 co-located sensors, merged) and `5.568_-0.206` (sensor 4833) | `reports/test_predictions.csv`; `config.MERGE_COLOCATED_SENSORS` |
 | The two positions are **9.5 km** apart | `scripts/make_fairness.py` (haversine distance between the site names) |
 | A third sensor (4847) ran Feb 2024 – Jan 2025 but has too few labelled days to model | `config.MIN_SITE_LABELLED_DAYS`; `reports/sensor_coverage.csv` |
-| Eight sensors (4906–4920, even ids) ran only during the **2024/25 Harmattan** (Dec 2024 – May 2025). 4947, 4948 and 4950 joined the 5.651_-0.186 position in Nov 2025; 4946 and 4951 have only a handful of readings | Figure 1; `reports/sensor_coverage.csv`; `config.MERGE_COLOCATED_SENSORS` |
+| Eight sensors (4906–4920, even ids) ran only during the **2024/25 Harmattan** (Dec 2024 – May 2025). 4947, 4948 and 4950 joined the 5.651_-0.186 position in Dec 2025 (PM2.5 only to Jan 2026); 4946 and 4951 have only a handful of readings | Figure 1; `reports/sensor_coverage.csv`; `config.MERGE_COLOCATED_SENSORS` |
 | April–September 2025 has almost no data at any sensor | Figure 1 |
 
 ![Sensor coverage by month](../reports/figures/fairness_sensor_coverage.png)
@@ -51,7 +51,9 @@ sensor 15 km away without saying so. Use the EPA's own network figures from
 
 Full table: `reports/fairness_by_site.csv` (`scripts/make_fairness.py`, from
 `reports/test_predictions.csv` written by `notebooks/05_final.ipynb` / `scripts/train_final.py`).
-Recall interval: 95% Wilson interval on the unhealthy days in that group.
+Recall interval: 95% Wilson interval on the unhealthy days in that group. It treats days as
+independent, but bad days cluster (31 of the 48 fall in January 2026), so it is too narrow: the
+week-block bootstrap in `reports/results_final_ci.csv` gives 0.32–0.78 for the overall recall.
 
 | Group | Rows | Unhealthy days | Final model: caught (recall, 95% CI) | Precision | Naive rule: caught (recall) |
 |---|---|---|---|---|---|
@@ -63,6 +65,12 @@ Recall interval: 95% Wilson interval on the unhealthy days in that group.
 | Site 5.568_-0.206, Harmattan | 66 | 6 | 0 (0.00, 0.00–0.39) | 0.00 | 2 (0.33) |
 | Site 5.651_-0.186, Harmattan | 96 | 38 | 29 (0.76, 0.61–0.87) | 0.83 | 29 (0.76) |
 
+**Bad days with no prediction.** The table counts only days with a reading before 18:00 on day D.
+The test season had 52 labelled bad days (`reports/split_summary.csv`); 4 had no such reading, so
+no warning was possible: 3 of 12 at 5.568_-0.206 and 1 of 40 at 5.651_-0.186. Counting them as
+missed, as a school would, the final model caught 29 of 52 (0.56) overall and **0 of 12** at
+5.568_-0.206 (`recall_all_bad_days` and `unscored_positives` in `reports/fairness_by_site.csv`).
+
 **Flags** (`config.FAIRNESS_MIN_POSITIVES` = 10, `config.FAIRNESS_RECALL_GAP` = 0.20):
 - *Much worse recall:* site 5.568_-0.206 (0.00 vs 0.60 overall) and the non-Harmattan months.
 - *Few unhealthy days:* every group except "all", site 5.651_-0.186, the Harmattan months and site 5.651_-0.186 in Harmattan. With 9
@@ -71,11 +79,12 @@ Recall interval: 95% Wilson interval on the unhealthy days in that group.
 
 **Per season.** The test set holds one season, so "by season" here means Harmattan vs other months.
 Running `python scripts/make_fairness.py --mitigation` also writes the same table for the
-**validation season 2024/25** (pooled validation folds, `split = "validation folds 2024/25"`), so
+**rolling folds from March 2024 to March 2025** (pooled, `split = "rolling folds Mar 2024 to Mar 2025"`;
+they include the end of the 2023/24 training season), so
 the site gap can be checked in a second season. **Not yet run** (needs the built data).
 
-**A data fact to explain, not hide.** In the training and validation seasons both sites had similar
-shares of unhealthy next days (5.568_-0.206: 29% and 30%; 5.651_-0.186: 25% and 41%), but in the
+**A data fact to explain, not hide.** In the training and validation seasons the shares of unhealthy next
+days were 29% and 30% at 5.568_-0.206 and 25% and 41% at 5.651_-0.186, but in the
 test season the share fell to **4%** at 5.568_-0.206 against 16% at 5.651_-0.186
 (`reports/split_summary.csv`, `scripts/make_splits.py`). **CHECK (Clifford):** did sensor 4833
 change (drift, relocation, repair) in 2025, or was 2025/26 really cleaner there?
