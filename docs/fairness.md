@@ -1,0 +1,166 @@
+# Fairness review — AirWatch Accra (E2, E3, E4)
+
+Owner: Kobina (Ethics & documentation lead) · Reviewer: Eric · Numbers checked by: Mubarak ·
+Issues: #17 (§1), #18 (§2), #19 (§3) · Status: **draft skeleton**
+
+> Every number below comes from a file in `reports/`, made by the script named next to it.
+> Re-run `python scripts/make_fairness.py` after the final model changes and update the numbers.
+> Every `[YOUR WORDS: …]` is analysis Kobina must write in his own voice. **Note on wording:** we
+> have two places, so these are results *by site*; they are not results by group of people.
+
+## 1. Who is missing? Sensor coverage across Accra (E2, #17)
+
+**Where the sensors are.** All PM2.5 sensor ids with data, their months and (once the data is
+built) their positions are in `reports/sensor_coverage.csv` (`scripts/make_fairness.py`, from
+`reports/data_completeness.csv`).
+
+| What we found | Evidence |
+|---|---|
+| The model covers **two positions**: `5.651_-0.186` (3 to 6 co-located sensors, merged) and `5.568_-0.206` (sensor 4833) | `reports/test_predictions.csv`; `config.MERGE_COLOCATED_SENSORS` |
+| The two positions are **9.5 km** apart | `scripts/make_fairness.py` (haversine distance between the site names) |
+| A third sensor (4847) ran Feb 2024 – Jan 2025 but has too few labelled days to model | `config.MIN_SITE_LABELLED_DAYS`; `reports/sensor_coverage.csv` |
+| Eight sensors (4906–4920, even ids) ran only during the **2024/25 Harmattan** (Dec 2024 – May 2025). 4947, 4948 and 4950 joined the 5.651_-0.186 position in Nov 2025; 4946 and 4951 have only a handful of readings | Figure 1; `reports/sensor_coverage.csv`; `config.MERGE_COLOCATED_SENSORS` |
+| April–September 2025 has almost no data at any sensor | Figure 1 |
+
+![Sensor coverage by month](../reports/figures/fairness_sensor_coverage.png)
+*Figure 1. Share of days with any PM2.5 reading, by sensor and month. Source:
+`reports/data_completeness.csv`; figure by `scripts/make_fairness.py`.*
+
+![Modelled sensor positions](../reports/figures/fairness_sensor_positions.png)
+*Figure 2. The two modelled positions with a 2 km "nearby" ring (`config.COVERAGE_RADIUS_KM`).
+Positions of the other sensor ids appear once `data/processed/sites.csv` exists (re-run the
+script). Figure by `scripts/make_fairness.py`.*
+
+**CHECK (Clifford):** run `python scripts/make_fairness.py` on a machine with
+`data/processed/sites.csv` so Figure 2 shows where 4847 and 4906–4951 were. Then name the
+neighbourhood each position is in, using a map.
+
+**Why a 2 km ring.** It is an assumption for the picture, not a measured footprint; PM2.5 can vary
+between neighbourhoods a few kilometres apart (Alli et al., 2021, in `reports/report/references.bib`).
+[YOUR WORDS: justify the radius you choose, or change `config.COVERAGE_RADIUS_KM` and re-run.]
+
+**Who gets no warning.** [YOUR WORDS: 4–6 sentences. Which kinds of areas have no sensor (e.g.
+peri-urban districts, the west and east of the metro area, markets, roadside schools), why a
+school there gets no usable warning, and why the app must not let them pick the "nearest"
+sensor 15 km away without saying so. Use the EPA's own network figures from
+`docs/regulatory.md` §3.1 for context.]
+
+## 2. Results by site and season, and one mitigation (E3, #18)
+
+### 2.1 Disaggregated results (test season 2025/26)
+
+Full table: `reports/fairness_by_site.csv` (`scripts/make_fairness.py`, from
+`reports/test_predictions.csv` written by `notebooks/05_final.ipynb` / `scripts/train_final.py`).
+Recall interval: 95% Wilson interval on the unhealthy days in that group.
+
+| Group | Rows | Unhealthy days | Final model: caught (recall, 95% CI) | Precision | Naive rule: caught (recall) |
+|---|---|---|---|---|---|
+| All | 480 | 48 | 29 (0.60, 0.46–0.73) | 0.74 | 31 (0.65) |
+| Site 5.651_-0.186 | 212 | 39 | 29 (0.74, 0.59–0.85) | 0.78 | 29 (0.74) |
+| **Site 5.568_-0.206** | 268 | **9** | **0 (0.00, 0.00–0.30)** | 0.00 (2 false alarms) | 2 (0.22) |
+| Harmattan months (Nov–Feb) | 162 | 44 | 29 (0.66, 0.51–0.78) | 0.78 | 31 (0.70) |
+| Other months | 318 | 4 | 0 (0.00, 0.00–0.49) | 0.00 | 0 (0.00) |
+| Site 5.568_-0.206, Harmattan | 66 | 6 | 0 (0.00, 0.00–0.39) | 0.00 | 2 (0.33) |
+| Site 5.651_-0.186, Harmattan | 96 | 38 | 29 (0.76, 0.61–0.87) | 0.83 | 29 (0.76) |
+
+**Flags** (`config.FAIRNESS_MIN_POSITIVES` = 10, `config.FAIRNESS_RECALL_GAP` = 0.20):
+- *Much worse recall:* site 5.568_-0.206 (0.00 vs 0.60 overall) and the non-Harmattan months.
+- *Few unhealthy days:* every group except "all", site 5.651_-0.186, the Harmattan months and site 5.651_-0.186 in Harmattan. With 9
+  unhealthy days the interval for site 5.568_-0.206 runs from 0 to 0.30, so the gap is real in
+  direction but its size is uncertain.
+
+**Per season.** The test set holds one season, so "by season" here means Harmattan vs other months.
+Running `python scripts/make_fairness.py --mitigation` also writes the same table for the
+**validation season 2024/25** (pooled validation folds, `split = "validation folds 2024/25"`), so
+the site gap can be checked in a second season. **Not yet run** (needs the built data).
+
+**A data fact to explain, not hide.** In the training and validation seasons both sites had similar
+shares of unhealthy next days (5.568_-0.206: 29% and 30%; 5.651_-0.186: 25% and 41%), but in the
+test season the share fell to **4%** at 5.568_-0.206 against 16% at 5.651_-0.186
+(`reports/split_summary.csv`, `scripts/make_splits.py`). **CHECK (Clifford):** did sensor 4833
+change (drift, relocation, repair) in 2025, or was 2025/26 really cleaner there?
+
+[YOUR WORDS: what these numbers mean for a school near each site. Be concrete: "a school near
+5.568_-0.206 would have received no warning on any of the 9 unhealthy days."]
+
+### 2.2 Why the model misses at 5.568_-0.206
+
+- The final model uses only the sensor's own PM2.5 history (`reports/final_model_coefficients.csv`);
+  it has no site feature. So the same readings give the same chance at both sites.
+- At 5.568_-0.206 the unhealthy days came in short bursts, with today's PM2.5 just below 35 on most
+  of them (7 of 9 days below 35; `reports/test_predictions.csv`, column `pm25_today`). The model's
+  chance on those 9 days ranged from 0.007 to 0.494, all under the shared threshold of 0.4995
+  (`reports/final_threshold.json`).
+- The site reads lower on average (mean `pm25_today` 17.8 vs 27.0 µg/m³ in the test season,
+  `reports/test_predictions.csv`).
+[YOUR WORDS: one paragraph pulling this together.]
+
+### 2.3 Mitigation: a per-site warning threshold
+
+**Proposal.** Keep the model, but give each site its own probability threshold, chosen on the
+validation folds to reach the same recall target (`config.RECALL_TARGET`) at that site. A site with
+fewer than `config.SITE_THRESHOLD_MIN_POSITIVES` (10) unhealthy validation days keeps the shared
+threshold. Code: `src/fairness.py` (`site_thresholds`, `apply_site_thresholds`), tested in
+`tests/test_fairness.py`. Suggested by Mubarak on #18.
+
+**Rule fixed before the test season is used.** The thresholds come only from validation folds
+(the same folds M6 used); they are applied once to `reports/test_predictions.csv`. This is still a
+second look at the test season, so the report must call it a **post-hoc** check, not a new test score.
+
+**Measured effect: not yet run.** Run `python scripts/make_fairness.py --mitigation` where
+`data/processed/` exists; it writes `reports/fairness_site_thresholds.csv` and adds
+"final model + site thresholds" rows to `reports/fairness_by_site.csv`. Then fill:
+
+| Site | Own threshold | Validation recall (shared → own) | Test recall (shared → own) | Test false alarms (shared → own) |
+|---|---|---|---|---|
+| 5.568_-0.206 | … | … | 0.00 → … | 2 → … |
+| 5.651_-0.186 | … | … | 0.74 → … | 8 → … |
+
+**What to expect (diagnostic only, not used to choose anything).** On the test season at
+5.568_-0.206, lowering the threshold to 0.45 would catch 2 of 9 days with 4 false alarms; 0.35
+catches 3 with 6; 0.14 catches 6 with 14 (`reports/test_predictions.csv`, counted by hand in this
+review). So a per-site threshold can help, but only by accepting more false alarms at a site where
+unhealthy days are rare. [YOUR WORDS: is that trade-off acceptable for the school-head user, given
+that a missed day is the worst error (`CLAUDE.md`)?]
+
+**Fallback if the threshold does not help.** Show a site-level reliability note in the app ("At
+this sensor the model caught 0 of 9 unhealthy days last season; also check the naive reading")
+instead of a confident "Likely safe". [YOUR WORDS: which you recommend and why.]
+
+## 3. Proxy analysis (E4, #19)
+
+**Question.** Does any feature quietly stand in for something sensitive, such as how wealthy a
+neighbourhood is, so that some people get fewer warnings for reasons unrelated to their air?
+
+**What the model sees.** The final model (logistic regression, "PM2.5 history" feature set) uses
+8 PM2.5 history features plus missing-value indicators (`reports/final_model_coefficients.csv`,
+`reports/selected_model.json`). It has **no** site identity, coordinates, calendar or weather
+features. The wider feature sets compared in M4/M5 add calendar, CAMS and weather drivers, but
+none has a site id (`src/features.py`, `FEATURE_COLUMNS`).
+
+**Where a proxy could still enter:**
+
+| Path | Is it present? | Effect on who gets warned |
+|---|---|---|
+| Site id or location as a feature | No (above) | — |
+| **Sensor placement**: which neighbourhoods have a sensor at all | Yes: two positions, placed by sensors.AFRICA hosts, not by need (§1) | Areas with no sensor get no warning. [YOUR WORDS: are hosts likely to be in better-off areas? Say what you know and what you don't; do not guess.] |
+| **Sensor level**: one shared threshold on readings from sensors that read differently | Yes: 5.568_-0.206 reads lower (§2.2) | Fewer warnings at the lower-reading site, whatever its true air |
+| **Missing data**: sensor faults and gaps | Yes, but evenly so far: 4829 and 4831 had long stuck periods (`data/README.md`) and the merged site has backups, yet in the test season each site lost 41 days with no reading before 18:00 (309 − 268 and 253 − 212: `reports/split_summary.csv` rows minus scored rows in `reports/test_predictions.csv`) | Those days get "No prediction" at either site; a single-sensor site is more exposed if its one sensor fails |
+| Neighbourhood wealth directly | Not measured: we have no income data for the two positions | [YOUR WORDS] |
+
+**Evidence from the literature.** Alli et al. (2021) measured PM2.5 at many sites across Accra and
+found differences by land use (commercial and high-density residential areas higher than peri-urban
+ones) (`reports/report/references.bib`, `alli2021accra`). [YOUR WORDS: what this implies: if
+sensors sit mostly in one kind of area, the model learns that area's pattern.]
+
+**Conclusion.** [YOUR WORDS: 3–4 sentences. With no site feature, the model itself does not use
+location as a proxy; the fairness risk sits in where sensors are and how they read. Say what
+the team does about it (coverage note in the app, per-site threshold, sensor check against the US
+Embassy monitor in `docs/datasheet.md`).]
+
+---
+
+**AI-use declaration:** [YOUR WORDS, using the brief's format. Say that Claude Code wrote
+`src/fairness.py`, `scripts/make_fairness.py`, the tests and this skeleton with the numbers
+filled from `reports/`, and that Kobina checked the numbers and wrote every `[YOUR WORDS]`
+section.]

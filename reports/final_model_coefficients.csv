@@ -1,0 +1,17 @@
+feature,coefficient
+pm25_last6h,0.9662
+pm25_mean_7d,0.7642
+pm25_today,0.71
+pm25_mean_3d,0.6438
+pm25_yesterday,0.6279
+days_above_7d,0.3709
+pm25_change_1d,0.3132
+missingindicator_days_above_7d,-0.2318
+missingindicator_pm25_mean_3d,0.2046
+pm25_peak_hour,0.133
+missingindicator_pm25_mean_7d,0.0617
+missingindicator_pm25_change_1d,0.0313
+missingindicator_pm25_today,0.0273
+missingindicator_pm25_last6h,0.0273
+missingindicator_pm25_peak_hour,0.0273
+missingindicator_pm25_yesterday,0.0159

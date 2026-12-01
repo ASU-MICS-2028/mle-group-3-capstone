@@ -28,3 +28,14 @@ venv/
 .DS_Store
 .vscode/
 .idea/
+
+# --- LaTeX build files (reports/report/) ---------------------------------
+reports/report/*.aux
+reports/report/*.bbl
+reports/report/*.blg
+reports/report/*.log
+reports/report/*.out
+reports/report/*.fls
+reports/report/*.fdb_latexmk
+reports/report/*.synctex.gz
+reports/report/main.pdf

@@ -1,0 +1,50 @@
+{
+  "rows_used": "training + validation seasons (the final model's fitting rows)",
+  "logistic_regression": {
+    "model": "Logistic regression, C=0.1, class_weight=None",
+    "rows": 1000,
+    "positives": 298,
+    "inputs": 16,
+    "objective_at_optimum": 20.3728,
+    "max_abs_gradient_at_optimum": 1.14e-06,
+    "max_abs_gradient_at_random_weights": 44.414,
+    "max_gap_formula_vs_finite_differences_random_weights": 1.55e-08,
+    "max_gap_formula_vs_finite_differences_optimum": 3.3e-09,
+    "max_gap_to_m6_pipeline_coefficients": 0.00138,
+    "largest_weights": {
+      "pm25_last6h": 0.9672,
+      "pm25_mean_7d": 0.7632,
+      "pm25_today": 0.7102
+    }
+  },
+  "decision_tree": {
+    "model": "Decision tree root split (Gini, min_samples_leaf=20, unweighted)",
+    "rows": 1000,
+    "parent_gini": 0.4184,
+    "sklearn": {
+      "feature": "pm25_today",
+      "threshold": 34.475
+    },
+    "by_hand": {
+      "feature": "pm25_today",
+      "threshold": 34.475,
+      "impurity_decrease": 0.2541
+    },
+    "same_split": true,
+    "left": {
+      "rows": 706,
+      "share_unhealthy": 0.068,
+      "gini": 0.1267
+    },
+    "right": {
+      "rows": 294,
+      "share_unhealthy": 0.85,
+      "gini": 0.2545
+    },
+    "runner_up": {
+      "feature": "pm25_mean_7d",
+      "threshold": 32.817,
+      "impurity_decrease": 0.2484
+    }
+  }
+}

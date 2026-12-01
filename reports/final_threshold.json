@@ -1,0 +1,8 @@
+{
+  "threshold": 0.49953294188551023,
+  "recall_target": 0.8,
+  "cv_recall": 0.8012048192771084,
+  "cv_precision": 0.7823529411764706,
+  "cv_warning_rate": 0.2560240963855422,
+  "cv_rows": 664
+}
