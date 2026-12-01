@@ -96,7 +96,9 @@ def history_chart(site_rows: pd.DataFrame, as_of: date) -> alt.Chart:
 
 
 def main() -> None:
-    st.set_page_config(page_title="AirWatch Accra", page_icon="🌫️", layout="centered")
+    # Tab icon drawn for this app (app/icon.svg is the source, icon.png the 180 px copy).
+    st.set_page_config(page_title="AirWatch Accra", page_icon=str(ROOT / "app" / "icon.png"),
+                       layout="centered")
     st.title("AirWatch Accra")
     st.caption("Tomorrow's air quality at your nearest sensor, for school decisions.")
 
