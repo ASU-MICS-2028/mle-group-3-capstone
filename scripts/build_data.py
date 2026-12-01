@@ -22,7 +22,8 @@ def main() -> None:
         help="average sensors at the same coordinates into one site (see config)",
     )
     args = parser.parse_args()
-    paths = sorted(config.DATA_RAW.glob("????-??_sensor_data_archive.csv"))
+    # Skip empty months (e.g. Jul 2025): a browser download keeps them, download_data.py does not.
+    paths = [p for p in sorted(config.DATA_RAW.glob("????-??_sensor_data_archive.csv")) if p.stat().st_size]
     if not paths:
         parser.error(f"no monthly sensor files found in {config.DATA_RAW}")
     daily = build_daily_file(

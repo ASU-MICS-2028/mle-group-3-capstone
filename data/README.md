@@ -1,8 +1,10 @@
 # Data sources
 
 All sources are public and free. No personal data. No permission or ethics approval needed.
-Data files are **not committed** (see `.gitignore`); the Data lead's download script will fetch them
-into `data/raw/`, and cleaning code writes to `data/processed/`.
+The raw monthly files (about 2 GB) are **not committed**; `scripts/download_data.py` fetches them
+into `data/raw/`. The small built files in `data/processed/` (about 4 MB) **are committed**, so the
+splits, models, notebooks and app run without downloading anything. They were rebuilt from the
+raw files on 1 Dec 2026 and reproduce the committed results exactly.
 
 | Role | Source | Link | Licence |
 |---|---|---|---|

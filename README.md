@@ -135,7 +135,7 @@ The weather output columns are `date`, `temperature_mean_c`, `relative_humidity_
 | `data/processed/sites.csv` | One row per PM2.5 sensor: `site`, `location`, `lat`, `lon`, `colocation_group`. |
 | `data/processed/weather_daily.csv` | One row per Accra date, with the weather columns listed above. |
 
-The raw archive files are large. Raw and processed files are ignored by Git and are not committed.
+The raw archive files are large (about 2 GB) and are not committed. The processed files are committed.
 Download them with the scripts below. The completeness report and generated charts are tracked in Git.
 
 ### Cleaning rules
@@ -202,16 +202,20 @@ bash scripts/run_all.sh
 ```
 
 It runs every step in this README in order and stops at the first error: the data scripts
-(skipped when `data/processed/daily_pm25.csv` already exists), the EDA charts, the season split,
+(skipped when `data/processed/daily_pm25.csv` already exists, which it does: the built data files
+and the saved model are committed), the EDA charts, the season split,
 notebooks 01 to 04 (EDA, baselines, five models, rolling validation), the final model and its
 one-time test score, diagnostics (notebook 06), the derivation checks, the fairness review with
 its mitigation, and the tests. Then start the app with `streamlit run app/app.py`.
 
-**If the download stops with `403 Forbidden`:** on 1 Dec 2026 openAFRICA showed a browser check
-to scripts. Open the [dataset page](https://open.africa/dataset/sensorsafrica-airquality-archive-accra)
-in a browser, download each monthly file from September 2023 to October 2026, and save it as
+**To rebuild the data from the raw files** (optional): delete `data/processed/daily_pm25.csv`
+and run `run_all.sh` again. **If the download stops with `403 Forbidden`:** since 1 Dec 2026
+openAFRICA puts a browser check in front of every file. Open the
+[dataset page](https://open.africa/dataset/sensorsafrica-airquality-archive-accra) in a browser,
+download each monthly file from September 2023 to October 2026, and save it as
 `data/raw/YYYY-MM_sensor_data_archive.csv` (for example `data/raw/2023-09_sensor_data_archive.csv`).
-The downloader skips files that already exist, so `run_all.sh` then carries on.
+Keep empty months (July 2025 is 0 bytes); the scripts skip them. The downloader skips files that
+already exist, so `run_all.sh` then carries on.
 
 ## Run the data pipeline step by step
 
@@ -375,11 +379,11 @@ Tests cover the data filter, Accra date conversion, daily coverage rule, complet
 | `notebooks/` | Numbered notebooks that import reusable code from `src/`. |
 | `tests/` | Automated tests for shared project code. |
 | `data/raw/` | Original downloaded sensor files. Git ignores this folder. |
-| `data/processed/` | Daily sensor and weather files. Git ignores this folder. |
+| `data/processed/` | Daily sensor and weather files (committed, about 4 MB). |
 | `docs/` | Project documentation, including the leakage audit. |
 | `reports/` | Generated coverage report, figures, and student-written report outlines. |
 | `app/` | Planned Streamlit application. It is not implemented yet. |
-| `models/` | Saved models. Git ignores this folder. |
+| `models/` | The saved final model and its settings (committed); other files are ignored. |
 
 ## Team decisions and next work
 

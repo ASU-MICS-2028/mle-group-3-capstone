@@ -107,10 +107,13 @@ def main() -> None:
         st.warning("**Demo mode.** These are made-up numbers for testing the screens, "
                    "not real readings. Real Accra sensor data will replace them.")
 
-    sites = sorted(daily["site"].dropna().unique())
+    dates = pd.to_datetime(daily["date"]).dt.date
+    as_of = dates.max()
+    # Sensors with a reading today come first, so the app does not open on "No prediction".
+    live = set(daily.loc[dates == as_of, "site"])
+    sites = sorted(daily["site"].dropna().unique(), key=lambda s: (s not in live, s))
     site = st.selectbox("Choose the sensor nearest your school", sites, format_func=site_label)
     site_rows = daily[daily["site"] == site].sort_values("date")
-    as_of = pd.to_datetime(daily["date"]).max().date()
 
     f = predict_next_day(site_rows, as_of=as_of, site=site, model=get_model())
     status_card(f)
