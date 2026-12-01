@@ -37,7 +37,7 @@ co-location group.
 |---|---|---|---|
 | `5.651_-0.186` | 4827, 4829, 4831; from Nov 2025 also 4947, 4948, 4950 | Sep 2023 – Oct 2026 (4827 to Jun 2026) | Yes, merged into one site |
 | `5.568_-0.206` | 4833 | Sep 2023 – Oct 2026 | Yes |
-| **CHECK (Clifford)** | 4847 | Feb 2024 – Jan 2025, 155 days with data | No: 155 days with any reading but about 10 labelled days (after the 18-hour rule), under `config.MIN_SITE_LABELLED_DAYS` (100) |
+| **CHECK (Clifford)** | 4847 | Feb 2024 – Jan 2025, 155 days with data | No: 155 days with any reading but about 10 labelled days (`src/config.py`; **CHECK (Clifford):** why so few), under `config.MIN_SITE_LABELLED_DAYS` (100) |
 | **CHECK (Clifford)** | 4906, 4908, 4910, 4912, 4914, 4916, 4918, 4920 | Dec 2024 – May 2025 at most | **CHECK:** are these in the daily table, and where are they? |
 | **CHECK (Clifford)** | 4946, 4949, 4951 | Nov 2025 – Jan 2026, 0–22 PM2.5 rows | No |
 
