@@ -1,0 +1,65 @@
+% AirWatch Accra — ICS553 final capstone technical report (Group 3)
+% IEEE conference style, 8–12 pages (brief). Build: see reports/report/README.md.
+%
+% Each section lives in its own file under sections/ so that members can edit in parallel
+% without merge conflicts. Owners are listed at the top of each file (from TASKS.md §4).
+%
+% Number rule (CLAUDE.md): every number in the text ends its line with a comment naming the
+% notebook, script or CSV that produced it, e.g.
+%   recall was 0.60 on the test season. % src: reports/results_final.csv (notebooks/05_final.ipynb)
+% `python scripts/check_report_sources.py` lists lines that break this rule.
+
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{url}
+
+\graphicspath{{../figures/}{figures/}}  % repo layout, or a figures/ folder beside main.tex on Overleaf
+\sisetup{per-mode=symbol}
+\newcommand{\pmunit}{\si{\micro\gram\per\cubic\metre}}
+
+% Visible marker for text a student still has to write. Remove every one before submission:
+% `grep -rn YOURWORDS sections/` must return nothing.
+\newcommand{\YOURWORDS}[1]{\textcolor{red}{[YOUR WORDS: #1]}}
+
+\begin{document}
+
+\title{AirWatch Accra: Next-Day Warnings of Unhealthy PM\textsubscript{2.5} for Accra Schools
+with Classical Machine Learning}
+
+\author{
+\IEEEauthorblockN{Eric Sunu, Clifford, Mubarak, Kobina}
+\IEEEauthorblockA{ICS553 Machine Learning Essentials, Group 3\\
+Ashesi University, Fall 2026}
+}
+
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_problem_formulation}
+\input{sections/04_data_pipeline}
+\input{sections/05_methods}
+\input{sections/06_results}
+\input{sections/07_discussion_ethics}
+\input{sections/08_limitations}
+\input{sections/09_conclusion}
+\input{sections/10_reproducibility}
+\input{sections/11_ai_use}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\appendices
+\input{sections/12_appendix}
+
+\end{document}

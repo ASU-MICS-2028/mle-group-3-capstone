@@ -1,0 +1,27 @@
+% Owner: Eric. Length budget: 1 page.
+% Write in your own words (lecturer's AI policy). Replace every \YOURWORDS{...}.
+
+\section{Problem Formulation and Cost Matrix}
+\label{sec:problem}
+% Source material: docs/problem_framing.md sections 4+ (PR #37); P2 (#24) for the cost matrix.
+% Constants: src/config.py (PM25_THRESHOLD, HORIZON_DAYS, DECISION_HOUR, RECALL_TARGET).
+
+\subsection{Task and label}
+\YOURWORDS{Binary label: tomorrow's 24-hour mean PM2.5 at the sensor above the threshold in
+src/config.py. Decision time on day D. Why classification rather than regression.}
+
+\subsection{Cost of errors}
+\begin{table}[h]
+\centering
+\caption{Cost matrix (agreed in P2, \#24)}
+\label{tab:cost}
+\begin{tabular}{lcc}
+\toprule
+ & Actual unhealthy & Actual not unhealthy \\
+\midrule
+Warn & \YOURWORDS{cost} & \YOURWORDS{cost} \\
+No warning & \YOURWORDS{cost} & \YOURWORDS{cost} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\YOURWORDS{Why a missed bad-air day is the worst error, and how the recall target follows.}

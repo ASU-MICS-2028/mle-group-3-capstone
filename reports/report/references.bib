@@ -1,0 +1,159 @@
+% References for the AirWatch Accra report.
+%
+% CLAUDE.md: never invent references. Each entry says how far it has been checked:
+%   checked:  fields confirmed against the publisher's page on 1 Dec 2026.
+%   VERIFY:   real paper, but some fields were not confirmed online; check against the PDF
+%             before citing, then change the note to "checked".
+% Before citing a paper, read it (at least the abstract and the part you rely on).
+
+@article{alli2021accra,
+  author  = {Alli, Abosede S. and others},
+  title   = {Spatial-temporal patterns of ambient fine particulate matter ({PM2.5}) and black
+             carbon ({BC}) pollution in {Accra}},
+  journal = {Environmental Research Letters},
+  volume  = {16},
+  number  = {7},
+  pages   = {074013},
+  year    = {2021},
+  doi     = {10.1088/1748-9326/ac074a},
+  note    = {VERIFY: full author list and exact title. Journal, volume, article number and DOI
+             checked. Finding used: Harmattan mean 89 vs 23 ug/m3 otherwise, 146 sites,
+             Apr 2019 - Jun 2020.}
+}
+
+@article{raheja2023accra,
+  author  = {Raheja, Garima and others},
+  title   = {Low-Cost Sensor Performance Intercomparison, Correction Factor Development, and
+             2+ Years of Ambient {PM2.5} Monitoring in {Accra, Ghana}},
+  journal = {Environmental Science \& Technology},
+  volume  = {57},
+  number  = {29},
+  pages   = {10708--10720},
+  year    = {2023},
+  note    = {VERIFY: author list, year and DOI. Title, journal, volume, issue and pages checked
+             (NSF PAR record 10431338).}
+}
+
+@article{barkjohn2021purpleair,
+  author  = {Barkjohn, Karoline K. and Gantt, Brett and Clements, Andrea L.},
+  title   = {Development and application of a {United States}-wide correction for {PM2.5} data
+             collected with the {PurpleAir} sensor},
+  journal = {Atmospheric Measurement Techniques},
+  volume  = {14},
+  number  = {6},
+  pages   = {4617--4637},
+  year    = {2021},
+  doi     = {10.5194/amt-14-4617-2021},
+  note    = {checked. Finding used: raw sensors over-read by about 40 percent; a humidity term
+             in the correction reduces bias.}
+}
+
+@article{saito2015precision,
+  author  = {Saito, Takaya and Rehmsmeier, Marc},
+  title   = {The Precision-Recall Plot Is More Informative than the {ROC} Plot When Evaluating
+             Binary Classifiers on Imbalanced Datasets},
+  journal = {PLoS ONE},
+  volume  = {10},
+  number  = {3},
+  pages   = {e0118432},
+  year    = {2015},
+  doi     = {10.1371/journal.pone.0118432},
+  note    = {checked}
+}
+
+@article{bergmeir2012cv,
+  author  = {Bergmeir, Christoph and Ben{\'\i}tez, Jos{\'e} M.},
+  title   = {On the use of cross-validation for time series predictor evaluation},
+  journal = {Information Sciences},
+  volume  = {191},
+  pages   = {192--213},
+  year    = {2012},
+  doi     = {10.1016/j.ins.2011.12.028},
+  note    = {VERIFY: publisher page did not load on 1 Dec 2026; check every field.}
+}
+
+@article{cerqueira2020evaluating,
+  author  = {Cerqueira, Vitor and Torgo, Luis and Mozeti{\v c}, Igor},
+  title   = {Evaluating time series forecasting models: an empirical study on performance
+             estimation methods},
+  journal = {Machine Learning},
+  volume  = {109},
+  pages   = {1997--2028},
+  year    = {2020},
+  doi     = {10.1007/s10994-020-05910-7},
+  note    = {VERIFY: publisher page did not load on 1 Dec 2026; check every field.}
+}
+
+@article{kunsch1989jackknife,
+  author  = {K{\"u}nsch, Hans R.},
+  title   = {The Jackknife and the Bootstrap for General Stationary Observations},
+  journal = {The Annals of Statistics},
+  volume  = {17},
+  number  = {3},
+  pages   = {1217--1241},
+  year    = {1989},
+  note    = {VERIFY: not checked online; the source of the block bootstrap behind our
+             week-block intervals (src/evaluate.py).}
+}
+
+@article{brier1950verification,
+  author  = {Brier, Glenn W.},
+  title   = {Verification of forecasts expressed in terms of probability},
+  journal = {Monthly Weather Review},
+  volume  = {78},
+  number  = {1},
+  pages   = {1--3},
+  year    = {1950},
+  note    = {VERIFY: not checked online.}
+}
+
+@article{gebru2021datasheets,
+  author  = {Gebru, Timnit and Morgenstern, Jamie and Vecchione, Briana and Vaughan,
+             Jennifer Wortman and Wallach, Hanna and Daum{\'e} III, Hal and Crawford, Kate},
+  title   = {Datasheets for Datasets},
+  journal = {Communications of the ACM},
+  volume  = {64},
+  number  = {12},
+  pages   = {86--92},
+  year    = {2021},
+  doi     = {10.1145/3458723},
+  note    = {VERIFY: publisher page did not load on 1 Dec 2026; check every field.}
+}
+
+@inproceedings{mitchell2019modelcards,
+  author    = {Mitchell, Margaret and Wu, Simone and Zaldivar, Andrew and Barnes, Parker and
+               Vasserman, Lucy and Hutchinson, Ben and Spitzer, Elena and Raji, Inioluwa Deborah
+               and Gebru, Timnit},
+  title     = {Model Cards for Model Reporting},
+  booktitle = {Proceedings of the Conference on Fairness, Accountability, and Transparency
+               (FAT* '19)},
+  pages     = {220--229},
+  year      = {2019},
+  doi       = {10.1145/3287560.3287596},
+  note      = {VERIFY: publisher page did not load on 1 Dec 2026; check every field.}
+}
+
+@misc{who2021aqg,
+  author       = {{World Health Organization}},
+  title        = {{WHO} global air quality guidelines: particulate matter ({PM2.5} and {PM10}),
+                  ozone, nitrogen dioxide, sulfur dioxide and carbon monoxide},
+  year         = {2021},
+  howpublished = {Geneva: World Health Organization},
+  note         = {VERIFY: add ISBN/URL. 24-hour PM2.5 guideline 15 ug/m3 (src/config.py).}
+}
+
+@misc{gs1236,
+  title        = {{GS} 1236:2019 Environment and Health Protection -- Requirements for Ambient
+                  Air Quality and Point Source/Stack Emissions},
+  year         = {2019},
+  howpublished = {\url{https://ghalii.org/akn/gh/act/standard/2019/1236/eng@2019-12-31}},
+  note         = {checked: Table 2, PM2.5 35 ug/m3 over 24 h. Issuing body not stated on the page.}
+}
+
+@misc{act843,
+  author       = {{Republic of Ghana}},
+  title        = {Data Protection Act, 2012 ({Act} 843)},
+  year         = {2012},
+  howpublished = {\url{https://ghalii.org/akn/gh/act/2012/843/eng@2012-05-18}},
+  note         = {checked: ss.1, 24, 25, 27.}
+}
