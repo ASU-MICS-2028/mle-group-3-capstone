@@ -1,0 +1,3 @@
+site,cv_rows,cv_positives,threshold,source,shared_threshold
+5.568_-0.206,325,77,0.4054,own,0.4995
+5.651_-0.186,339,89,0.5904,own,0.4995

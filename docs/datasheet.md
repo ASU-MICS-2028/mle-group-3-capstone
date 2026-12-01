@@ -138,11 +138,13 @@ All in code (`src/data.py`, `scripts/build_data.py`); raw files are never edited
    (thresholds in `src/config.py`, `QC_*`).
 5. Merge co-located sensors into one site by position; with 3+ sensors, drop a sensor more than
    max(5 µg/m³, 30%) from the group median that day (`COLOCATED_*`).
-6. Decision-time columns use only hours starting before `config.DECISION_HOUR` (18:00, proposed).
+6. Decision-time columns use only hours starting before `config.DECISION_HOUR` (18:00, confirmed on #23).
 7. Labels are made later by `src/labels.py` (#40), matching each day with the next calendar day.
 
-Is the raw data saved? Yes, in `data/raw/` on each member's machine, re-downloadable with
-`scripts/download_data.py`. Not committed (size; see `.gitignore`).
+Is the raw data saved? Yes, in `data/raw/` on members' machines. Not committed (about 2 GB).
+Re-downloadable with `scripts/download_data.py`, or by browser since openAFRICA added a bot check
+on 1 Dec 2026 (README, "Reproduce end to end"). The processed files in `data/processed/` are
+committed.
 
 ## 5. Uses
 

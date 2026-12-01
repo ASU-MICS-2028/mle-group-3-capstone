@@ -5,14 +5,19 @@ personal/
 CLAUDE.local.md
 .claude/settings.local.json
 
-# --- Data: downloaded by script, never committed -------------------------
-# The sensor files are large; data/README.md says where they come from.
+# --- Data: raw files never committed; the small built files are -----------
+# The raw sensor files are about 2 GB and openAFRICA's bot check blocks scripted
+# downloads, so the built files in data/processed/ are kept in the repo instead.
 data/**
 !data/README.md
+!data/processed/
+!data/processed/*.csv
 
 # --- Models and caches ---------------------------------------------------
-models/
+models/*
+!models/final_model.json
 *.joblib
+!models/final_model.joblib
 *.pkl
 __pycache__/
 .pytest_cache/

@@ -84,7 +84,8 @@ def main() -> None:
         "--output", type=Path, default=config.ROOT / "reports" / "data_completeness.csv"
     )
     args = parser.parse_args()
-    paths = sorted(args.raw_dir.glob("????-??_sensor_data_archive.csv"))
+    # Skip empty months (e.g. Jul 2025): a browser download keeps them, download_data.py does not.
+    paths = [p for p in sorted(args.raw_dir.glob("????-??_sensor_data_archive.csv")) if p.stat().st_size]
     if not paths:
         parser.error(f"no monthly sensor files found in {args.raw_dir}")
     records = [record for path in paths for record in assess_file(path)]

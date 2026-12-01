@@ -1,0 +1,23 @@
+{
+  "name": "Logistic regression",
+  "threshold": 0.4995,
+  "features": [
+    "pm25_today",
+    "pm25_last6h",
+    "pm25_peak_hour",
+    "pm25_yesterday",
+    "pm25_change_1d",
+    "pm25_mean_3d",
+    "pm25_mean_7d",
+    "days_above_7d"
+  ],
+  "trained_on": "2023-09-14 to 2025-03-17",
+  "params": {
+    "C": 0.1,
+    "class_weight": null
+  },
+  "feature_set": "PM2.5 history",
+  "recall_target": 0.8,
+  "decision_hour": 18,
+  "pm25_threshold": 35.0
+}
