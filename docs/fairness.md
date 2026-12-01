@@ -65,7 +65,7 @@ Recall interval: 95% Wilson interval on the unhealthy days in that group.
 
 **Flags** (`config.FAIRNESS_MIN_POSITIVES` = 10, `config.FAIRNESS_RECALL_GAP` = 0.20):
 - *Much worse recall:* site 5.568_-0.206 (0.00 vs 0.60 overall) and the non-Harmattan months.
-- *Few unhealthy days:* every group except "all", site 5.651_-0.186 and the Harmattan months. With 9
+- *Few unhealthy days:* every group except "all", site 5.651_-0.186, the Harmattan months and site 5.651_-0.186 in Harmattan. With 9
   unhealthy days the interval for site 5.568_-0.206 runs from 0 to 0.30, so the gap is real in
   direction but its size is uncertain.
 
