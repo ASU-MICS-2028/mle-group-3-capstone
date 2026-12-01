@@ -101,6 +101,73 @@ def test_model_with_missing_reading_today_gives_no_data():
     assert f.status == "no_data" and f.probability is None
 
 
-def test_no_saved_model_means_the_rule_is_used():
-    # models/ is git-ignored and empty on a fresh clone
+def test_no_saved_model_means_the_rule_is_used(tmp_path, monkeypatch):
+    monkeypatch.setattr("src.predict.MODEL_FILE", tmp_path / "missing.joblib")
     assert load_model() is None
+
+
+# --- Decision time: "today" means readings before 18:00 (P6) --------------------
+
+def with_cutoff(full_day, to_cutoff):
+    """days() plus the decision-time column the real daily table has."""
+    table = days(*full_day)
+    table["pm25_to_cutoff"] = to_cutoff
+    return table
+
+
+def test_rule_uses_readings_before_the_cutoff_not_the_full_day():
+    # Full-day mean 50 includes the evening; at 18:00 only 20 is known.
+    f = predict_next_day(with_cutoff([10.0, 10.0, 50.0], [10.0, 10.0, 20.0]), as_of=D)
+    assert f.status == "safe" and f.latest_pm25 == 20.0
+
+
+def test_no_reading_before_the_cutoff_gives_no_data():
+    f = predict_next_day(with_cutoff([10.0, 10.0, 50.0], [10.0, 10.0, None]), as_of=D)
+    assert f.status == "no_data"
+
+
+def test_saved_model_runs_end_to_end(tmp_path, monkeypatch):
+    """A real Pipeline saved the way src/final.py saves it, loaded the way the app loads it."""
+    import json
+
+    import joblib
+    from sklearn.impute import SimpleImputer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    from src.features import PM_FEATURES, make_features
+
+    rng = np.random.default_rng(0)
+    n = 90
+    full = 20 + 25 * (np.sin(np.arange(n) / 9) > 0.3) + rng.normal(0, 3, n)
+    daily = pd.DataFrame({
+        "site": "5.651_-0.186",
+        "date": pd.date_range(end="2026-12-01", periods=n, freq="D").strftime("%Y-%m-%d"),
+        "pm25_mean": full,
+        "pm25_to_cutoff": full - 2,
+        "pm25_last6h": full - 1,
+        "pm25_peak_hour": full + 8,
+    })
+    feats = make_features(daily)
+    label = (pd.Series(full).shift(-1) > config.PM25_THRESHOLD).astype(int)
+    keep = label.index[:-1]
+    pipe = make_pipeline(SimpleImputer(), StandardScaler(), LogisticRegression(C=0.1))
+    pipe.fit(feats.loc[keep, PM_FEATURES], label.loc[keep])
+
+    joblib.dump(pipe, tmp_path / "final_model.joblib")
+    (tmp_path / "final_model.json").write_text(json.dumps(
+        {"name": "Logistic regression", "threshold": 0.5, "features": PM_FEATURES,
+         "trained_on": "synthetic"}))
+    monkeypatch.setattr("src.predict.MODEL_FILE", tmp_path / "final_model.joblib")
+    monkeypatch.setattr("src.predict.MODEL_META", tmp_path / "final_model.json")
+    monkeypatch.setattr("src.predict.DRIVERS_FILE", tmp_path / "no_drivers.csv")
+
+    model = load_model()
+    f = predict_next_day(daily, as_of=D, site="5.651_-0.186", model=model)
+    assert f.status in {"warning", "safe"}
+    assert 0.0 <= f.probability <= 1.0
+    assert f.latest_pm25 == daily["pm25_to_cutoff"].iloc[-1]
+    # The decision-time inputs reached the model (they were dropped before P6).
+    row = model.make_features(daily).iloc[-1]
+    assert row["pm25_last6h"] == daily["pm25_last6h"].iloc[-1]
