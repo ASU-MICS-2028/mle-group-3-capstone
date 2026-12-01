@@ -1,0 +1,33 @@
+% Owner: Kobina (coordinates; each lead supplies one paragraph). Length budget: 0.75 page.
+% Write in your own words (lecturer's AI policy). Replace every \YOURWORDS{...}.
+
+\section{Related Work}
+\label{sec:related}
+% LO7: ground 3-5 of our method choices in the literature. Each paragraph names the choice,
+% what the paper found, and how it shaped what we did. Candidate papers are in references.bib;
+% read each one before citing it (CLAUDE.md: never invent references).
+
+\subsection{PM2.5 in Accra and the Harmattan}
+% Owner: Clifford. Candidate: \cite{alli2021accra}.
+\YOURWORDS{What is known about PM2.5 levels and seasonality in Accra, and why the Harmattan
+matters for our label and our split.}
+
+\subsection{Low-cost sensor accuracy}
+% Owner: Clifford / Kobina. Candidates: \cite{raheja2023accra, barkjohn2021purpleair}.
+\YOURWORDS{Low-cost optical sensors read high, especially in humid air; corrections exist. How
+this shaped our label wording (``sensor 24-hour mean above 35'') and our sensitivity check.}
+
+\subsection{Validating forecasts in time order}
+% Owner: Mubarak. Candidates: \cite{bergmeir2012cv, cerqueira2020evaluating, kunsch1989jackknife}.
+\YOURWORDS{Why random k-fold is wrong for time series; why we split by season and use rolling
+folds and week-block bootstrap intervals.}
+
+\subsection{Metrics for rare events}
+% Owner: Mubarak. Candidates: \cite{saito2015precision, brier1950verification}.
+\YOURWORDS{Why we report recall, precision and PR-AUC rather than accuracy, and the Brier skill
+score for the chance shown in the app.}
+
+\subsection{Documenting data and models}
+% Owner: Kobina. Candidates: \cite{gebru2021datasheets, mitchell2019modelcards}.
+\YOURWORDS{Datasheets and model cards, and how we used them (docs/datasheet.md,
+docs/model\_card.md).}
