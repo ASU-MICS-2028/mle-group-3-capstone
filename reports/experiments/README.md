@@ -75,11 +75,13 @@ help in M3 (`reports/results_feature_sets.csv`). The onsets we
 can catch are near misses: days just under 35 that tip over. A jump from a low day
 has no sign in these inputs.
 
-**D2, why test recall fell** (`d2_threshold_by_month.csv`). At the deployed threshold
+**D2, recall by season** (`d2_threshold_by_month.csv`). At the deployed threshold
 (0.4995), validation recall was 0.88 in Harmattan months but **0.57 in the other
-months** (precision 0.86 and 0.56). The pooled 0.80 came mostly from Harmattan. The
-test season is mostly non-Harmattan (318 of 480 scored days, `results_final.csv`), so
-its lower recall (0.60) was visible in validation before the test score.
+months** (precision 0.86 and 0.56). The pooled 0.80 came mostly from Harmattan. This
+does not explain the lower test recall (0.60): 44 of the 48 scored test bad days fell in
+Harmattan months, where test recall was 0.66 (`results_final.csv`). Most of the drop
+happened within Harmattan. (Corrected 2 Dec: an earlier version said the many
+non-Harmattan test days explained it. Recall counts bad days, not days.)
 
 **D3 and D4, the cost of more recall** (`d3_recall_targets.csv`,
 `d4_recall_targets_by_season.csv`). Pooled folds: going from recall 0.80 to 0.90
@@ -88,6 +90,33 @@ needs threshold 0.64 in Harmattan (12 false alarms, precision 0.89) but 0.30 in 
 other months (28 false alarms, precision 0.55). The thresholds here are set on the
 same rows they are scored on, so they are optimistic. They inform the cost-matrix
 decision (#24); they do not set the threshold.
+
+## Round 2: forecasting on more evenings (C1)
+
+Rules: protocol section "Round 2", committed (654b43b) before the run. The current rule
+needs 14 hours of readings before 18:00; C1 also forecasts with 6 to 13. The model is
+not retrained; on evenings that already had a forecast, C1's is identical.
+
+**Validation folds** (`round2_c1_coverage.csv`): 683 labelled evenings, 169 bad, at the
+deployed threshold 0.4995 unless stated.
+
+| Arm | Evenings with a forecast | Caught | Missed | False alarms | Recall over all bad days |
+|---|---|---|---|---|---|
+| Current (14 hours) | 664 | 133 | 36 | 37 | 0.787 |
+| C1 (6 hours) | 681 | 135 | 34 | 37 | 0.799 |
+| C1 at equal false alarms (threshold 0.4940) | 681 | 136 | 33 | 37 | 0.805 |
+
+The 17 added evenings include 3 before bad days: 2 caught, 1 missed, no false alarms.
+Both adoption checks hold, so **C1 is adopted**. The evidence is a handful of evenings.
+At equal false alarms, one of the three extra catches comes from the slightly lower
+threshold, not from the added evenings.
+
+**Test season, another look** (`round2_c1_test_another_look.csv`; the protocol allows
+it only after adoption, and the test season had been scored before). Of 562 labelled
+evenings (52 bad), C1 gives a forecast on 525 instead of 480. The 45 added evenings
+include 3 before bad days; C1 warned on none of them and raised no false alarm. Catches
+stay at 29 of 52. **On the test season C1 widens coverage but catches no extra bad
+day.**
 
 ## Not tried, and why
 
