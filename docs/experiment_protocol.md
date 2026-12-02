@@ -159,3 +159,6 @@ decision (#24). D3 informs it. No experiment chooses it.
   read higher, so "above 35" is not the same event on both. T1 runs as registered,
   and its result must be read with that caveat. The data was not adjusted to
   match, because any adjustment would be a new choice made after seeing the data.
+- **2 Dec 2026, March 2020 arrived before T1 had finished running.** The first T1 run
+  was stopped unfinished, with no results read. T1 runs on all 17 months: 408 days
+  with a valid mean, 78 of them above 35.
