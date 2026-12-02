@@ -10,16 +10,15 @@ Issues: #17 (§1), #18 (§2), #19 (§3) · Status: **draft skeleton**
 
 ## 1. Who is missing? Sensor coverage across Accra (E2, #17)
 
-**Where the sensors are.** All PM2.5 sensor ids with data, their months and (once the data is
-built) their positions are in `reports/sensor_coverage.csv` (`scripts/make_fairness.py`, from
+**Where the sensors are.** All PM2.5 sensor ids with data, their months and their positions are in `reports/sensor_coverage.csv` (`scripts/make_fairness.py`, from
 `reports/data_completeness.csv`).
 
 | What we found | Evidence |
 |---|---|
 | The model covers **two positions**: `5.651_-0.186` (3 to 6 co-located sensors, merged) and `5.568_-0.206` (sensor 4833) | `reports/test_predictions.csv`; `config.MERGE_COLOCATED_SENSORS` |
 | The two positions are **9.5 km** apart | `scripts/make_fairness.py` (haversine distance between the site names) |
-| A third sensor (4847) ran Feb 2024 – Jan 2025 but has too few labelled days to model | `config.MIN_SITE_LABELLED_DAYS`; `reports/sensor_coverage.csv` |
-| Eight sensors (4906–4920, even ids) ran only during the **2024/25 Harmattan** (Dec 2024 – May 2025). 4947, 4948 and 4950 joined the 5.651_-0.186 position in Dec 2025 (PM2.5 only to Jan 2026); 4946 and 4951 have only a handful of readings | Figure 1; `reports/sensor_coverage.csv`; `config.MERGE_COLOCATED_SENSORS` |
+| A third position, `5.551_-0.200` (sensor 4847, about 2 km from 4833), ran Feb 2024 – Jan 2025 but has too few labelled days to model | `config.MIN_SITE_LABELLED_DAYS`; `reports/sensor_coverage.csv` |
+| Every extra sensor id was placed **at the same position**, 5.651_-0.186: eight (4906–4920, even ids) during the 2024/25 Harmattan and four (4947, 4948, 4950, 4951) in Dec 2025 – Jan 2026. So in three years the archive never covered more than three places | Figure 1; `reports/sensor_coverage.csv`; `data/processed/sites.csv` |
 | April–September 2025 has almost no data at any sensor | Figure 1 |
 
 ![Sensor coverage by month](../reports/figures/fairness_sensor_coverage.png)
@@ -27,13 +26,11 @@ built) their positions are in `reports/sensor_coverage.csv` (`scripts/make_fairn
 `reports/data_completeness.csv`; figure by `scripts/make_fairness.py`.*
 
 ![Modelled sensor positions](../reports/figures/fairness_sensor_positions.png)
-*Figure 2. The two modelled positions with a 2 km "nearby" ring (`config.COVERAGE_RADIUS_KM`).
-Positions of the other sensor ids appear once `data/processed/sites.csv` exists (re-run the
-script). Figure by `scripts/make_fairness.py`.*
+*Figure 2. The two modelled positions with a 2 km "nearby" ring (`config.COVERAGE_RADIUS_KM`); grey
+crosses are other sensor ids (`data/processed/sites.csv`). Figure by `scripts/make_fairness.py`.*
 
-**CHECK (Clifford):** run `python scripts/make_fairness.py` on a machine with
-`data/processed/sites.csv` so Figure 2 shows where 4847 and 4906–4951 were. Then name the
-neighbourhood each position is in, using a map.
+**To do (Kobina or Clifford):** name the neighbourhood each of the three positions is in, using a map
+(paste the coordinates into any map app).
 
 **Why a 2 km ring.** It is an assumption for the picture, not a measured footprint; PM2.5 can vary
 between neighbourhoods a few kilometres apart (Alli et al., 2021, in `reports/report/references.bib`).
@@ -81,13 +78,32 @@ missed, as a school would, the final model caught 29 of 52 (0.56) overall and **
 Running `python scripts/make_fairness.py --mitigation` also writes the same table for the
 **rolling folds from March 2024 to March 2025** (pooled, `split = "rolling folds Mar 2024 to Mar 2025"`;
 they include the end of the 2023/24 training season), so
-the site gap can be checked in a second season. **Not yet run** (needs the built data).
+the site gap can be checked in a second season (results in §2.3).
 
 **A data fact to explain, not hide.** In the training and validation seasons the shares of unhealthy next
 days were 29% and 30% at 5.568_-0.206 and 25% and 41% at 5.651_-0.186, but in the
 test season the share fell to **4%** at 5.568_-0.206 against 16% at 5.651_-0.186
-(`reports/split_summary.csv`, `scripts/make_splits.py`). **CHECK (Clifford):** did sensor 4833
-change (drift, relocation, repair) in 2025, or was 2025/26 really cleaner there?
+(`reports/split_summary.csv`, `scripts/make_splits.py`).
+
+Was 2025/26 really cleaner, or did a sensor change? Evidence from `reports/sensor_vs_cams.csv`
+(`scripts/sensor_vs_cams.py`), which compares each site with the CAMS model at the same position:
+
+| Harmattan months | 2023/24 | 2024/25 | 2025/26 |
+|---|---|---|---|
+| CAMS mean PM2.5 at 5.568_-0.206 (µg/m³) | 33.5 | 23.8 | 14.1 |
+| Sensor mean at 5.568_-0.206 | 41.9 | 35.8 | 25.0 |
+| Sensor mean at 5.651_-0.186 | 40.2 | 40.3 | 33.4 |
+| Sensor ÷ CAMS at 5.568_-0.206 | 1.25 | 1.51 | 1.77 |
+| Sensor ÷ CAMS at 5.651_-0.186 | 1.24 | 1.66 | 2.55 |
+
+- CAMS, which does not depend on our sensors, puts the 2025/26 Harmattan at well under half the
+  2023/24 level, so the season really was cleaner.
+- But the two sites, which read almost the same in earlier seasons, split apart in 2025/26: relative
+  to CAMS, 5.651_-0.186 rose more than 5.568_-0.206. New sensors joined 5.651_-0.186 in Dec 2025
+  (§1), so the change could be at either site. The data cannot say which sensor is right; only a
+  reference monitor could (`docs/datasheet.md` §3).
+- **Ask Clifford:** did sensors.AFRICA record any repair, move or replacement at either position in
+  2025?
 
 [YOUR WORDS: what these numbers mean for a school near each site. Be concrete: "a school near
 5.568_-0.206 would have received no warning on any of the 12 unhealthy days."]
@@ -116,14 +132,21 @@ threshold. Code: `src/fairness.py` (`site_thresholds`, `apply_site_thresholds`),
 (the same folds M6 used); they are applied once to `reports/test_predictions.csv`. This is still a
 second look at the test season, so the report must call it a **post-hoc** check, not a new test score.
 
-**Measured effect: not yet run.** Run `python scripts/make_fairness.py --mitigation` where
-`data/processed/` exists; it writes `reports/fairness_site_thresholds.csv` and adds
-"final model + site thresholds" rows to `reports/fairness_by_site.csv`. Then fill:
+**Measured effect** (`python scripts/make_fairness.py --mitigation` on the committed data, 2 Dec 2026;
+`reports/fairness_site_thresholds.csv`, `reports/fairness_by_site.csv`):
 
-| Site | Own threshold | Validation recall (shared → own) | Test recall (shared → own) | Test false alarms (shared → own) |
+| Site | Threshold (shared → own) | Rolling-fold recall (shared → own) | Test: caught of scored bad days (shared → own) | Test false alarms (shared → own) |
 |---|---|---|---|---|
-| 5.568_-0.206 | … | … | 0.00 → … | 2 → … |
-| 5.651_-0.186 | … | … | 0.74 → … | 8 → … |
+| 5.568_-0.206 | 0.4995 → 0.405 | 0.75 → 0.81 | 0 of 9 → 2 of 9 | 2 → 4 |
+| 5.651_-0.186 | 0.4995 → 0.590 | 0.84 → 0.81 | 29 of 39 → 28 of 39 | 8 → 7 |
+| All | | 0.80 → 0.81 | 29 of 48 → 30 of 48 | 10 → 11 |
+
+The rolling-fold recall with own thresholds is in-sample (the thresholds were chosen on those
+folds), so only the test columns measure the effect. Two things stand out:
+- In the rolling folds (Mar 2024 – Mar 2025) the model's recall at 5.568_-0.206 was **0.75**, not
+  far below the other site. The gap is a 2025/26 problem, which fits the sensor split above.
+- On the test season the fix moves 5.568_-0.206 from 0 to 2 of 9 caught, at the cost of 2 more
+  false alarms there and 1 fewer catch at the other site. A real but small gain, on very few days.
 
 **What to expect (diagnostic only, not used to choose anything).** On the test season at
 5.568_-0.206, lowering the threshold to 0.45 would catch 2 of 9 days with 4 false alarms; 0.35

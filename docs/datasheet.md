@@ -36,14 +36,14 @@ co-location group.
 
 | Site (position name) | Sensors | Months with PM2.5 data | Used for modelling? |
 |---|---|---|---|
-| `5.651_-0.186` | 4827, 4829, 4831; also 4947, 4948, 4950 (PM2.5 in Dec 2025 – Jan 2026 only) | Sep 2023 – Oct 2026 (4827 to Jun 2026) | Yes, merged into one site |
+| `5.651_-0.186` | 4827, 4829, 4831; also 4906–4920 (even ids, Dec 2024 – May 2025) and 4947, 4948, 4950, 4951 (Dec 2025 – Jan 2026) | Sep 2023 – Oct 2026 (4827 to Jun 2026) | Yes, merged into one site |
 | `5.568_-0.206` | 4833 | Sep 2023 – Oct 2026 | Yes |
-| **CHECK (Clifford)** | 4847 | Feb 2024 – Jan 2025, 155 days with data | No: 155 days with any reading but about 10 labelled days (`src/config.py`; **CHECK (Clifford):** why so few), under `config.MIN_SITE_LABELLED_DAYS` (100) |
-| **CHECK (Clifford)** | 4906, 4908, 4910, 4912, 4914, 4916, 4918, 4920 | Dec 2024 – May 2025 at most | **CHECK:** are these in the daily table, and where are they? |
-| **CHECK (Clifford)** | 4946, 4949, 4951 | Dec 2025 – Jan 2026 at most (4949 has no PM2.5) | No |
+| `5.551_-0.200` (about 2 km from 4833) | 4847 | Feb 2024 – Jan 2025, 155 days with data | No: on the 155 days with any reading it reported a median of 11 hours, so only 10 days reached the 18-hour rule (`data/processed/daily_pm25.csv`), under `config.MIN_SITE_LABELLED_DAYS` (100) |
+| not in `sites.csv` | 4946 (7 PM2.5 rows), 4949 (none) | Dec 2025 – Jan 2026 at most | No |
 
-Source: `reports/data_completeness.csv` (`scripts/assess_data.py`), positions from
-`config.MERGE_COLOCATED_SENSORS` and `data/README.md`. These sensor ids have rows but **no** PM2.5 (P2)
+Source: `reports/data_completeness.csv` (`scripts/assess_data.py`); positions from
+`data/processed/sites.csv` (`scripts/build_data.py`). So the archive has only **three** positions in
+three years, and only two have enough data to model. These sensor ids have rows but **no** PM2.5 (P2)
 readings: 4828, 4832, 4834, 4848, 4907, 4909, 4913, 4915, 4917, 4919, 4921 and 4949; **CHECK (Clifford):** say what they measure
 (probably temperature/humidity).
 
@@ -110,8 +110,11 @@ water and grow, so the sensor over-reads. Evidence we have:
   40%, and a correction with a humidity term reduced the bias (Barkjohn et al., 2021).
 - Our own data: on the Roadmap (#35, 29 Nov) the Modelling lead found the sensor reads about 2.3×
   the CAMS model in Sep–Nov, readings rise with humidity, and applying the US EPA correction would
-  cut unhealthy days from about 20% to 0.7%. **CHECK:** that analysis is in a comment, not in a
-  notebook; it needs a script or notebook in the repo before the report quotes it.
+  cut unhealthy days from about 20% to 0.7%. The sensor-to-CAMS part is now reproducible:
+  `reports/sensor_vs_cams.csv` (`scripts/sensor_vs_cams.py`) gives a Sep–Nov ratio of mean sensor
+  PM2.5 to mean CAMS PM2.5 between 1.7 and 2.6 at both sites in all three seasons. **CHECK
+  (Mubarak):** the humidity link and the US EPA correction (20% → 0.7%) still have no script in the
+  repo; quote them only once they do.
 
 So our label means "the sensor's 24-hour mean is above 35", not "the air breached the national
 standard" (`docs/regulatory.md` §3.2).
