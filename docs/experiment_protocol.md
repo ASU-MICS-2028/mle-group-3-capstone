@@ -150,3 +150,12 @@ decision (#24). D3 informs it. No experiment chooses it.
   threshold. Also reported for each challenger: the uncorrected 95% interval, to
   show how much the multiple-testing correction matters. Adoption still uses the
   corrected interval.
+- **2 Dec 2026, T1 data arrived (written before T1's result was seen).** The 2019
+  to 2021 files hold one instrument only: sensor 1495, a BAM 1020 (a reference-grade
+  beta attenuation monitor) at 5.58, -0.17, one reading per hour. 16 of 17 months
+  downloaded (March 2020 is missing). Built with the unchanged pipeline:
+  377 labelled days, 72 above 35, 4 Dec 2019 to 21 Mar 2021. This is a different
+  kind of instrument from the low-cost sensors we score. Low-cost sensors usually
+  read higher, so "above 35" is not the same event on both. T1 runs as registered,
+  and its result must be read with that caveat. The data was not adjusted to
+  match, because any adjustment would be a new choice made after seeing the data.
