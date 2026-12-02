@@ -162,3 +162,65 @@ decision (#24). D3 informs it. No experiment chooses it.
 - **2 Dec 2026, March 2020 arrived before T1 had finished running.** The first T1 run
   was stopped unfinished, with no results read. T1 runs on all 17 months: 408 days
   with a valid mean, 78 of them above 35.
+
+## Round 2: forecast on more evenings (written 2 Dec 2026, before any round 2 run)
+
+**Why a second round, and why only this.** Round 1 tried new inputs, other learners
+and older data; none beat the current model, so none of those is tried again. While
+building the website on 2 Dec we saw that 4 of the 52 test-season bad days had no
+forecast at all: on the evening before, the sensors had fewer than 14 hours of
+readings before 18:00, which the current rule needs. That idea came from looking at
+the test season. If it is adopted, the test season gets another look, and the report
+must say where the idea came from. Before writing this, we counted on the training
+and validation seasons only: 42 of 1002 labelled evenings had no forecast, 12 of them
+before a bad day. Their hours of readings before 18:00 were 0 (2 evenings), 2 (2),
+3 (3), 6 (3), 7 (4), 8 (6), 9 (3), 10 (7), 11 (3), 12 (7) and 13 (2). So K below was
+chosen knowing that 35 of those 42 evenings have 6 hours or more.
+
+**The one candidate, C1.** Compute the cut-off values (`pm25_to_cutoff`,
+`pm25_last6h`, `pm25_peak_hour`) when a sensor has at least K = 6 distinct hours of
+readings before 18:00, instead of 14. Six is a third of the 18 hours before the
+cut-off. Nothing else changes: the full-day mean, and so every label, still needs 18
+hours, and the fault checks are the same. The relaxed file goes to `data/interim/`;
+`data/processed/daily_pm25.csv` is not changed. The model is not retrained: in every
+fold it is fitted on exactly the rows the current model uses. C1 only adds forecasts
+on evenings where the current rule gives none. On every other evening its forecast is
+the current model's, by construction.
+
+**Rows scored.** Every labelled evening in the round 1 validation folds (one month at
+a time, March 2024 to March 2025), including evenings with no forecast. No forecast
+counts as no warning. Round 1 scored only evenings with a forecast, so a change in
+coverage could not show there.
+
+**Metrics.**
+- Main: bad days caught at equal false alarms. Count the current model's false alarms
+  at the deployed threshold (0.4995) on these rows. Find C1's lowest threshold whose
+  false alarms are at or below that count, and count C1's catches there.
+- Also reported: at 0.4995, catches, misses, false alarms and recall over all bad
+  days, for both; and catches and false alarms on the added evenings alone.
+- Not used: recall at a threshold tuned to a recall target, because tuning makes
+  every arm reach the target.
+
+**Adoption rule.** The added evenings are few (a few dozen at most in the folds), so a
+resampling interval cannot clear zero; any interval is reported as description only.
+C1 is adopted if both hold:
+1. At equal false alarms, C1 catches at least one more bad day than the current model.
+2. At 0.4995, on the added evenings, C1's warnings are right at least as often as
+   wrong (extra catches at least equal to extra false alarms).
+Both check direction, not proof. If C1 is adopted, the report must say the evidence
+is a handful of evenings.
+
+**If adopted.** The test season is scored a third time, for C1 only, in new files
+labelled as a third look. Then the change goes into `src/config.py` and `src/data.py`,
+the daily file, `src/predict.py`, the app, the website data, the fairness numbers and
+the model card. A forecast made from fewer hours says so on screen.
+
+**Not decided here.** The recall target (#24) stays with the Problem lead. More sensor
+sites (for example Breathe Accra on OpenAQ) would be a separate round with its own
+rules, written before its first run.
+
+**An untouched check, if it comes.** On 2 Dec 2026 at 03:40 GMT the sensors.AFRICA
+catalogue listed the November 2026 file at 2.2 MB, last modified 2 Nov. Earlier
+months were refreshed on the 1st or 2nd of the next month, so whether it will be
+completed is unknown. Nobody opens it before a model is final. If it fills, it is the
+untouched check for whichever model is final.
