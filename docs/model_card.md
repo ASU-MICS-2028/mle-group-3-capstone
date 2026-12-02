@@ -108,7 +108,9 @@ clearly better or worse than the naive rule on recall; its chance is better cali
 | Other months | 4 | 0.00 (0.00–0.49) | 0.00 | 0.00 |
 
 Source: `reports/fairness_by_site.csv` (`scripts/make_fairness.py`). Full analysis and the proposed
-per-site threshold mitigation: `docs/fairness.md` §2 (E3, #48). **Mitigation result: pending** (run
+per-site threshold mitigation: `docs/fairness.md` §2 (E3, #48). **Mitigation result** (per-site thresholds chosen on the rolling folds, applied once to the test
+season): 5.568_-0.206 goes from 0 to 2 of 9 scored bad days caught (false alarms 2 → 4); overall
+29 → 30 of 48 (`reports/fairness_by_site.csv`; produced by
 `python scripts/make_fairness.py --mitigation`).
 
 ## 9. Ethical considerations
