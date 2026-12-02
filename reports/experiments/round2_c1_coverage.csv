@@ -1,0 +1,5 @@
+arm,rule,evenings,with_forecast,threshold,caught,missed,false_alarms,bad_days,recall_all_bad_days
+Current (14 hours before 18:00),deployed threshold,683,664,0.4995,133,36,37,169,0.787
+C1 (6 hours before 18:00),deployed threshold,683,681,0.4995,135,34,37,169,0.7988
+C1 (6 hours before 18:00),equal false alarms,683,681,0.494,136,33,37,169,0.8047
+"C1, added evenings only",deployed threshold,17,17,0.4995,2,1,0,3,0.6667
