@@ -135,3 +135,18 @@ gain will not be distinguishable from noise there. The report should say that to
 
 The recall target (`config.RECALL_TARGET`, provisional 0.80) is the Problem lead's
 decision (#24). D3 informs it. No experiment chooses it.
+
+## Changes after freezing
+
+- **2 Dec 2026, one reference added (not a challenger).** R1: logistic regression on
+  today's PM2.5 so far only. The 1 Dec review asked for a fairer baseline than the
+  yes/no persistence reference behind the Brier skill. R1 shows how much the other
+  seven inputs add. It cannot be adopted and does not change K.
+- **2 Dec 2026, after the first full run (none adopted), two reporting additions.**
+  Neither changes the adoption rule or K. D4: recall, precision and false alarms at
+  each recall target, computed separately for Harmattan months and the other months.
+  D2 showed recall at the shared threshold was 0.88 in Harmattan but 0.57 in the
+  other months, so this informs the cost-matrix decision (#24). It does not set a
+  threshold. Also reported for each challenger: the uncorrected 95% interval, to
+  show how much the multiple-testing correction matters. Adoption still uses the
+  corrected interval.
