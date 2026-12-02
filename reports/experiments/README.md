@@ -1,0 +1,90 @@
+# Experiments: what we tried, and what it showed
+
+Rules: `docs/experiment_protocol.md`, committed before the first run (2a27cfd). Code:
+`src/experiments.py`. Rebuild everything in this folder with
+`python scripts/run_experiments.py` (several minutes; add `--old-daily PATH` for T1).
+Every experiment uses the tuning period only. The test season is dropped before any
+experiment code sees it. Scored rows: 664 site-days from the monthly folds, March 2024
+to March 2025, 166 of them bad.
+
+This file is a record of results for the team. Report text built from it must be in
+our own words.
+
+## Headline
+
+**No challenger beat the current model by more than chance, so the current model
+stays.** This holds even without the multiple-testing correction: no uncorrected 95%
+interval for PR-AUC lies above zero either. On this data, next-day risk is mostly
+explained by today's level and the last few days. Every honest variant lands within
+about 0.01 PR-AUC of the current model.
+
+## Results (`experiments.csv`, `paired_vs_current.csv`)
+
+| Experiment | A. PR-AUC | B. Brier skill vs persistence | C. PR-AUC on clean-today days | Adopted |
+|---|---|---|---|---|
+| Naive rule (tomorrow = today) | 0.884 | 0 (reference) | 0.315 | n/a |
+| R1 logistic on today's reading only | 0.881 | 0.145 | 0.287 | reference |
+| **Current final model** | **0.891** | **0.263** | **0.448** | stays |
+| F1 cross-site signal | 0.892 | 0.263 | 0.459 | no |
+| F2 longer memory | 0.892 | 0.271 | 0.460 | no |
+| M1 log-normal regression | 0.883 | 0.214 | 0.398 | no |
+| M2 onset weighting | 0.888 | 0.262 | 0.424 | no |
+| M3 recency weighting | 0.886 | 0.254 | 0.429 | no |
+| M4 ensemble LR + boosting | 0.896 | 0.278 | 0.465 | no |
+| M5 monotonic boosting | 0.893 | 0.263 | 0.451 | no |
+| T1 more data (2019 to 2021) | pending | pending | pending | pending |
+
+The best point estimate is M4: +0.005 PR-AUC (corrected interval −0.006 to +0.037;
+uncorrected 95% −0.002 to +0.021). Figure: `reports/figures/experiments_paired.png`.
+
+**A fairer baseline (R1).** The review asked for a reference better than yes/no
+persistence. A logistic model on today's reading alone has Brier skill 0.145 against
+persistence. The current model reaches 0.263. So against R1 its skill is
+1 − (1 − 0.263) / (1 − 0.145) ≈ **0.14**. The other seven inputs earn that much.
+
+## What leakage would have done (`experiments.csv`, kind "leakage demo")
+
+| Leak | PR-AUC | Brier skill | Honest value |
+|---|---|---|---|
+| L1 random split, current model | 0.894 | 0.288 | 0.891 / 0.263 |
+| L1 random split, random forest | 0.898 | 0.296 | 0.891 / 0.253 (time folds) |
+| L2 today = full-day mean (includes after 18:00) | 0.898 | 0.283 | 0.891 / 0.263 |
+| L3 tomorrow's archived CAMS added | 0.893 | 0.262 | 0.891 / 0.263 |
+
+L1 and L2 look better than the honest score, by about as much as the best honest
+"improvement" (M4: +0.005 PR-AUC, +0.015 Brier skill). So a careless pipeline could
+have reported a gain that was really a leak. L3 gains nothing: CAMS adds little even when it sees tomorrow.
+
+## Diagnostics
+
+**D1, onset days** (`d1_onset_separation.csv`). On days that are clean so far, the
+PM2.5 history separates "bad tomorrow" well on its own (ROC-AUC 0.92 for the 3-day
+mean, 0.91 for today so far). Weather drivers barely do (0.41 to 0.58, where 0.5 is
+chance). CAMS PM2.5 does somewhat (0.77), but adding CAMS to the PM2.5 history did not
+help in M3 (`reports/results_feature_sets.csv`). The onsets we
+can catch are near misses: days just under 35 that tip over. A jump from a low day
+has no sign in these inputs.
+
+**D2, why test recall fell** (`d2_threshold_by_month.csv`). At the deployed threshold
+(0.4995), validation recall was 0.88 in Harmattan months but **0.57 in the other
+months** (precision 0.86 and 0.56). The pooled 0.80 came mostly from Harmattan. The
+test season is mostly non-Harmattan (318 of 480 scored days, `results_final.csv`), so
+its lower recall (0.60) was visible in validation before the test score.
+
+**D3 and D4, the cost of more recall** (`d3_recall_targets.csv`,
+`d4_recall_targets_by_season.csv`). Pooled folds: going from recall 0.80 to 0.90
+catches 17 more bad days for 17 more false alarms. By season, reaching recall 0.80
+needs threshold 0.64 in Harmattan (12 false alarms, precision 0.89) but 0.30 in the
+other months (28 false alarms, precision 0.55). The thresholds here are set on the
+same rows they are scored on, so they are optimistic. They inform the cost-matrix
+decision (#24); they do not set the threshold.
+
+## Not tried, and why
+
+- Another grid of model settings: done in M5 (81 candidates, `results_cv.csv`).
+- Archived weather or CAMS for tomorrow: leakage (see L3).
+- A 24-hour rolling mean ending at 18:00: needs a change to the data build, and
+  today-so-far plus yesterday already carry most of it.
+- M1 with log-scale inputs: not pre-registered, so not run after seeing M1's result.
+
+AI-use declaration: [YOUR WORDS: the team's declaration for this analysis.]
