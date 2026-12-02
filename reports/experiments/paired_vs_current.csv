@@ -1,22 +1,25 @@
 metric,difference,ci_low,ci_high,ci95_low,ci95_high,challenger,level,adopted
-A_pr_auc,0.0012,-0.0138,0.0124,-0.0049,0.0071,F1 cross-site signal,0.9979,False
-B_bss_vs_persistence,0.0003,-0.0259,0.0325,-0.0172,0.02,F1 cross-site signal,0.9979,False
-C_pr_auc_clean_today,0.011,-0.0536,0.0793,-0.0283,0.05,F1 cross-site signal,0.9979,False
-A_pr_auc,0.0017,-0.0072,0.015,-0.003,0.0088,F2 longer memory,0.9979,False
-B_bss_vs_persistence,0.0081,-0.04,0.0662,-0.0207,0.0386,F2 longer memory,0.9979,False
-C_pr_auc_clean_today,0.0122,-0.0718,0.0683,-0.0363,0.0414,F2 longer memory,0.9979,False
-A_pr_auc,-0.008,-0.0302,0.017,-0.021,0.0042,M1 log-normal regression,0.9979,False
-B_bss_vs_persistence,-0.0486,-0.1907,0.0546,-0.1271,0.0224,M1 log-normal regression,0.9979,False
-C_pr_auc_clean_today,-0.0501,-0.1467,0.105,-0.1099,0.0376,M1 log-normal regression,0.9979,False
-A_pr_auc,-0.0025,-0.0179,0.014,-0.0105,0.0055,M2 onset weighting,0.9979,False
-B_bss_vs_persistence,-0.0004,-0.0322,0.0386,-0.0199,0.0237,M2 onset weighting,0.9979,False
-C_pr_auc_clean_today,-0.0232,-0.0999,0.0366,-0.0705,0.0088,M2 onset weighting,0.9979,False
-A_pr_auc,-0.0044,-0.0214,0.0095,-0.0137,0.0024,M3 recency weighting,0.9979,False
-B_bss_vs_persistence,-0.0085,-0.0523,0.0286,-0.0331,0.0152,M3 recency weighting,0.9979,False
-C_pr_auc_clean_today,-0.0189,-0.0918,0.0476,-0.0636,0.0197,M3 recency weighting,0.9979,False
-A_pr_auc,0.005,-0.0058,0.0369,-0.002,0.0205,M4 ensemble LR + boosting,0.9979,False
-B_bss_vs_persistence,0.0153,-0.0257,0.0561,-0.0105,0.0416,M4 ensemble LR + boosting,0.9979,False
-C_pr_auc_clean_today,0.0176,-0.0884,0.1502,-0.0472,0.0984,M4 ensemble LR + boosting,0.9979,False
-A_pr_auc,0.0019,-0.0147,0.0502,-0.0088,0.0244,M5 monotonic boosting,0.9979,False
-B_bss_vs_persistence,0.0001,-0.0894,0.0843,-0.0546,0.0548,M5 monotonic boosting,0.9979,False
-C_pr_auc_clean_today,0.0033,-0.1525,0.1724,-0.0929,0.1054,M5 monotonic boosting,0.9979,False
+A_pr_auc,0.0012,-0.0142,0.0126,-0.0049,0.0071,F1 cross-site signal,0.9981,False
+B_bss_vs_persistence,0.0003,-0.0259,0.0326,-0.0172,0.02,F1 cross-site signal,0.9981,False
+C_pr_auc_clean_today,0.011,-0.0543,0.0795,-0.0283,0.05,F1 cross-site signal,0.9981,False
+A_pr_auc,0.0017,-0.0073,0.0156,-0.003,0.0088,F2 longer memory,0.9981,False
+B_bss_vs_persistence,0.0081,-0.0404,0.0674,-0.0207,0.0386,F2 longer memory,0.9981,False
+C_pr_auc_clean_today,0.0122,-0.0722,0.071,-0.0363,0.0414,F2 longer memory,0.9981,False
+A_pr_auc,-0.008,-0.0303,0.0173,-0.021,0.0042,M1 log-normal regression,0.9981,False
+B_bss_vs_persistence,-0.0486,-0.1912,0.0558,-0.1271,0.0224,M1 log-normal regression,0.9981,False
+C_pr_auc_clean_today,-0.0501,-0.1485,0.1068,-0.1099,0.0376,M1 log-normal regression,0.9981,False
+A_pr_auc,-0.0025,-0.018,0.0144,-0.0105,0.0055,M2 onset weighting,0.9981,False
+B_bss_vs_persistence,-0.0004,-0.0329,0.0387,-0.0199,0.0237,M2 onset weighting,0.9981,False
+C_pr_auc_clean_today,-0.0232,-0.1001,0.0371,-0.0705,0.0088,M2 onset weighting,0.9981,False
+A_pr_auc,-0.0044,-0.0216,0.0097,-0.0137,0.0024,M3 recency weighting,0.9981,False
+B_bss_vs_persistence,-0.0085,-0.053,0.0289,-0.0331,0.0152,M3 recency weighting,0.9981,False
+C_pr_auc_clean_today,-0.0189,-0.0934,0.0483,-0.0636,0.0197,M3 recency weighting,0.9981,False
+A_pr_auc,0.005,-0.0059,0.0375,-0.002,0.0205,M4 ensemble LR + boosting,0.9981,False
+B_bss_vs_persistence,0.0153,-0.0259,0.0562,-0.0105,0.0416,M4 ensemble LR + boosting,0.9981,False
+C_pr_auc_clean_today,0.0176,-0.0891,0.1506,-0.0472,0.0984,M4 ensemble LR + boosting,0.9981,False
+A_pr_auc,0.0019,-0.0148,0.0503,-0.0088,0.0244,M5 monotonic boosting,0.9981,False
+B_bss_vs_persistence,0.0001,-0.0899,0.0847,-0.0546,0.0548,M5 monotonic boosting,0.9981,False
+C_pr_auc_clean_today,0.0033,-0.153,0.1773,-0.0929,0.1054,M5 monotonic boosting,0.9981,False
+A_pr_auc,-0.0006,-0.017,0.014,-0.0091,0.007,T1 more data (2019-2021),0.9981,False
+B_bss_vs_persistence,0.005,-0.0618,0.0701,-0.0366,0.0457,T1 more data (2019-2021),0.9981,False
+C_pr_auc_clean_today,-0.0166,-0.0983,0.0838,-0.0666,0.0502,T1 more data (2019-2021),0.9981,False

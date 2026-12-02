@@ -2,7 +2,8 @@
 
 Rules: `docs/experiment_protocol.md`, committed before the first run (2a27cfd). Code:
 `src/experiments.py`. Rebuild everything in this folder with
-`python scripts/run_experiments.py` (several minutes; add `--old-daily PATH` for T1).
+`python scripts/run_experiments.py --old-daily data/processed/daily_pm25_2019_2021.csv`
+(several minutes; leave out `--old-daily` to skip T1; how that file is built: `data/README.md`).
 Every experiment uses the tuning period only. The test season is dropped before any
 experiment code sees it. Scored rows: 664 site-days from the monthly folds, March 2024
 to March 2025, 166 of them bad.
@@ -14,7 +15,7 @@ our own words.
 
 **No challenger beat the current model by more than chance, so the current model
 stays.** This holds even without the multiple-testing correction: no uncorrected 95%
-interval for PR-AUC lies above zero either. On this data, next-day risk is mostly
+interval, on any of the three metrics, lies above zero either. On this data, next-day risk is mostly
 explained by today's level and the last few days. Every honest variant lands within
 about 0.01 PR-AUC of the current model.
 
@@ -32,10 +33,19 @@ about 0.01 PR-AUC of the current model.
 | M3 recency weighting | 0.886 | 0.254 | 0.429 | no |
 | M4 ensemble LR + boosting | 0.896 | 0.278 | 0.465 | no |
 | M5 monotonic boosting | 0.893 | 0.263 | 0.451 | no |
-| T1 more data (2019 to 2021) | pending | pending | pending | pending |
+| T1 more data (2019 to 2021) | 0.890 | 0.268 | 0.431 | no |
 
-The best point estimate is M4: +0.005 PR-AUC (corrected interval −0.006 to +0.037;
-uncorrected 95% −0.002 to +0.021). Figure: `reports/figures/experiments_paired.png`.
+Eight challengers, three metrics, so the corrected level is 1 − 0.05/(3 × 9) = 99.81%
+(K counts the allowed combined challenger, which was not needed). The best point estimate
+is M4: +0.005 PR-AUC (corrected interval −0.006 to +0.037; uncorrected 95% −0.002 to
++0.021). Figure: `reports/figures/experiments_paired.png`.
+
+**T1, more data.** The 2019 to 2021 archive turned out to be one reference-grade BAM 1020
+(sensor 1495, 408 labelled days, 78 above 35; `data/README.md`). Adding it to every
+fold's training rows changed PR-AUC by −0.001 (corrected interval −0.017 to +0.014). Two
+more Harmattans did not help. Two readings, which this test cannot tell apart: the model
+had already learned what persistence can teach, or the different instrument (reference
+monitors read lower than low-cost sensors) blurred what the extra days could add.
 
 **A fairer baseline (R1).** The review asked for a reference better than yes/no
 persistence. A logistic model on today's reading alone has Brier skill 0.145 against
