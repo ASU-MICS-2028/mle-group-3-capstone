@@ -111,8 +111,10 @@ water and grow, so the sensor over-reads. Evidence we have:
 - Our own data: on the Roadmap (#35, 29 Nov) the Modelling lead found the sensor reads about 2.3×
   the CAMS model in Sep–Nov, readings rise with humidity, and applying the US EPA correction would
   cut unhealthy days from about 20% to 0.7%. The sensor-to-CAMS part is now reproducible:
-  `reports/sensor_vs_cams.csv` (`scripts/sensor_vs_cams.py`) gives a Sep–Nov ratio of mean sensor
-  PM2.5 to mean CAMS PM2.5 between 1.7 and 2.6 at both sites in all three seasons. **CHECK
+  `reports/sensor_vs_cams.csv` (`scripts/sensor_vs_cams.py`) gives a ratio of mean sensor PM2.5 to
+  mean CAMS PM2.5 between 2.2 and 3.0 in Sep–Nov at the start of each season, at both sites in all
+  three seasons. The sensor value is the full-day mean and the CAMS value the mean of the hours
+  before 18:00 (`src/exogenous.py`); matching the hours barely changes the ratio. **CHECK
   (Mubarak):** the humidity link and the US EPA correction (20% → 0.7%) still have no script in the
   repo; quote them only once they do.
 
