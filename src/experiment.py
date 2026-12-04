@@ -2,7 +2,7 @@
 
 Protocol: models are fitted on the training season (2023/24) and compared on the
 validation season (2024/25). The test season (2025/26) is not touched here; it is
-scored once, with the final model and threshold, in M6.
+scored with the final model and threshold in M6.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Final model: choose the threshold, refit, score the test season once, save (M6).
+"""Final model: choose the threshold, refit, score the test season, save (M6).
 
 Order matters and is fixed in advance:
 
@@ -6,8 +6,9 @@ Order matters and is fixed in advance:
 2. The probability threshold is chosen on M5's pooled out-of-sample predictions
    (validation folds only) to reach ``config.RECALL_TARGET``.
 3. The model is refitted on every labelled day before the test season.
-4. The test season is scored once, for the model and the naive rule. Nothing is
-   re-tuned after that.
+4. The test season is scored for the model and the naive rule. Nothing is re-tuned
+   from it. (The plan was one score; in the end it was looked at more than once, and
+   each later look is labelled as such.)
 5. The fitted Pipeline and its metadata are saved in the format ``src/predict.py``
    expects.
 """
