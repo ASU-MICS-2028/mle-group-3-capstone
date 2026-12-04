@@ -63,8 +63,9 @@ need.]
 ### 3.1 The body and its role
 - Ghana's Environmental Protection Act, 2025 (Act 1124) creates the Environmental Protection
   Authority to replace the Environmental Protection Agency and vests the Agency's rights, assets
-  and liabilities in it [2]. Parliament enacted it on 6 January 2025, to replace the Environmental
-  Protection Agency Act, 1994 (Act 490) [2]. We have not read the Act's own text; **CHECK** the
+  and liabilities in it [2]. The Act is dated 6 January 2025; sources differ on whether that is the
+  day Parliament passed it or the day of assent. It replaces the Environmental Protection Agency Act,
+  1994 (Act 490) [2]. We have not read the Act's own text; **CHECK** the
   repeal section and any air-quality provisions there before quoting section numbers.
 - In June 2026 the EPA reported a monitoring network of 15 regulatory monitors and 28 local sensors
   across Accra, Tema, Kumasi, Sekondi-Takoradi and Tamale, with real-time data on the Ghana Air
@@ -83,8 +84,8 @@ need.]
 - Our label is "tomorrow's 24-hour mean PM2.5 at the sensor is above 35 µg/m³"
   (`src/config.py`, `PM25_THRESHOLD`). The number is the same as the national limit.
 - But our readings come from uncorrected low-cost sensors, which read higher than reference
-  monitors, especially in humid air (`data/README.md`). In Sep–Nov our sensors read 1.7 to 2.6 times
-  the CAMS model at the same position, in every season (`reports/sensor_vs_cams.csv`,
+  monitors, especially in humid air (`data/README.md`). In Sep–Nov 2023, 2024 and 2025 our sensors read
+  2.2 to 3.0 times the CAMS model at the same position, and 1.3 to 2.0 times in Sep–Oct 2026 (`reports/sensor_vs_cams.csv`,
   `scripts/sensor_vs_cams.py`). A sensor day above 35 is therefore **not** evidence that the GS 1236
   limit was breached.
 

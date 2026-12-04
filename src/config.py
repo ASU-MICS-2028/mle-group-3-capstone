@@ -71,6 +71,11 @@ VALIDATION_START = "2024-09-01"
 TEST_START = "2025-09-01"
 """First day of the test season (2025/26). Touched once, at the very end (M6)."""
 
+SEASON_EDGES = ("2023-09-01", "2024-09-01", "2025-09-01", "2026-09-01", "2026-11-01")
+SEASON_LABELS = ("2023/24", "2024/25", "2025/26", "2026/27")
+"""Seasons for describing the data (src/sensor_check.py), each starting on 1 September like
+the splits above. 2026/27 holds only Sep-Oct 2026, the last months in the archive."""
+
 RECALL_TARGET = 0.80
 """Share of unhealthy days the warning must catch, used to set the probability
 threshold on validation folds (M6). PROVISIONAL: matches the naive rule's recall on

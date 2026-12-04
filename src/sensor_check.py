@@ -11,22 +11,19 @@ import pandas as pd
 
 from src import config
 
-SEASON_EDGES = ("2023-09-01", "2024-09-01", "2025-09-01", "2026-11-01")
-SEASON_LABELS = ("2023/24", "2024/25", "2025/26")
-
 
 def sensor_vs_cams(daily: pd.DataFrame, exogenous: pd.DataFrame) -> pd.DataFrame:
     """One row per site x season x period (Harmattan / other months / Sep-Nov).
 
-    ``daily`` needs ``site``, ``date``, ``pm25_mean``; ``exogenous`` needs ``site``, ``date``,
+    ``daily`` needs ``site``, ``date``, ``pm25_mean``, ``pm25_to_cutoff``; ``exogenous`` needs ``site``, ``date``,
     ``cams_pm25``. Only days with both values count.
     """
-    frame = daily[["site", "date", "pm25_mean"]].merge(
+    frame = daily[["site", "date", "pm25_mean", "pm25_to_cutoff"]].merge(
         exogenous[["site", "date", "cams_pm25"]], on=["site", "date"], how="inner"
     ).dropna(subset=["pm25_mean", "cams_pm25"])
     frame["date"] = pd.to_datetime(frame["date"])
-    frame["season"] = pd.cut(frame["date"], pd.to_datetime(list(SEASON_EDGES)),
-                             labels=list(SEASON_LABELS), right=False)
+    frame["season"] = pd.cut(frame["date"], pd.to_datetime(list(config.SEASON_EDGES)),
+                             labels=list(config.SEASON_LABELS), right=False)
     month = frame["date"].dt.month
     periods = {
         "Harmattan": month.isin(config.HARMATTAN_MONTHS),
@@ -40,6 +37,9 @@ def sensor_vs_cams(daily: pd.DataFrame, exogenous: pd.DataFrame) -> pd.DataFrame
                 "site": site, "season": season, "period": period, "days": len(g),
                 "sensor_mean": g["pm25_mean"].mean(), "cams_mean": g["cams_pm25"].mean(),
                 "ratio_of_means": g["pm25_mean"].mean() / g["cams_pm25"].mean(),
+                # CAMS covers only hours before 18:00 (src/exogenous.py); this ratio uses the
+                # sensor over the same hours, to show the full-day mean is not what drives it.
+                "ratio_same_hours": g["pm25_to_cutoff"].mean() / g["cams_pm25"].mean(),
                 "correlation": g["pm25_mean"].corr(g["cams_pm25"]) if len(g) > 2 else float("nan"),
                 "share_above_threshold": (g["pm25_mean"] > config.PM25_THRESHOLD).mean(),
             })

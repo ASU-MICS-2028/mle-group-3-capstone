@@ -15,10 +15,10 @@ Issues: #17 (§1), #18 (§2), #19 (§3) · Status: **draft skeleton**
 
 | What we found | Evidence |
 |---|---|
-| The model covers **two positions**: `5.651_-0.186` (3 to 6 co-located sensors, merged) and `5.568_-0.206` (sensor 4833) | `reports/test_predictions.csv`; `config.MERGE_COLOCATED_SENSORS` |
+| The model covers **two positions**: `5.651_-0.186` (1 to 6 co-located sensors reporting on a given day, merged) and `5.568_-0.206` (sensor 4833) | `reports/test_predictions.csv`; `config.MERGE_COLOCATED_SENSORS` |
 | The two positions are **9.5 km** apart | `scripts/make_fairness.py` (haversine distance between the site names) |
 | A third position, `5.551_-0.200` (sensor 4847, about 2 km from 4833), ran Feb 2024 – Jan 2025 but has too few labelled days to model | `config.MIN_SITE_LABELLED_DAYS`; `reports/sensor_coverage.csv` |
-| Every extra sensor id was placed **at the same position**, 5.651_-0.186: eight (4906–4920, even ids) during the 2024/25 Harmattan and four (4947, 4948, 4950, 4951) in Dec 2025 – Jan 2026. So in three years the archive never covered more than three places | Figure 1; `reports/sensor_coverage.csv`; `data/processed/sites.csv` |
+| Every extra sensor id was placed **at the same position**, 5.651_-0.186: eight (4906–4920, even ids) during the 2024/25 Harmattan and four (4947, 4948, 4950, 4951) in Dec 2025 – Jan 2026. So in three years the archive never covered more than three known places (sensor 4946, with PM2.5 on 2 days, has no position) | Figure 1; `reports/sensor_coverage.csv`; `data/processed/sites.csv` |
 | April–September 2025 has almost no data at any sensor | Figure 1 |
 
 ![Sensor coverage by month](../reports/figures/fairness_sensor_coverage.png)
@@ -97,11 +97,21 @@ Was 2025/26 really cleaner, or did a sensor change? Evidence from `reports/senso
 | Sensor ÷ CAMS at 5.651_-0.186 | 1.24 | 1.66 | 2.55 |
 
 - CAMS, which does not depend on our sensors, puts the 2025/26 Harmattan at well under half the
-  2023/24 level, so the season really was cleaner.
-- But the two sites, which read almost the same in earlier seasons, split apart in 2025/26: relative
-  to CAMS, 5.651_-0.186 rose more than 5.568_-0.206. New sensors joined 5.651_-0.186 in Dec 2025
-  (§1), so the change could be at either site. The data cannot say which sensor is right; only a
-  reference monitor could (`docs/datasheet.md` §3).
+  2023/24 level, so CAMS suggests the season was cleaner. But CAMS followed our sensors much less
+  closely that season: correlation 0.48 at 5.568_-0.206 and 0.57 at 5.651_-0.186, against 0.89 and
+  0.88 in 2023/24.
+- The two sites read almost the same in 2023/24, but not in 2024/25: that Harmattan, 68% of days
+  at 5.651_-0.186 were above 35, against 50% at 5.568_-0.206 (`share_above_threshold`). In 2025/26
+  they split further: relative to CAMS, 5.651_-0.186 rose more than 5.568_-0.206.
+- The split cannot have started with the sensors that joined 5.651_-0.186 in Dec 2025 (§1). On
+  days with data at both sites, 5.651_-0.186 already read 27% higher than 5.568_-0.206 in October
+  and November 2025. From Sep 2023 to Mar 2025 the monthly ratio stayed between 0.80 and 1.19
+  (`data/processed/daily_pm25.csv`, checked 4 Dec). April to September 2025 has no data, and the
+  gap first shows up right after it. The data cannot say which sensor is right; only a reference
+  monitor could (`docs/datasheet.md` §3).
+- CAMS is averaged over the hours before 18:00 (`src/exogenous.py`), but the sensor value is the
+  full-day mean. Using the sensor's own hours before 18:00 instead changes each ratio above by 0.05
+  or less (`ratio_same_hours` in the same file).
 - **Ask Clifford:** did sensors.AFRICA record any repair, move or replacement at either position in
   2025?
 
@@ -146,13 +156,12 @@ folds), so only the test columns measure the effect. Two things stand out:
 - In the rolling folds (Mar 2024 – Mar 2025) the model's recall at 5.568_-0.206 was **0.75**, not
   far below the other site. The gap is a 2025/26 problem, which fits the sensor split above.
 - On the test season the fix moves 5.568_-0.206 from 0 to 2 of 9 caught, at the cost of 2 more
-  false alarms there and 1 fewer catch at the other site. A real but small gain, on very few days.
+  false alarms there and 1 fewer catch at the other site. A small gain, on too few days to rule out
+  chance.
 
-**What to expect (diagnostic only, not used to choose anything).** On the test season at
-5.568_-0.206, lowering the threshold to 0.45 would catch 2 of 9 days with 4 false alarms; 0.35
-catches 3 with 6; 0.14 catches 6 with 14 (`reports/test_predictions.csv`, counted by hand in this
-review). So a per-site threshold can help, but only by accepting more false alarms at a site where
-unhealthy days are rare. [YOUR WORDS: is that trade-off acceptable for the school-head user, given
+A per-site threshold helps here only by accepting more false alarms at a site where unhealthy
+days are rare. (An earlier draft listed test-season results at other thresholds; they were removed
+on 4 Dec, because choosing a threshold from them would use the test season.) [YOUR WORDS: is that trade-off acceptable for the school-head user, given
 that a missed day is the worst error (`CLAUDE.md`)?]
 
 **Fallback if the threshold does not help.** Show a site-level reliability note in the app ("At
