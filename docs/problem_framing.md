@@ -50,7 +50,9 @@ benefits most (children, people with asthma).]
 [YOUR WORDS: in two sentences, why this is classification and not regression, and why it is
 supervised.]
 
-### Open choice: the exact threshold
+### Decided: the exact threshold
+
+**Decided on 1 Dec 2026 (#23): keep 35 µg/m³, not 35.4.**
 
 The US EPA's 2024 index puts 35.5 µg/m³ and above in "Unhealthy for Sensitive Groups"; the
 "Moderate" band ends at 35.4 [4]. Our proposal says "above 35", so a day at 35.2 counts as
@@ -60,7 +62,9 @@ stricter [3].
 [YOUR WORDS: keep 35, switch to 35.4 to match the EPA band exactly, or argue for something
 else? Note: a lower threshold makes more days positive and changes the class balance.]
 
-### Open choice: the daily cut-off time
+### Decided: the daily cut-off time
+
+**Decided on 1 Dec 2026 (#23): 18:00 local time on day D.**
 
 [YOUR WORDS: what time on day D does the app make its prediction (e.g. 6 pm, 9 pm)? Readings
 after that time cannot be used. Tell Clifford and Mubarak, because it changes how the daily

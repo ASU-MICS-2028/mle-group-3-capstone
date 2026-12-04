@@ -51,8 +51,8 @@ HORIZON_DAYS = 1
 """We predict the day after the day the prediction is made (an evening warning)."""
 
 DECISION_HOUR = 18
-"""Local hour on day D when the warning is issued (18:00). PROPOSED, awaiting the
-Problem lead's confirmation in docs/problem_framing.md (#23).
+"""Local hour on day D when the warning is issued (18:00). Confirmed by the Problem lead
+on 1 Dec 2026 (#23; docs/problem_framing.md).
 
 Features for day D may only use readings that start before this hour; the full-day
 mean of day D is not known yet at decision time (docs/leakage_check.md).

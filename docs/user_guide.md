@@ -8,7 +8,7 @@ likely to be unhealthy for children with asthma and other sensitive groups.
 
 ## 1. Start the app (one-time setup, about 10 minutes)
 
-You need Python 3.10 or newer.
+You need Python 3.12 or newer (the pinned numpy needs it).
 
 ```bash
 git clone https://github.com/ASU-MICS-2028/mle-group-3-capstone.git
