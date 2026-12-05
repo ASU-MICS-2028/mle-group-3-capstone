@@ -27,8 +27,11 @@ advice for an official EPA alert.]
 - It establishes the Data Protection Commission (s.1(1)) [1].
 - "A data controller who intends to process personal data shall register with the Commission"
   (s.27(1)) [1].
-- Personal data is data about an individual who can be identified from it (s.96, interpretation)
-  [1]. **CHECK:** quote the exact s.96 wording from the Act; we only had a summary of that section.
+- s.96 (interpretation) defines "personal data" as "data about an individual who can be
+  identified, (a) from the data, or (b) from the data or other information in the possession of, or
+  likely to come into the possession of the data controller", and a "data subject" as "an individual
+  who is the subject of personal data" [1]. The Act was assented to on 10 May 2012 and commenced on
+  16 October 2012 [1].
 - Data kept for historical, statistical or research purposes is exempt from the retention limit
   (s.24(2)) and from the collection notice (s.27(4)(h)), and further processing for research is
   compatible with the original purpose if results do not reveal a data subject's identity
@@ -60,15 +63,18 @@ need.]
 ### 3.1 The body and its role
 - Ghana's Environmental Protection Act, 2025 (Act 1124) creates the Environmental Protection
   Authority to replace the Environmental Protection Agency and vests the Agency's rights, assets
-  and liabilities in it [2]. **CHECK:** the date of assent and whether Act 1124 repeals the
-  Environmental Protection Agency Act, 1994 (Act 490); our sources did not say.
+  and liabilities in it [2]. It is dated 6 January 2025 and replaces the Environmental
+  Protection Agency Act, 1994 (Act 490) [2]. We have not read the Act's own text; **CHECK** the
+  repeal section and any air-quality provisions there before quoting section numbers.
 - In June 2026 the EPA reported a monitoring network of 15 regulatory monitors and 28 local sensors
   across Accra, Tema, Kumasi, Sekondi-Takoradi and Tamale, with real-time data on the Ghana Air
   Quality Portal, and said particulate levels exceed the national standard at most monitoring
   locations [3]. These are the EPA's own figures, as reported by the press.
 - The same report mentions Air Quality Management Regulations (LI 2507), published in 2025, and a
-  relaunched Greater Accra Air Quality Management Plan (2024) [3]. **CHECK:** read LI 2507 for
-  any rule on who may issue public air-quality alerts, and cite it directly if it has one.
+  relaunched Greater Accra Air Quality Management Plan (2024) [3]. **CHECK:** LI 2507 was not on
+  GhaLII on 2 Dec 2026 (searched the legislation index and 2025 subsidiary legislation), so we have
+  not read it. If you find the text, check it for any rule on who may issue public air-quality
+  alerts and cite it directly; otherwise cite it only as "reported by [3]".
 
 ### 3.2 The national standard and our threshold
 - GS 1236:2019, *Environment and Health Protection – Requirements for Ambient Air Quality and
@@ -77,9 +83,9 @@ need.]
 - Our label is "tomorrow's 24-hour mean PM2.5 at the sensor is above 35 µg/m³"
   (`src/config.py`, `PM25_THRESHOLD`). The number is the same as the national limit.
 - But our readings come from uncorrected low-cost sensors, which read higher than reference
-  monitors, especially in humid air (`data/README.md`; Roadmap #35 found the sensor reads about 2.3×
-  the CAMS model in Sep–Nov; **CHECK:** that figure is from a Roadmap comment, not yet a committed
-  notebook). A sensor day above 35 is therefore **not** evidence that the GS 1236
+  monitors, especially in humid air (`data/README.md`). In Sep–Nov at the start of each season our sensors read
+  2.2 to 3.0 times the CAMS model at the same position, at both sites in all three seasons (`reports/sensor_vs_cams.csv`,
+  `scripts/sensor_vs_cams.py`). A sensor day above 35 is therefore **not** evidence that the GS 1236
   limit was breached.
 
 ### 3.3 How the tool stays on the right side of this
@@ -99,7 +105,7 @@ the wording in point 1 matters for them.]
 |---|---|---|---|
 | sensors.AFRICA Air Quality Archive, Accra (openAFRICA) | CC BY (per `data/README.md`) [5] | Credit the creator, link the licence and the dataset, say we changed it (cleaned, daily means, merged co-located sensors) [6] | README, app footer, report Data section |
 | Open-Meteo historical weather and air-quality APIs | CC BY 4.0 [7] | Credit Open-Meteo, link the licence, say if changed; show "Weather data by Open-Meteo.com" next to any displayed weather [7] | Same, plus next to any weather in the app |
-| CAMS and ERA5 via Open-Meteo | Copernicus licence, listed by Open-Meteo [7] | **CHECK:** read the Copernicus licence PDF linked from [7] and copy its required credit line | Report Data section |
+| CAMS and ERA5 via Open-Meteo | Copernicus licence, linked from [7] | **CHECK:** open the "Licence" PDF linked next to Copernicus on [7] in a browser (it would not load from our build machine) and copy its required credit line | Report Data section |
 
 What CC BY 4.0 s.3(a)(1) requires when we share the material, changed or not [6]:
 - keep the creator's identification, any copyright notice, a notice referring to the licence and to
@@ -108,8 +114,8 @@ What CC BY 4.0 s.3(a)(1) requires when we share the material, changed or not [6]
 - say it is licensed under CC BY 4.0 and link the licence text.
 s.3(a)(2) lets us meet these "in any reasonable manner based on the medium" [6].
 
-**CHECK (Clifford):** confirm the exact licence version on the openAFRICA dataset page; we could not
-open it from the build machine. `data/README.md` says "CC-BY" without a version.
+**CHECK (Clifford):** confirm the exact licence version on the openAFRICA dataset page in a browser;
+the page blocks scripts (Cloudflare check, #54), so we could not read it. `data/README.md` says "CC-BY" without a version.
 
 Proposed attribution block (README and app footer):
 
@@ -126,13 +132,14 @@ user should contact for an official alert.]
 ## 6. Sources
 
 [1] Republic of Ghana, *Data Protection Act, 2012 (Act 843)*. GhaLII.
-https://ghalii.org/akn/gh/act/2012/843/eng@2012-05-18 (sections 1, 24, 25, 27 read in full; s.96
-from a summary, see CHECK).
+https://ghalii.org/akn/gh/act/2012/843/eng@2012-05-18 (sections 1, 24, 25, 27 and 96 read).
 
 [2] Afriwise, "Highlights of Ghana's new Environmental Protection Act", 18 Jun 2025.
 https://www.afriwise.com/blog/highlights-of-ghanas-new-environmental-protection-act ; record of the
 Act: UNEP LEAP, *Environmental Protection Act, 2025 (Act 1124)*.
 https://leap.unep.org/en/countries/gh/national-legislation/environmental-protection-act-2025-act-1124
+Templars, "Ghana passes the Environmental Protection Act, 2025" (date of the Act, replaces Act 490).
+https://www.templars-law.com/knowledge-centre/ghana-passes-the-environmental-protection-act-2025
 (Prefer the Act's own text once we find it.)
 
 [3] M. Asharley, "Air pollution exceeds EPA's own standards across most of Ghana – Authority
