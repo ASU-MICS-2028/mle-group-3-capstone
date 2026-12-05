@@ -18,7 +18,7 @@ summaries up to 18:00, quality flags, and CAMS/ERA5 weather drivers. Built by
 
 | Question | Answer |
 |---|---|
-| For what purpose was the dataset created? | To train and evaluate a next-day warning of unhealthy PM2.5 for schools in Accra (`README.md`). [YOUR WORDS: one sentence on the gap it fills.] |
+| For what purpose was the dataset created? | To train and evaluate a next-day warning of unhealthy PM2.5 for schools in Accra (`README.md`). Right now, there isn't a free, neighbourhood-level next-day air quality warning for Accra: the EPA posts current readings, not tomorrow's forecast (Ghana Air Quality Portal checked by Kobina, 5 Dec 2026: no next-day forecast). Our dataset tries to fill that gap so schools can plan ahead. |
 | Who created it? | ICS553 Group 3, Ashesi University, Fall 2026. Pipeline by Clifford (#38) and Mubarak (#39). The underlying readings are from sensors.AFRICA. |
 | Who funded it? | No funding. The source sensors are run by sensors.AFRICA. **CHECK (Clifford):** who funds and hosts the Accra sensors, from the openAFRICA page. |
 
@@ -60,8 +60,10 @@ per season (from `reports/split_summary.csv`, #40):
 | Validation 2024/25 | 379 | 133 (35%) |
 | Test 2025/26 | 562 | 52 (9%) |
 
-[YOUR WORDS: what you think explains the much lower rate in 2025/26, and why it matters. Hint:
-look at sensor faults in that season and at the Harmattan figures before guessing.]
+There were far fewer bad air days in the 2025/26 season, and the CAMS model suggests the air was
+cleaner: its Harmattan average at 5.568_-0.206 dropped from 33.5 to 23.8 to 14.1 µg/m³ over the
+three seasons (`reports/sensor_vs_cams.csv`). At the same time, the two active sensors drifted
+apart in how high they read compared to CAMS (see `docs/fairness.md` §2.1).
 
 **Missing data.** Measured in `reports/data_completeness.csv` (share of days with at least one
 PM2.5 reading, before fault checks):
@@ -82,7 +84,9 @@ sensor host locations.
 
 **Is it a sample?** Yes: two fixed positions stand in for a city of several million. They were
 placed by sensors.AFRICA, not chosen to represent Accra. Coverage gaps are analysed in
-`docs/fairness.md` §1 (E2). [YOUR WORDS: what this means for who the warning serves.]
+`docs/fairness.md` §1 (E2). Across three years of data, sensors were only ever placed at three known spots, and we only use
+two of them (about 9.5 km apart). That means the dataset only really tells us about the air right
+around those two spots; anyone living far away gets nothing from it.
 
 ## 3. Collection process
 
@@ -105,7 +109,12 @@ Low-cost optical sensors count particles by light scattering; in humid air parti
 water and grow, so the sensor over-reads. Evidence we have:
 - Accra-specific: Raheja et al. (2023) compared low-cost sensors with reference monitors in Accra
   and developed correction factors (see `reports/report/references.bib`, entry
-  `raheja2023accra`, #46). [YOUR WORDS: summarise what they found, after reading the paper.]
+  `raheja2023accra`, #46). From the abstract: three sensor brands (QuantAQ
+  Modulair-PM, PurpleAir PA-II, Clarity Node-S) were co-located with a reference-grade Teledyne
+  monitor in Accra. All were strongly correlated with the reference but "biased high for ambient
+  mixture of sources found in Accra"; mean absolute error was 3.04, 4.54 and 13.68 µg/m³. A Gaussian
+  Mixture Regression correction was applied to a 17-sensor Clarity network (2018–2021), giving a
+  network daily mean of 23.4 µg/m³. The abstract does not say how humidity affected the sensors.
 - US-wide: raw PurpleAir sensors (which use the same Plantower sensor family) over-read by about
   40%, and a correction with a humidity term reduced the bias (Barkjohn et al., 2021).
 - Our own data: on the Roadmap (#35, 29 Nov) the Modelling lead found the sensor reads about 2.3×
@@ -129,7 +138,7 @@ Plan (Clifford + Kobina):
 2. Daily-average both on Accra local days with the same 18-hour rule.
 3. Report the correlation, mean bias and the share of days both call "above 35" (`scripts/` +
    a figure in `reports/figures/`).
-[YOUR WORDS: interpret the result once it exists.]
+[TODO (Kobina): waiting on Clifford's check in issue #58 before filling this in.]
 
 ## 4. Preprocessing, cleaning, labelling
 
@@ -159,9 +168,9 @@ committed.
   - judging compliance with GS 1236:2019 or any legal limit (uncorrected low-cost sensors);
   - describing air quality in parts of Accra far from the two positions;
   - health or exposure studies of individuals;
-  - [YOUR WORDS: any other misuse you can foresee.]
-- **Risks to people:** [YOUR WORDS: e.g. a neighbourhood with no sensor may assume it is safe;
-  a school near the lower-reading site may get fewer warnings (see `docs/fairness.md`).]
+  - studying long-term health effects.
+- **Risks to people:** If a neighbourhood doesn't get a warning, that doesn't mean the air is
+  clean; it probably just means there's no sensor nearby.
 
 ## 6. Distribution
 
@@ -176,13 +185,14 @@ committed.
 ## 7. Maintenance
 
 - **Maintainer:** Group 3 until the end of the course (Dec 2026); after that, unmaintained.
-  [YOUR WORDS: say who to contact, if anyone.]
+  If you have questions about the data, open an issue on the GitHub issues page
+  (https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues).
 - **Updates:** the archive keeps growing; re-running the scripts with a later
   `--end-month` extends it. Results in `reports/` are tied to Sep 2023 – Oct 2026.
 - **Errata:** changes to cleaning rules are recorded in `data/README.md` and the PR history.
 
 ---
 
-**AI-use declaration:** [YOUR WORDS, using the brief's format. Say that Claude Code drafted this
-skeleton from the repository's own files, and that Kobina and Clifford checked every fact and
-Kobina wrote every `[YOUR WORDS]` section.]
+## AI-use declaration
+
+Claude Code wrote the analysis code, drafted the document skeletons, checked the figures in the repository, and put my text into the files, correcting figures and spelling. I gathered the evidence points, and Gemini wrote the prose text based on my notes. I reviewed and edited everything before committing. No private or personal data were uploaded to any AI tool.
