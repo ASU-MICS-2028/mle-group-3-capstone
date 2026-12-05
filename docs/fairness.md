@@ -34,13 +34,14 @@ crosses are other sensor ids (`data/processed/sites.csv`). Figure by `scripts/ma
 
 **Why a 2 km ring.** It is an assumption for the picture, not a measured footprint; PM2.5 can vary
 between neighbourhoods a few kilometres apart (Alli et al., 2021, in `reports/report/references.bib`).
-[YOUR WORDS: justify the radius you choose, or change `config.COVERAGE_RADIUS_KM` and re-run.]
+We used a 2 km circle around each sensor as a rough guess for how far a reading applies. Research in
+Accra (Alli et al.) shows that PM2.5 changes a lot depending on what the neighbourhood is like (busy
+roads vs. quiet suburbs), so 2 km is really just a placeholder.
 
-**Who gets no warning.** [YOUR WORDS: 4–6 sentences. Which kinds of areas have no sensor (e.g.
-peri-urban districts, the west and east of the metro area, markets, roadside schools), why a
-school there gets no usable warning, and why the app must not let them pick the "nearest"
-sensor 15 km away without saying so. Use the EPA's own network figures from
-`docs/regulatory.md` §3.1 for context.]
+**Who gets no warning.** We only have data from three spots total, and all the extra sensors were clustered at
+`5.651_-0.186` [TODO (Kobina): check a map and write the actual neighbourhood names for the
+coordinates]. If a school 15 km away picks the "closest" sensor, it's going to get a warning meant
+for a completely different part of town.
 
 ## 2. Results by site and season, and one mitigation (E3, #18)
 
@@ -117,8 +118,9 @@ by Eric in the review of #57).
 - **Ask Clifford:** did sensors.AFRICA record any repair, move or replacement at either position in
   2025?
 
-[YOUR WORDS: what these numbers mean for a school near each site. Be concrete: "a school near
-5.568_-0.206 would have received no warning on any of the 12 unhealthy days."]
+The two sites behave very differently. Near `5.568_-0.206`, the model missed every single bad day
+(0 out of 12, with 3 missing data by 18:00). Near `5.651_-0.186`, it caught most of them (29 out
+of 40, with 1 missing data by 18:00) (`reports/fairness_by_site.csv`).
 
 ### 2.2 Why the model misses at 5.568_-0.206
 
@@ -130,7 +132,9 @@ by Eric in the review of #57).
   (`reports/final_threshold.json`).
 - The site reads lower on average (mean `pm25_today` 17.8 vs 27.0 µg/m³ in the test season,
   `reports/test_predictions.csv`).
-[YOUR WORDS: one paragraph pulling this together.]
+The model doesn't know which site a reading comes from. At `5.568_-0.206`, most bad days actually
+looked clean by 18:00 (under 35), so the model gave them low probabilities, all below the cutoff of
+about 0.50. The pollution there happens in quick spikes rather than lasting all day.
 
 ### 2.3 Mitigation: a per-site warning threshold
 
@@ -160,13 +164,16 @@ folds), so only the test columns measure the effect. Two things stand out:
 - On the test season the fix moves 5.568_-0.206 from 0 to 2 of 9 caught, at the cost of 2 more
   false alarms there and 1 fewer catch at the other site. A small gain, on too few days to rule out chance.
 
-[YOUR WORDS: the per-site threshold catches more at 5.568_-0.206 only by accepting more false
-alarms there. Is that trade-off acceptable for the school-head user, given
-that a missed day is the worst error (`CLAUDE.md`)?]
+If we lower the threshold just for that weaker site, we catch a couple more bad days (going from 0
+to 2 caught) while only adding two false alarms, but the other site's own, higher threshold costs
+one catch there. Since missing a bad day is the worst mistake we can make (`CLAUDE.md`), catching
+even a few more is worth considering.
 
 **Fallback if the threshold does not help.** Show a site-level reliability note in the app ("At
 this sensor the model warned on 0 of 12 unhealthy days last season; also check the naive reading")
-instead of a confident "Likely safe". [YOUR WORDS: which you recommend and why.]
+instead of a confident "Likely safe". Lowering the threshold only helps a little bit, so the best move is to adjust the site threshold and
+put a clear warning note in the app telling users when a sensor is less reliable. It's honest and
+doesn't cost anything.
 
 ## 3. Proxy analysis (E4, #19)
 
@@ -184,24 +191,23 @@ none has a site id (`src/features.py`, `FEATURE_COLUMNS`).
 | Path | Is it present? | Effect on who gets warned |
 |---|---|---|
 | Site id or location as a feature | No (above) | — |
-| **Sensor placement**: which neighbourhoods have a sensor at all | Yes: two positions, placed by sensors.AFRICA hosts, not by need (§1) | Areas with no sensor get no warning. [YOUR WORDS: are hosts likely to be in better-off areas? Say what you know and what you don't; do not guess.] |
+| **Sensor placement**: which neighbourhoods have a sensor at all | Yes: two positions, placed by sensors.AFRICA hosts, not by need (§1) | Areas with no sensor get no warning. We know sensors.AFRICA chose who hosts the sensors, but we don't know who those hosts are or how wealthy their neighbourhoods are, so we shouldn't guess. |
 | **Sensor level**: one shared threshold on readings from sensors that read differently | Yes: 5.568_-0.206 reads lower (§2.2) | Fewer warnings at the lower-reading site, whatever its true air |
 | **Missing data**: sensor faults and gaps | Yes, but evenly so far: 4829 and 4831 had long stuck periods (`data/README.md`) and the merged site has backups, yet in the test season each site lost 41 days with no reading before 18:00 (309 − 268 and 253 − 212: `reports/split_summary.csv` rows minus scored rows in `reports/test_predictions.csv`) | Those days get "No prediction" at either site; a single-sensor site is more exposed if its one sensor fails |
-| Neighbourhood wealth directly | Not measured: we have no income data for the two positions | [YOUR WORDS] |
+| Neighbourhood wealth directly | Not measured: we have no income data for the two positions | We don't have any neighbourhood income data, so we can't test whether rich or poor areas get better predictions. | |
 
 **Evidence from the literature.** Alli et al. (2021) measured PM2.5 at many sites across Accra and
 found differences by land use (commercial and high-density residential areas higher than peri-urban
-ones) (`reports/report/references.bib`, `alli2021accra`). [YOUR WORDS: what this implies: if
-sensors sit mostly in one kind of area, the model learns that area's pattern.]
+ones) (`reports/report/references.bib`, `alli2021accra`). If all our sensors sit in one type of neighbourhood, the model only
+learns how pollution behaves in that kind of area.
 
-**Conclusion.** [YOUR WORDS: 3–4 sentences. With no site feature, the model itself does not use
-location as a proxy; the fairness risk sits in where sensors are and how they read. Say what
-the team does about it (coverage note in the app, per-site threshold, sensor check against the US
-Embassy monitor in `docs/datasheet.md`).]
+**Conclusion.** Even though we don't feed GPS coordinates into the model, unfairness
+still creeps in through where the sensors are placed and how differently they read (like the
+2025/26 split). To fix this, we should add a coverage note in the app, use per-site thresholds,
+and check our sensors against a reference monitor.
 
 ---
 
-**AI-use declaration:** [YOUR WORDS, using the brief's format. Say that Claude Code wrote
-`src/fairness.py`, `scripts/make_fairness.py`, the tests and this skeleton with the numbers
-filled from `reports/`, and that Kobina checked the numbers and wrote every `[YOUR WORDS]`
-section.]
+## AI-use declaration
+
+Claude Code wrote the analysis code, drafted the document skeletons, checked the figures in the repository, and put my text into the files, correcting figures and spelling. I gathered the evidence points, and Gemini wrote the prose text based on my notes. I reviewed and edited everything before committing. No private or personal data were uploaded to any AI tool.
