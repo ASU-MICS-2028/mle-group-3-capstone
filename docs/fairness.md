@@ -39,8 +39,9 @@ Accra (Alli et al.) shows that PM2.5 changes a lot depending on what the neighbo
 roads vs. quiet suburbs), so 2 km is really just a placeholder.
 
 **Who gets no warning.** We only have data from three spots total, and all the extra sensors were clustered at
-`5.651_-0.186` [TODO (Kobina): check a map and write the actual neighbourhood names for the
-coordinates]. If a school 15 km away picks the "closest" sensor, it's going to get a warning meant
+`5.651_-0.186`, on the University of Ghana campus at Legon, near Balme Library. The other site,
+`5.568_-0.206`, is in Asylum Down, near Samora Machel Road (Google Maps, checked by Kobina,
+5 Dec 2026). If a school 15 km away picks the "closest" sensor, it's going to get a warning meant
 for a completely different part of town.
 
 ## 2. Results by site and season, and one mitigation (E3, #18)
@@ -194,7 +195,7 @@ none has a site id (`src/features.py`, `FEATURE_COLUMNS`).
 | **Sensor placement**: which neighbourhoods have a sensor at all | Yes: two positions, placed by sensors.AFRICA hosts, not by need (§1) | Areas with no sensor get no warning. We know sensors.AFRICA chose who hosts the sensors, but we don't know who those hosts are or how wealthy their neighbourhoods are, so we shouldn't guess. |
 | **Sensor level**: one shared threshold on readings from sensors that read differently | Yes: 5.568_-0.206 reads lower (§2.2) | Fewer warnings at the lower-reading site, whatever its true air |
 | **Missing data**: sensor faults and gaps | Yes, but evenly so far: 4829 and 4831 had long stuck periods (`data/README.md`) and the merged site has backups, yet in the test season each site lost 41 days with no reading before 18:00 (309 − 268 and 253 − 212: `reports/split_summary.csv` rows minus scored rows in `reports/test_predictions.csv`) | Those days get "No prediction" at either site; a single-sensor site is more exposed if its one sensor fails |
-| Neighbourhood wealth directly | Not measured: we have no income data for the two positions | We don't have any neighbourhood income data, so we can't test whether rich or poor areas get better predictions. | |
+| Neighbourhood wealth directly | Not measured: we have no income data for the two positions | We don't have any neighbourhood income data, so we can't test whether rich or poor areas get better predictions. |
 
 **Evidence from the literature.** Alli et al. (2021) measured PM2.5 at many sites across Accra and
 found differences by land use (commercial and high-density residential areas higher than peri-urban

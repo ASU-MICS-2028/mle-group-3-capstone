@@ -20,8 +20,8 @@ Reviewer: Eric · Issue: #21 · Status: **draft skeleton**
 | Chosen how | 80 candidates (5 model families × settings × weighting × 2 feature sets) on monthly expanding-window folds; ties within 0.005 PR-AUC broken by Brier skill, then simplicity | `src/tuning.py`; `notebooks/04_validation.ipynb`; PR #43 |
 | Developers | ICS553 Group 3, Ashesi University, Fall 2026. Modelling lead: Mubarak | `TASKS.md` |
 | Version / date | `models/final_model.joblib` at commit `3b0e7d6`, 1 Dec 2026 | |
-| Licence | [TODO (Kobina): check licence with the team] | |
-| Contact | [TODO (Kobina): group/course contact] | | |
+| Licence | None chosen by the team | |
+| Contact | GitHub issues: https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues | |
 
 **Largest coefficients** (standardised inputs): `pm25_last6h` 0.97, `pm25_mean_7d` 0.76,
 `pm25_today` 0.71, `pm25_mean_3d` 0.64, `pm25_yesterday` 0.63 (`reports/final_model_coefficients.csv`).

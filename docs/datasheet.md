@@ -18,7 +18,7 @@ summaries up to 18:00, quality flags, and CAMS/ERA5 weather drivers. Built by
 
 | Question | Answer |
 |---|---|
-| For what purpose was the dataset created? | To train and evaluate a next-day warning of unhealthy PM2.5 for schools in Accra (`README.md`). Right now, there isn't a free, neighbourhood-level next-day air quality warning for Accra: the EPA posts current readings, not tomorrow's forecast [TODO (Kobina): double-check the EPA portal to confirm this is still true]. Our dataset tries to fill that gap so schools can plan ahead. |
+| For what purpose was the dataset created? | To train and evaluate a next-day warning of unhealthy PM2.5 for schools in Accra (`README.md`). Right now, there isn't a free, neighbourhood-level next-day air quality warning for Accra: the EPA posts current readings, not tomorrow's forecast (Ghana Air Quality Portal checked by Kobina, 5 Dec 2026: no next-day forecast). Our dataset tries to fill that gap so schools can plan ahead. |
 | Who created it? | ICS553 Group 3, Ashesi University, Fall 2026. Pipeline by Clifford (#38) and Mubarak (#39). The underlying readings are from sensors.AFRICA. |
 | Who funded it? | No funding. The source sensors are run by sensors.AFRICA. **CHECK (Clifford):** who funds and hosts the Accra sensors, from the openAFRICA page. |
 
@@ -109,9 +109,12 @@ Low-cost optical sensors count particles by light scattering; in humid air parti
 water and grow, so the sensor over-reads. Evidence we have:
 - Accra-specific: Raheja et al. (2023) compared low-cost sensors with reference monitors in Accra
   and developed correction factors (see `reports/report/references.bib`, entry
-  `raheja2023accra`, #46). [TODO (Kobina): read the Raheja et al. (ES&T 57(29), 2023) abstract and add a quick note on which
-  reference monitor they used, how much the low-cost sensors over-read, and how humidity affected
-  them.]
+  `raheja2023accra`, #46). From the abstract: three sensor brands (QuantAQ
+  Modulair-PM, PurpleAir PA-II, Clarity Node-S) were co-located with a reference-grade Teledyne
+  monitor in Accra. All were strongly correlated with the reference but "biased high for ambient
+  mixture of sources found in Accra"; mean absolute error was 3.04, 4.54 and 13.68 µg/m³. A Gaussian
+  Mixture Regression correction was applied to a 17-sensor Clarity network (2018–2021), giving a
+  network daily mean of 23.4 µg/m³. The abstract does not say how humidity affected the sensors.
 - US-wide: raw PurpleAir sensors (which use the same Plantower sensor family) over-read by about
   40%, and a correction with a humidity term reduced the bias (Barkjohn et al., 2021).
 - Our own data: on the Roadmap (#35, 29 Nov) the Modelling lead found the sensor reads about 2.3×
@@ -182,8 +185,8 @@ committed.
 ## 7. Maintenance
 
 - **Maintainer:** Group 3 until the end of the course (Dec 2026); after that, unmaintained.
-  If you have questions about the data, reach out to [TODO (Kobina): add group email or course
-  contact].
+  If you have questions about the data, open an issue on the GitHub issues page
+  (https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues).
 - **Updates:** the archive keeps growing; re-running the scripts with a later
   `--end-month` extends it. Results in `reports/` are tied to Sep 2023 – Oct 2026.
 - **Errata:** changes to cleaning rules are recorded in `data/README.md` and the PR history.
