@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Track record · AirWatch Accra</title>
+<meta name="description" content="How every AirWatch Accra forecast in the test season turned out: bad-air days warned, missed, and false alarms, evening by evening.">
+<meta name="theme-color" content="#0f3d47">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,650&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body data-page="record">
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./"><img src="assets/icon.svg" alt="" width="36" height="36"><span>AirWatch <em>Accra</em></span></a>
+    <nav aria-label="Main"><a href="./">Forecast</a><a href="record.html" aria-current="page">Track record</a><a href="about.html">How it works</a></nav>
+  </div>
+</header>
+<svg class="haze" aria-hidden="true"><defs><pattern id="wave" width="48" height="14" patternUnits="userSpaceOnUse"><path d="M0 7 Q12 1 24 7 T48 7" fill="none" stroke="currentColor" stroke-width="2"/></pattern></defs><rect width="100%" height="14" fill="url(#wave)"/></svg>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Track record</h1>
+    <p class="lede">How every forecast turned out from <span data-k="meta.first_evening" data-f="date">1 October 2025</span> to <span data-k="meta.last_evening" data-f="date">31 October 2026</span>. The model never saw these evenings while it was trained or tuned.</p>
+  </section>
+  <p class="notice" id="error" hidden></p>
+  <noscript><p class="notice">This page needs JavaScript to show the track record.</p></noscript>
+
+  <section class="tally" aria-label="Both places together">
+    <div class="stat"><b><span data-k="meta.model_all.caught"></span> of <span data-k="meta.model_all.bad_days"></span></b><span>bad-air days with a forecast were warned the evening before (<span data-k="meta.model_all.recall" data-f="pct"></span>). <span data-k="meta.model_all.bad_no_forecast"></span> more had no reading before 18:00, so no forecast.</span></div>
+    <div class="stat"><b data-k="meta.model_all.precision" data-f="pct"></b><span>of warnings were right; <span data-k="meta.model_all.false_alarm"></span> were false alarms</span></div>
+    <div class="stat"><b data-k="meta.model_all.scored"></b><span>evenings with a forecast and a next-day reading to check it</span></div>
+  </section>
+
+  <section class="section">
+    <h2>Compared with a simple rule</h2>
+    <p class="muted">The simple rule warns whenever today, up to 18:00, is already above 35. Any model has to beat it to be worth using.</p>
+    <div class="table-wrap">
+      <table id="compare">
+        <thead><tr><th scope="col">Place</th><th scope="col">Method</th><th scope="col">Bad days warned</th><th scope="col">False alarms</th><th scope="col">Safe days, no warning</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="small muted">Not in the table: <span data-k="meta.model_all.bad_no_forecast"></span> bad days had no reading before 18:00, so neither method could forecast them. Counting them as missed, the model warned on <span data-k="meta.model_all.caught"></span> of all <span data-k="meta.model_all.all_bad"></span> bad days.</p>
+  </section>
+
+  <section class="section">
+    <h2>Evening by evening</h2>
+    <fieldset class="places" id="places"><legend>Place</legend></fieldset>
+    <div class="legend" id="legend"></div>
+    <p class="small muted">Each square is one evening's forecast for the next day. Select a square to open that evening.</p>
+    <div class="months" id="months"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Advice only, not an official Ghana EPA alert. Low-cost sensors can be inaccurate, especially in very humid weather.</p>
+    <p>Data: <a href="https://www.openafrica.net/dataset/sensorsafrica-airquality-archive-accra">sensors.AFRICA Air Quality Archive, Accra</a> (CC BY). Group 3 capstone, ICS553 Machine Learning Essentials, Ashesi University. <a href="https://github.com/ASU-MICS-2028/mle-group-3-capstone">Source code</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

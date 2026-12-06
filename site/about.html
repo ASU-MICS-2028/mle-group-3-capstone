@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How it works · AirWatch Accra</title>
+<meta name="description" content="How AirWatch Accra turns sensor readings before 18:00 into a chance of unhealthy air tomorrow, how it was tested, and where it can go wrong.">
+<meta name="theme-color" content="#0f3d47">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,650&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body data-page="about">
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./"><img src="assets/icon.svg" alt="" width="36" height="36"><span>AirWatch <em>Accra</em></span></a>
+    <nav aria-label="Main"><a href="./">Forecast</a><a href="record.html">Track record</a><a href="about.html" aria-current="page">How it works</a></nav>
+  </div>
+</header>
+<svg class="haze" aria-hidden="true"><defs><pattern id="wave" width="48" height="14" patternUnits="userSpaceOnUse"><path d="M0 7 Q12 1 24 7 T48 7" fill="none" stroke="currentColor" stroke-width="2"/></pattern></defs><rect width="100%" height="14" fill="url(#wave)"/></svg>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>How it works</h1>
+    <p class="lede">What the forecast does, how we tested it, and where it can go wrong.</p>
+  </section>
+
+  <ol class="flow" aria-label="From sensor to warning">
+    <li><b>Sensors</b><span>Low-cost sensors at two places in Accra measure PM2.5 through the day.</span></li>
+    <li><b>Cut-off at 18:00</b><span>Only readings before 18:00 are used, because that is when the decision is made.</span></li>
+    <li><b>Eight inputs</b><span>Today so far, the last 6 hours, today's worst hour, yesterday, the change since yesterday, 3-day and 7-day averages, and bad days in the past week.</span></li>
+    <li><b><span data-k="meta.model">Logistic regression</span></b><span>Turns the inputs into a chance that tomorrow's 24-hour average is above 35 µg/m³.</span></li>
+    <li><b>Warning</b><span>If the chance is <span data-k="meta.threshold" data-f="pct">50%</span> or more, the page warns.</span></li>
+  </ol>
+
+  <section class="prose">
+    <h2>What counts as a bad-air day</h2>
+    <p>PM2.5 is fine dust and smoke: particles smaller than 2.5 micrometres, small enough to reach deep into the lungs. We call a day bad when its 24-hour average is above <span data-k="meta.pm25_threshold">35</span> µg/m³. The World Health Organization's 24-hour guideline is stricter, at <span data-k="meta.who_guideline">15</span> µg/m³, so a day we call safe can still be above it.</p>
+
+    <h2>How we tested it</h2>
+    <p>The model learnt from <span data-k="meta.trained_on">the training period</span>. The warning line was also set on that period, aiming to warn on about <span data-k="meta.recall_target" data-f="pct">80%</span> of bad days. It was then checked on evenings it had never seen, from <span data-k="meta.first_evening" data-f="date">1 October 2025</span> to <span data-k="meta.last_evening" data-f="date">31 October 2026</span>.</p>
+    <p>Of the <span data-k="meta.model_all.bad_days"></span> bad days it could forecast, it warned on <span data-k="meta.model_all.caught"></span> (<span data-k="meta.model_all.recall" data-f="pct"></span>), below the aim; <span data-k="meta.model_all.bad_no_forecast"></span> more bad days had no reading before 18:00, so no forecast. <span data-k="meta.model_all.precision" data-f="pct"></span> of its warnings were right. The simple rule, tomorrow will be like today, warned on <span data-k="meta.naive_all.caught"></span> but raised <span data-k="meta.naive_all.false_alarm"></span> false alarms to the model's <span data-k="meta.model_all.false_alarm"></span>. <a href="record.html">See every evening</a>.</p>
+
+    <h2>Limits</h2>
+    <ul>
+      <li><b>Not live.</b> The archive ends on <span data-k="meta.last_evening" data-f="date">31 October 2026</span>. The site replays past evenings.</li>
+      <li><b>Two places only.</b> A school far from both sensors may have different air.</li>
+      <li><b>Low-cost sensors.</b> They can read wrongly, especially in very humid weather.</li>
+      <li><b>Weak at the south sensor.</b> Bad days are rare there; in testing the forecast warned on <span data-k="sites.1.model.caught"></span> of its <span data-k="sites.1.model.all_bad"></span> bad days. See the <a href="record.html#5.568_-0.206">track record</a>.</li>
+      <li><b>Gaps.</b> On evenings with no reading before 18:00 there is no forecast.</li>
+      <li><b>Advice only.</b> This is a student project, not an official Ghana EPA alert.</li>
+    </ul>
+
+    <h2>Data and code</h2>
+    <p>Readings come from the <a href="https://www.openafrica.net/dataset/sensorsafrica-airquality-archive-accra">sensors.AFRICA Air Quality Archive for Accra</a> (CC BY). The code, the saved model and the steps to rebuild everything are on <a href="https://github.com/ASU-MICS-2028/mle-group-3-capstone">GitHub</a>. This site's data file is rebuilt with <code>python -m src.site_data</code>.</p>
+    <p>Group 3, ICS553 Machine Learning Essentials, Ashesi University: Eric (problem framing), Clifford (data), Mubarak (modelling) and Kobina (ethics and documentation).</p>
+
+    <h2>AI-use declaration</h2>
+    <p class="placeholder">[YOUR WORDS: which AI tools helped build this site, for what, and how the team checked the result.]</p>
+  </section>
+  <p class="notice" id="error" hidden></p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Advice only, not an official Ghana EPA alert. Low-cost sensors can be inaccurate, especially in very humid weather.</p>
+    <p>Data: <a href="https://www.openafrica.net/dataset/sensorsafrica-airquality-archive-accra">sensors.AFRICA Air Quality Archive, Accra</a> (CC BY). Group 3 capstone, ICS553 Machine Learning Essentials, Ashesi University. <a href="https://github.com/ASU-MICS-2028/mle-group-3-capstone">Source code</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

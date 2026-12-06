@@ -217,6 +217,22 @@ download each monthly file from September 2023 to October 2026, and save it as
 Keep empty months (July 2025 is 0 bytes); the scripts skip them. The downloader skips files that
 already exist, so `run_all.sh` then carries on.
 
+## Website
+
+`site/` is a static website (plain HTML, CSS and JavaScript, no build step) that replays the
+saved model's forecast for every evening of the test season, with what happened next and the
+track record. The archive has no live feed, so the site says so on every page.
+
+```bash
+python -m src.site_data                      # rebuild site/data/forecasts.json from the saved model
+python -m http.server 8765 --bind 127.0.0.1  # then open http://127.0.0.1:8765/site/
+```
+
+`tests/test_site.py` checks that the site's numbers match `reports/test_predictions.csv` and
+`reports/results_final.csv`, that each evening matches `src/predict.py`, and that later days
+cannot change an evening's forecast. `.github/workflows/pages.yml` publishes `site/` to GitHub
+Pages when `main` changes it (Settings > Pages > Source must be "GitHub Actions").
+
 ## Run the data pipeline step by step
 
 Run these commands from the repository root:
