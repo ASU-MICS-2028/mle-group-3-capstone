@@ -1,0 +1,2 @@
+simple_rule_recall,model_line,evenings,bad_days,caught,missed,false_alarms,recall,precision
+0.5885,0.3835,2422,209,123,86,76,0.5885,0.6181

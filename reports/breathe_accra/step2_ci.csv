@@ -1,0 +1,7 @@
+method,metric,estimate,ci_low,ci_high
+model,recall,0.5263,0.4245,0.5974
+model,precision,0.679,0.5766,0.7659
+simple rule,recall,0.5885,0.4639,0.6719
+simple rule,precision,0.5857,0.4747,0.6613
+model - simple rule,recall,-0.0622,-0.1027,-0.007
+model - simple rule,precision,0.0933,0.033,0.1645

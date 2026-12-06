@@ -1,0 +1,33 @@
+site,name,method,evenings,bad_days,caught,missed,false_alarms,recall,precision,below_bar
+openaq-3025580,Dansoman Roundabout-2995542,model,163,28,23,5,7,0.8214,0.7667,False
+openaq-3025580,Dansoman Roundabout-2995542,simple rule,163,28,26,2,9,0.9286,0.7429,False
+openaq-3025581,Kwashieman Presby Church -2995541,model,273,26,19,7,8,0.7308,0.7037,False
+openaq-3025581,Kwashieman Presby Church -2995541,simple rule,273,26,19,7,14,0.7308,0.5758,False
+openaq-3025582,West Hills Mall-2995545,model,269,20,12,8,6,0.6,0.6667,False
+openaq-3025582,West Hills Mall-2995545,simple rule,269,20,14,6,9,0.7,0.6087,False
+openaq-3025583,Ashaley Botwe School Junction-2995550,model,259,18,13,5,8,0.7222,0.619,False
+openaq-3025583,Ashaley Botwe School Junction-2995550,simple rule,259,18,15,3,15,0.8333,0.5,False
+openaq-3025584,37 Lorry Station -2995543,model,275,28,17,11,5,0.6071,0.7727,False
+openaq-3025584,37 Lorry Station -2995543,simple rule,275,28,20,8,11,0.7143,0.6452,False
+openaq-3025585,Graphic Road-2995536,model,174,41,22,19,11,0.5366,0.6667,False
+openaq-3025585,Graphic Road-2995536,simple rule,174,41,26,15,13,0.6341,0.6667,False
+openaq-3025586,Lapaz Intersection-2995544,model,270,45,33,12,7,0.7333,0.825,False
+openaq-3025586,Lapaz Intersection-2995544,simple rule,270,45,33,12,10,0.7333,0.7674,False
+openaq-3025587,Madina Zongo Junction -2995549,model,175,29,13,16,8,0.4483,0.619,False
+openaq-3025587,Madina Zongo Junction -2995549,simple rule,175,29,15,14,13,0.5172,0.5357,False
+openaq-3025588,Agbogbloshie-2995547,model,180,134,111,23,16,0.8284,0.874,False
+openaq-3025588,Agbogbloshie-2995547,simple rule,180,134,112,22,20,0.8358,0.8485,False
+openaq-3025589,Makola-2995548,model,177,52,33,19,10,0.6346,0.7674,False
+openaq-3025589,Makola-2995548,simple rule,177,52,42,10,14,0.8077,0.75,False
+openaq-3025590,Osu Oxford Street-2995539,model,149,21,13,8,5,0.619,0.7222,False
+openaq-3025590,Osu Oxford Street-2995539,simple rule,149,21,15,6,6,0.7143,0.7143,False
+openaq-3025591,Nima Market-2995540,model,143,26,21,5,3,0.8077,0.875,False
+openaq-3025591,Nima Market-2995540,simple rule,143,26,22,4,5,0.8462,0.8148,False
+openaq-3025592,Kaneshie Market-2995538,model,96,20,17,3,1,,0.9444,True
+openaq-3025592,Kaneshie Market-2995538,simple rule,96,20,17,3,3,,0.85,True
+openaq-3025593,Kwame Nkrumah Circle-2995546,model,139,48,39,9,4,0.8125,0.907,False
+openaq-3025593,Kwame Nkrumah Circle-2995546,simple rule,139,48,42,6,7,0.875,0.8571,False
+openaq-3025594,Tetteh Quarshie Interchange-2995537,model,187,15,10,5,8,0.6667,0.5556,False
+openaq-3025594,Tetteh Quarshie Interchange-2995537,simple rule,187,15,12,3,11,0.8,0.5217,False
+pooled,,model,2929,551,396,155,107,0.7187,0.7873,False
+pooled,,simple rule,2929,551,430,121,160,0.7804,0.7288,False
