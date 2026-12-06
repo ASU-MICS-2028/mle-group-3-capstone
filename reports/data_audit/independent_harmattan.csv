@@ -1,0 +1,15 @@
+source,season,site,days,mean,ours_mean,share_above_35,sites,ratio_ours_to_network,correlation
+CAMS (model),2023,5.568_-0.206,99.0,33.5354,41.9192,,,,
+CAMS (model),2023,5.651_-0.186,108.0,32.3769,40.1825,,,,
+CAMS (model),2024,5.568_-0.206,113.0,23.7911,35.8301,,,,
+CAMS (model),2024,5.651_-0.186,114.0,24.1988,40.2505,,,,
+CAMS (model),2025,5.568_-0.206,79.0,14.097,24.9839,,,,
+CAMS (model),2025,5.651_-0.186,102.0,13.0926,33.3992,,,,
+"Breathe Accra, 15 sites",2024,all,1397.0,33.8923,,0.3837,15.0,,
+"Breathe Accra, 15 sites",2025,all,1295.0,26.7537,,0.1622,15.0,,
+"Breathe Accra, 15 sites",2026,all,118.0,20.3624,,0.0169,15.0,,
+ours vs Breathe daily median,2024,5.568_-0.206,104.0,33.0129,35.4652,,,1.0743,0.9013
+ours vs Breathe daily median,2025,5.568_-0.206,72.0,25.2066,25.0868,,,0.9952,0.8651
+ours vs Breathe daily median,2024,5.651_-0.186,104.0,32.9067,39.5653,,,1.2024,0.9442
+ours vs Breathe daily median,2025,5.651_-0.186,92.0,25.6476,33.8407,,,1.3194,0.8214
+Breathe sites lower in 2025/26 than 2024/25,2025,all,,,,,14.0,,
