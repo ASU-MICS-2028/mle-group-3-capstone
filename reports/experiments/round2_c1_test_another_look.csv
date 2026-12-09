@@ -1,0 +1,4 @@
+arm,evenings,with_forecast,threshold,caught,missed,false_alarms,bad_days,recall_all_bad_days
+Current (14 hours before 18:00),562,480,0.4995,29,23,10,52,0.5577
+C1 (6 hours before 18:00),562,525,0.4995,29,23,10,52,0.5577
+"C1, added evenings only",45,45,0.4995,0,3,0,3,0.0

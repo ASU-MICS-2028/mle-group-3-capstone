@@ -1,7 +1,7 @@
 # AirWatch Accra
 
 AirWatch Accra is a student project for predicting unhealthy air in Greater Accra.
-The planned model predicts whether a sensor site's PM2.5 average will be above **35 µg/m³ tomorrow**.
+The model predicts whether a sensor site's PM2.5 average will be above **35 µg/m³ tomorrow**.
 A school leader or district health officer could use a warning to move outdoor activities indoors.
 
 **Course:** ICS553 Machine Learning Essentials, Ashesi University, Fall 2026 (Final Capstone Project)
@@ -35,7 +35,7 @@ A missed unhealthy day is the most serious mistake. The team plans to prioritise
 
 Every part of the pipeline is in `main`: download and cleaning, labels and the season split,
 decision-time features, five models against the naive rule, rolling validation, the final model
-scored once on the 2025/26 test season, diagnostics, two derivations, the fairness review, the
+scored on the 2025/26 test season (more than once in the end; every later look is labelled), diagnostics, two derivations, the fairness review, the
 website (the deployed artefact, https://asu-mics-2028.github.io/mle-group-3-capstone/) and the
 Streamlit app (a local tool that runs the model for any evening). The [Roadmap (#35)](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/35)
 tracks what is left.
@@ -150,9 +150,9 @@ That is 75% of the day. It is a provisional rule and needs team approval.
 The code keeps days below the rule, but leaves their `pm25_mean` empty.
 The `n_readings` and `n_hours` columns help explain why a day was kept or blanked.
 
-## Planned machine learning process
+## Machine learning process
 
-The project plans to use classical machine learning only. Deep learning is outside the course rules.
+The project uses classical machine learning only. Deep learning is outside the course rules.
 
 1. **Download.** Get the monthly Accra sensor files.
 2. **Check coverage.** Count rows and observed days for each sensor and month.
@@ -206,7 +206,7 @@ It runs every step in this README in order and stops at the first error: the dat
 (skipped when `data/processed/daily_pm25.csv` already exists, which it does: the built data files
 and the saved model are committed), the EDA charts, the season split,
 notebooks 01 to 04 (EDA, baselines, five models, rolling validation), the final model and its
-one-time test score, diagnostics (notebook 06), the derivation checks, the fairness review with
+test score, diagnostics (notebook 06), the derivation checks, the fairness review with
 its mitigation, and the tests. Then start the app with `streamlit run app/app.py`.
 
 **To rebuild the data from the raw files** (optional): delete `data/processed/daily_pm25.csv`
@@ -382,7 +382,7 @@ Writes `reports/derivation_checks.json`. The formulas are in `src/derivations.py
 python -m pytest -q
 ```
 
-Tests cover the data filter, Accra date conversion, daily coverage rule, completeness report, weather response, and adjacent-day pairing.
+Tests cover the data pipeline, the features and their leakage checks, the season split, the models and tuning, the final model, predictions for the app, the fairness review, the derivations and the report build (`tests/`).
 
 ## Project layout
 
@@ -399,13 +399,13 @@ Tests cover the data filter, Accra date conversion, daily coverage rule, complet
 | `data/processed/` | Daily sensor and weather files (committed, about 4 MB). |
 | `docs/` | Project documentation, including the leakage audit. |
 | `reports/` | Generated coverage report, figures, and student-written report outlines. |
-| `app/` | Streamlit app: a local tool that runs `src/predict.py` for any evening. |
+| `app/` | The Streamlit app, a local tool that runs `src/predict.py` for any evening: `streamlit run app/app.py`. |
 | `site/` | The deployed artefact: a static website built from the saved model by `src/site_data.py`. |
 | `models/` | The saved final model and its settings (committed); other files are ignored. |
 
 ## Team decisions and next work
 
-- **Problem lead:** Add the prediction cutoff and error-cost decision to `docs/problem_framing.md`.
+- **Problem lead:** The 18:00 cut-off and the 35 µg/m³ threshold are decided (#23). Still open: the error-cost decision (#24) in `docs/problem_framing.md`.
 - **Data lead:** Confirm the 18-hour daily coverage rule with the team. Update the code and README if it changes.
 - **Modelling lead:** Build features, a time-based split, model pipelines, metrics, and the saved model. Review the data branch for leakage.
 - **Ethics and documentation lead:** Complete the datasheet, model card, fairness review, and report using the course template.
@@ -435,7 +435,6 @@ Do not start the fallback until that go/no-go decision is recorded.
 - [Leakage audit](docs/leakage_check.md)
 - [sensors.AFRICA Accra archive](https://open.africa/dataset/sensorsafrica-airquality-archive-accra)
 - [Open-Meteo historical weather API](https://open-meteo.com/en/docs/historical-weather-api)
-- [Current data pipeline pull request](https://github.com/ASU-MICS-2028/mle-group-3-capstone/pull/38)
 
 ## AI-use declaration
 

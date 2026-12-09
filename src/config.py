@@ -51,8 +51,8 @@ HORIZON_DAYS = 1
 """We predict the day after the day the prediction is made (an evening warning)."""
 
 DECISION_HOUR = 18
-"""Local hour on day D when the warning is issued (18:00). PROPOSED, awaiting the
-Problem lead's confirmation in docs/problem_framing.md (#23).
+"""Local hour on day D when the warning is issued (18:00). Confirmed by the Problem lead
+on 1 Dec 2026 (#23; docs/problem_framing.md).
 
 Features for day D may only use readings that start before this hour; the full-day
 mean of day D is not known yet at decision time (docs/leakage_check.md).
@@ -170,6 +170,13 @@ ACCRA_LATITUDE = 5.6037
 ACCRA_LONGITUDE = -0.1870
 OPEN_METEO_ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
 OPEN_METEO_AIR_QUALITY_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
+
+OPENAQ_ARCHIVE_URL = "https://openaq-data-archive.s3.amazonaws.com/"
+"""OpenAQ's public archive: one gzipped CSV per location and day, no key needed."""
+BREATHE_ACCRA_LOCATION_IDS = tuple(range(3025580, 3025595))
+"""The 15 Breathe Accra (Clarity) sites found next to Madina Zongo Junction, 3025587,
+on 4 Dec 2026. Used only for the outside check in docs/breathe_accra_check.md."""
+OPENAQ_RAW_DIR = DATA_RAW / "openaq"
 
 EXOGENOUS_FILE = DATA_PROCESSED / "exogenous_daily.csv"
 """Per site and day: CAMS dust/PM2.5 and ERA5 weather, using only hours before

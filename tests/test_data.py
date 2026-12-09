@@ -174,6 +174,20 @@ def test_cutoff_columns_blank_when_morning_coverage_is_too_low():
     assert daily.iloc[0]["pm25_mean"] == 10.5
 
 
+def test_min_cut_hours_relaxes_only_the_cutoff_values():
+    """Round 2 (C1): 8 hours before 18:00 give a value with min_cut_hours=6; label input unchanged."""
+    values = {h: 10.0 + h % 2 for h in range(10, 24)}
+    strict = daily_aggregate(_hourly_readings("a", "2024-01-01", values), min_hours=12)
+    relaxed = daily_aggregate(_hourly_readings("a", "2024-01-01", values), min_hours=12,
+                              min_cut_hours=6)
+    assert pd.isna(strict.iloc[0]["pm25_to_cutoff"])
+    assert relaxed.iloc[0]["pm25_to_cutoff"] == 10.5  # hours 10-17 only
+    assert relaxed.iloc[0]["pm25_mean"] == strict.iloc[0]["pm25_mean"]
+    fewer = daily_aggregate(_hourly_readings("a", "2024-01-01", {h: 9.0 for h in range(13, 24)}),
+                            min_hours=12, min_cut_hours=6)  # 5 hours before 18:00
+    assert pd.isna(fewer.iloc[0]["pm25_to_cutoff"])
+
+
 def test_merge_colocated_drops_a_sensor_that_disagrees_with_the_group():
     from src.data import merge_colocated
 

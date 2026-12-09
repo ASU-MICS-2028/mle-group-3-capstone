@@ -1,0 +1,4 @@
+breathe_site,name,our_site,shared_days,mean_ours,mean_theirs,ratio_theirs_to_ours,correlation,share_above_35_ours,share_above_35_theirs
+openaq-3025593,Kwame Nkrumah Circle-2995546,5.568_-0.206,279,24.1255,28.1151,1.1654,0.9073,0.147,0.2401
+openaq-3025587,Madina Zongo Junction -2995549,5.651_-0.186,270,29.5288,29.7663,1.008,0.7809,0.2963,0.2148
+openaq-3025594,Tetteh Quarshie Interchange-2995537,5.651_-0.186,276,29.5006,20.325,0.689,0.9172,0.279,0.0797
