@@ -35,8 +35,9 @@ A missed unhealthy day is the most serious mistake. The team plans to prioritise
 
 Every part of the pipeline is in `main`: download and cleaning, labels and the season split,
 decision-time features, five models against the naive rule, rolling validation, the final model
-scored once on the 2025/26 test season, diagnostics, two derivations, the fairness review and the
-Streamlit app. The [Roadmap (#35)](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/35)
+scored once on the 2025/26 test season, diagnostics, two derivations, the fairness review, the
+website (the deployed artefact, https://asu-mics-2028.github.io/mle-group-3-capstone/) and the
+Streamlit app (a local tool that runs the model for any evening). The [Roadmap (#35)](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/35)
 tracks what is left.
 
 To rebuild everything, see [Reproduce end to end](#reproduce-end-to-end).
@@ -398,7 +399,8 @@ Tests cover the data filter, Accra date conversion, daily coverage rule, complet
 | `data/processed/` | Daily sensor and weather files (committed, about 4 MB). |
 | `docs/` | Project documentation, including the leakage audit. |
 | `reports/` | Generated coverage report, figures, and student-written report outlines. |
-| `app/` | Planned Streamlit application. It is not implemented yet. |
+| `app/` | Streamlit app: a local tool that runs `src/predict.py` for any evening. |
+| `site/` | The deployed artefact: a static website built from the saved model by `src/site_data.py`. |
 | `models/` | The saved final model and its settings (committed); other files are ignored. |
 
 ## Team decisions and next work
