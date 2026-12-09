@@ -35,6 +35,9 @@ python -m jupyter nbconvert --to notebook --execute --inplace notebooks/06_diagn
 python scripts/check_derivations.py
 python scripts/make_fairness.py --mitigation
 
+echo "== Website data (site/data/forecasts.json)"
+python -m src.site_data
+
 echo "== Tests"
 python -m pytest -q
 

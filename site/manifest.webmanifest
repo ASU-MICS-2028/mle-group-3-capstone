@@ -1,0 +1,26 @@
+{
+  "name": "AirWatch Accra",
+  "short_name": "AirWatch",
+  "description": "Each evening at 18:00, the chance that tomorrow's air in Accra is unhealthy for outdoor school activities.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d264b",
+  "theme_color": "#0d264b",
+  "icons": [
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
