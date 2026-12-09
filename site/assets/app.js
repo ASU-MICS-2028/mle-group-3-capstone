@@ -20,6 +20,23 @@ const OUTCOME = {
 const ORDER = ["caught", "missed", "bad_no_forecast", "false_alarm", "correct_safe", "unknown", "no_prediction"];
 const DAY = 864e5;
 
+// Small line icons, drawn in the text colour.
+const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = {
+  safe: svg('<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
+  warning: svg('<path d="M12 3.5L2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/>'),
+  no_data: svg('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>'),
+  list: svg('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>'),
+  gauge: svg('<path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13l3.5-4"/>'),
+  drop: svg('<path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/>'),
+  bars: svg('<path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/>'),
+  eye: svg('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
+  target: svg('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/>'),
+  left: svg('<path d="M14.5 6l-6 6 6 6"/>'),
+  right: svg('<path d="M9.5 6l6 6-6 6"/>'),
+  why: svg('<path d="M4 18h16"/><path d="M12 18V6"/><path d="M12 9h6M12 13H7"/>'),
+};
+
 const $ = (sel) => document.querySelector(sel);
 const toDate = (iso) => new Date(iso + "T00:00:00Z");
 const iso = (date) => date.toISOString().slice(0, 10);
@@ -30,6 +47,7 @@ const pct = (x) => Math.round(x * 100) + "%";
 const pm = (x) => (x == null ? "no reading" : `${x.toFixed(1)} µg/m³`);
 const statusOf = (e) => (!e || e.today == null ? "no_data" : e.warn ? "warning" : "safe");
 const coords = (s) => `${s.lat.toFixed(3)}° N, ${Math.abs(s.lon).toFixed(3)}° ${s.lon < 0 ? "W" : "E"}`;
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 
 // Fill <span data-k="meta.model_all.recall" data-f="pct"> with values from the JSON.
 function fill(data) {
@@ -40,96 +58,345 @@ function fill(data) {
   });
 }
 
-// ---------- Forecast page ----------
 function chance(e, meta) {
   // One decimal near the warning line, so 49.5% never reads as "50%" beside a safe verdict.
   if (e.p < 0.01) return "under 1%";
   if (e.p > 0.99) return "over 99%";
   return Math.abs(e.p - meta.threshold) < 0.01 ? (e.p * 100).toFixed(1) + "%" : pct(e.p);
 }
+const chanceShort = (e, meta) => chance(e, meta).replace("under ", "<").replace("over ", ">");
 
-function chart(site, day, meta, width = 320) {
+// PM2.5 colour scale, shared by the chart bars and the CSS scale bar.
+const STOPS = [[0, [76, 217, 100]], [15, [197, 232, 74]], [35, [255, 179, 64]], [55, [255, 94, 87]], [75, [176, 74, 216]]];
+function pmColor(v) {
+  const x = Math.max(0, Math.min(75, v));
+  for (let i = 1; i < STOPS.length; i++) {
+    const [a, ca] = STOPS[i - 1], [b, cb] = STOPS[i];
+    if (x <= b) { const t = (x - a) / (b - a); return `rgb(${ca.map((c, k) => Math.round(c + (cb[k] - c) * t)).join(",")})`; }
+  }
+  return "rgb(176,74,216)";
+}
+
+// ---------- Sky: background colour and drifting dust follow the evening's forecast ----------
+const haze = (() => {
+  const cv = document.getElementById("haze");
+  if (!cv) return { set() {} };
+  const ctx = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let parts = [], target = 40, tone = "255,255,255", running = false;
+  const size = () => { const r = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * r; cv.height = innerHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0); };
+  const spawn = (fromEdge) => ({
+    x: fromEdge ? -8 : Math.random() * innerWidth, y: Math.random() * innerHeight,
+    r: 0.5 + Math.random() * 2.1, v: 0.06 + Math.random() * 0.32, a: 0.06 + Math.random() * 0.32, w: Math.random() * 6.28, fade: fromEdge ? 0 : 1,
+  });
+  function frame() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    while (parts.length < target) parts.push(spawn(false));
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      if (!still) { p.x += p.v; p.w += 0.008; p.y += Math.sin(p.w) * 0.12; }
+      if (i >= target) p.fade -= 0.02; else if (p.fade < 1) p.fade += 0.02;
+      if (p.fade <= 0) { parts.splice(i, 1); continue; }
+      if (p.x > innerWidth + 8) Object.assign(p, spawn(true));
+      ctx.beginPath(); ctx.fillStyle = `rgba(${tone},${p.a * p.fade})`; ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+    }
+    if (!still) requestAnimationFrame(frame);
+  }
+  size();
+  addEventListener("resize", () => { size(); if (still) frame(); });
+  return {
+    set(level, sky) {
+      target = Math.round(Math.min(340, Math.max(24, (level ?? 8) * 4.5)));
+      tone = sky === "warning" ? "255,216,176" : sky === "no_data" ? "214,220,226" : "255,255,255";
+      if (still) { parts = []; frame(); } else if (!running) { running = true; frame(); }
+    },
+  };
+})();
+const THEME = { safe: "#0d264b", warning: "#261a17", no_data: "#1b2127", night: "#0d1f3d" };
+function setSky(sky, level) {
+  document.body.dataset.sky = sky; haze.set(level, sky);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m && THEME[sky]) m.content = THEME[sky];
+}
+// The big number rolls to its new value, like a weather app's temperature.
+function countTo(el, text) {
+  const to = parseFloat(text.replace(/[<>]/g, "")), from = parseFloat(el.dataset.v);
+  const draw = (v) => { el.innerHTML = `${String(v).replace(/^([<>])/, '<span class="lt">$1</span>')}<span class="u">%</span>`; };
+  el.dataset.v = Number.isFinite(to) ? to : "";
+  if (!Number.isFinite(to) || !Number.isFinite(from) || /[<>.]/.test(text) || matchMedia("(prefers-reduced-motion: reduce)").matches) return draw(text);
+  const t0 = performance.now(), dur = 450, id = (el.dataset.anim = Math.random());
+  const step = (t) => {
+    if (el.dataset.anim != id) return;
+    const k = Math.min(1, (t - t0) / dur), ease = 1 - Math.pow(1 - k, 3);
+    draw(Math.round(from + (to - from) * ease));
+    if (k < 1) requestAnimationFrame(step); else draw(text);
+  };
+  requestAnimationFrame(step);
+}
+
+// ---------- Forecast page modules ----------
+function adviceMod(status, next) {
+  return `<section class="mod mod-advice s-${status}" aria-live="polite">
+    <div class="adv-icon">${I[status]}</div>
+    <div><p class="mh">For schools · ${fmtDate(next, { weekday: "long", day: "numeric", month: "long" })}</p>
+      <h2 class="adv-h">${HEADLINE[status]}</h2><p>${ADVICE[status]}</p></div></section>`;
+}
+
+function listMod(site, day, meta) {
+  const rows = Array.from({ length: 10 }, (_, i) => addDays(day, -i)).filter((d) => d >= meta.first_evening).map((d) => {
+    const e = site.byDate.get(d), st = statusOf(e), on = d === day;
+    const p = e && e.today != null ? Math.max(e.p, 0.01) : 0;
+    const label = on ? "Tonight" : fmtDate(d, { weekday: "short" });
+    const bar = st === "no_data" ? "" : `<span class="fill" style="width:${(p * 100).toFixed(1)}%;background-size:${(100 / p).toFixed(0)}% 100%"></span>`;
+    const tip = `${fmtDate(d)}: ${HEADLINE[st]}${st === "no_data" ? "" : `, chance ${chance(e, meta)}`}`;
+    return `<li><a class="row${on ? " on" : ""}" href="#${d}/${site.id}" aria-label="${tip}"${on ? ' aria-current="date"' : ""}>
+      <span class="rd">${label}<small>${fmtDate(d, { day: "numeric", month: "short" })}</small></span>
+      <i class="dot s-${st}"></i>
+      <span class="track">${bar}<span class="tick" style="left:${(meta.threshold * 100).toFixed(2)}%"></span></span>
+      <span class="rp${st === "no_data" ? " dim" : ""}">${st === "no_data" ? "–" : chanceShort(e, meta)}</span></a></li>`;
+  }).join("");
+  return `<section class="mod mod-list"><h2 class="mh">${I.list} Last 10 evenings</h2><ol>${rows}</ol>
+    <p class="list-key"><span class="tick"></span> Warns from ${pct(meta.threshold)}. Select an evening to open it.</p></section>`;
+}
+
+function gaugeMod(e, meta) {
+  const cx = 100, cy = 100, r = 74, p = e.p, col = e.warn ? "var(--warn)" : "var(--good)";
+  const ang = (f) => ((135 + 270 * f) * Math.PI) / 180;
+  const pt = (f, rad) => [cx + rad * Math.cos(ang(f)), cy + rad * Math.sin(ang(f))];
+  let ticks = "";
+  for (let i = 0; i <= 54; i++) {
+    const f = i / 54, [x1, y1] = pt(f, r - 11), [x2, y2] = pt(f, r);
+    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${f <= p ? col : "rgba(255,255,255,.22)"}" stroke-width="2.2" stroke-linecap="round"/>`;
+  }
+  const [t1x, t1y] = pt(meta.threshold, r - 19), [t2x, t2y] = pt(meta.threshold, r + 5), [tlx, tly] = pt(meta.threshold, r + 16);
+  const [mx, my] = pt(p, r - 5.5), [ax, ay] = pt(0, r - 4), [bx, by] = pt(1, r - 4);
+  return `<section class="mod mod-gauge"><h2 class="mh">${I.gauge} Chance</h2>
+    <div class="gauge"><svg viewBox="0 0 200 182" role="img" aria-label="Chance tomorrow is unhealthy: ${chance(e, meta)}. Warning from ${pct(meta.threshold)}.">
+      ${ticks}<line x1="${t1x}" y1="${t1y}" x2="${t2x}" y2="${t2y}" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+      <text class="g-thr" x="${tlx}" y="${tly}" text-anchor="middle">${pct(meta.threshold)}</text>
+      <circle cx="${mx}" cy="${my}" r="5" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
+      <text class="g-num" x="100" y="108" text-anchor="middle">${chanceShort(e, meta)}</text>
+      <text class="g-sub" x="100" y="128" text-anchor="middle">unhealthy</text>
+      <text class="g-lab" x="${ax + 4}" y="${ay + 20}" text-anchor="middle">0</text><text class="g-lab" x="${bx - 4}" y="${by + 20}" text-anchor="middle">100</text></svg></div>
+    <p class="mod-foot">Warns from ${pct(meta.threshold)}.</p></section>`;
+}
+
+function pmMod(site, e, day, meta) {
+  const v = e.today, y = site.byDate.get(addDays(day, -1));
+  const cat = v <= meta.who_guideline ? "Within the WHO guideline" : v <= meta.pm25_threshold ? `Above WHO's ${meta.who_guideline}, below ${meta.pm25_threshold}` : `Above ${meta.pm25_threshold}, the unhealthy level`;
+  const at = (x) => `${(Math.min(75, x) / 75 * 100).toFixed(2)}%`;
+  return `<section class="mod mod-pm"><h2 class="mh">${I.drop} PM2.5 today</h2>
+    <div class="pm-top"><b class="pm-v">${v.toFixed(1)}</b><span class="pm-u">µg/m³</span></div>
+    <p class="pm-cat">${cat}</p>
+    <div class="scale" role="img" aria-label="${v.toFixed(1)} µg/m³ on a scale from 0 to 75">
+      <div class="scale-bar"></div><i class="scale-dot" style="left:${at(v)}"></i>
+      <span class="scale-mark" style="left:${at(meta.who_guideline)}">${meta.who_guideline} WHO</span>
+      <span class="scale-mark" style="left:${at(meta.pm25_threshold)}">${meta.pm25_threshold} unhealthy</span></div>
+    <p class="pm-note">Average so far today, up to 18:00.${y && y.mean != null ? ` Yesterday averaged ${pm(y.mean)}.` : ""}</p></section>`;
+}
+
+function chart(site, day, meta, width = 600) {
   // Drawn at the figure's real pixel width, so labels stay 11px on phones and wide screens alike.
-  const W = Math.max(260, Math.round(width)), H = 160, L = 30, R = 6, T = 10, B = 22, n = 14;
+  const W = Math.max(280, Math.round(width)), H = 196, L = 4, R = 4, T = 24, B = 36, n = 14;
   const days = Array.from({ length: n }, (_, i) => addDays(day, i - n + 1));
   // Before 18:00 on the chosen evening, earlier days are complete but today is only partly known.
   const vals = days.map((d, i) => { const e = site.byDate.get(d); return e ? (i === n - 1 ? e.today : e.mean) : null; });
-  const top = Math.ceil(Math.max(60, ...vals.filter((v) => v != null)) * 1.05 / 20) * 20;
-  const y = (v) => T + (H - T - B) * (1 - v / top);
-  const slot = (W - L - R) / n, bw = slot * 0.66;
-  const ticks = [0, top].map((v) => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 5}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join("");
-  const bars = vals.map((v, i) => {
-    const x = L + i * slot + (slot - bw) / 2, cls = `${v > meta.pm25_threshold ? "hi" : "lo"}${i === n - 1 ? " now" : ""}`;
-    return v == null
-      ? `<circle class="gap" cx="${x + bw / 2}" cy="${y(0) - 4}" r="3"><title>${fmtDate(days[i])}: no reading</title></circle>`
-      : `<rect class="${cls}" x="${x}" y="${y(v)}" width="${bw}" height="${Math.max(1, y(0) - y(v))}" rx="2"><title>${fmtDate(days[i])}: ${pm(v)}${i === n - 1 ? " before 18:00" : ""}</title></rect>`;
-  }).join("");
-  const lim = y(meta.pm25_threshold);
   const shown = vals.filter((v) => v != null);
+  const top = Math.max(50, ...shown) * 1.1, base = H - B;
+  const y = (v) => T + (base - T) * (1 - v / top);
+  const slot = (W - L - R) / n, bw = Math.min(16, slot * 0.42), sparse = slot < 30;
+  const lim = y(meta.pm25_threshold);
+  const cols = vals.map((v, i) => {
+    const cx = L + slot * i + slot / 2, now = i === n - 1, d = days[i];
+    const lab = !sparse || i % 2 === (n - 1) % 2;
+    const dl = `<text x="${cx}" y="${H - 19}" text-anchor="middle"${now ? ' class="now-l"' : ""}>${now ? "Today" : lab ? fmtDate(d, { weekday: "narrow" }) : ""}</text>
+      <text x="${cx}" y="${H - 5}" text-anchor="middle">${lab || now ? +d.slice(8) : ""}</text>`;
+    if (v == null) return `${dl}<circle cx="${cx}" cy="${base - 4}" r="2.5" fill="rgba(255,255,255,.35)"><title>${fmtDate(d)}: no reading</title></circle>`;
+    const h = Math.max(bw, base - y(v));
+    return `${dl}<rect x="${cx - bw / 2}" y="${base - h}" width="${bw}" height="${h}" rx="${bw / 2}" fill="${pmColor(v)}"${now ? ' fill-opacity=".5" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 2"' : ""}><title>${fmtDate(d)}: ${pm(v)}${now ? " before 18:00" : ""}</title></rect>
+      ${!sparse || now || v > meta.pm25_threshold ? `<text class="val" x="${cx}" y="${base - h - 6}" text-anchor="middle">${Math.round(v)}</text>` : ""}`;
+  }).join("");
   const label = `Daily PM2.5 at ${site.name} for the 14 days to ${fmtDate(day)}: ${shown.length} days with readings, highest ${shown.length ? Math.max(...shown).toFixed(0) : "none"} µg/m³; ${vals.filter((v) => v > meta.pm25_threshold).length} above ${meta.pm25_threshold}.`;
-  return `<figure class="chart" data-site="${site.id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${ticks}
-    <line class="limit" x1="${L}" x2="${W - R}" y1="${lim}" y2="${lim}"/><text class="limit-t" x="${L - 5}" y="${lim + 4}" text-anchor="end">${meta.pm25_threshold}</text>
-    ${bars}<text x="${L}" y="${H - 5}">${fmtDate(days[0], { day: "numeric", month: "short" })}</text><text x="${W - R}" y="${H - 5}" text-anchor="end">today, to 18:00</text></svg>
-    <figcaption>Daily mean PM2.5 (µg/m³), last 14 days. Dashed line: ${meta.pm25_threshold}, the unhealthy level. The faded last bar is today up to 18:00, all the forecast knew.</figcaption></figure>`;
+  return `<figure class="chart" data-site="${site.id}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">
+    <line class="base" x1="${L}" x2="${W - R}" y1="${base}" y2="${base}"/>
+    <line class="limit" x1="${L}" x2="${W - R}" y1="${lim}" y2="${lim}"/>
+    ${cols}</svg>
+    <figcaption>Daily average PM2.5 in µg/m³. The dashed bar is today up to 18:00, all the forecast knew.</figcaption></figure>`;
 }
 
-function card(site, day, meta) {
-  const e = site.byDate.get(day), status = statusOf(e), next = addDays(day, 1);
-  const m = site.model, weak = m.recall != null && m.recall < 0.5;
-  const meter = status === "no_data" ? "" : `<div class="meter">
-      <div class="meter-bar" role="img" aria-label="Chance ${chance(e, meta)}; warning from ${pct(meta.threshold)}">
-        <div class="meter-fill" style="width:${(e.p * 100).toFixed(1)}%"></div><div class="meter-line" style="left:${(meta.threshold * 100).toFixed(2)}%"></div></div>
-      <div class="meter-scale"><span>0%</span><span>warns from ${pct(meta.threshold)}</span><span>100%</span></div></div>`;
-  let hindsight;
-  if (!e || e.today == null) hindsight = `<p>No forecast was made.${e && e.next != null ? ` ${fmtDate(next)} averaged <b>${pm(e.next)}</b>.` : ""}${e ? ` <span class="tag o-${e.outcome}">${OUTCOME[e.outcome]}</span>` : ""}</p>`;
-  else if (e.next == null) hindsight = `<p>The archive has no full-day reading for ${fmtDate(next)}, so this forecast cannot be checked.</p>`;
-  else hindsight = `<p>${fmtDate(next)} averaged <b>${pm(e.next)}</b>, ${e.next > meta.pm25_threshold ? "above" : "at or below"} ${meta.pm25_threshold}. <span class="tag o-${e.outcome}">${OUTCOME[e.outcome]}</span></p>`;
-  return `<article class="card s-${status}">
-    <div class="card-head"><h2>${site.name}</h2><p class="coords">${coords(site)}</p></div>
-    <div class="verdict"><p class="when">Forecast for ${fmtDate(next)}</p>
-      <p class="status">${HEADLINE[status]}</p><p class="advice">${ADVICE[status]}</p></div>
-    ${status === "no_data" ? "" : `<dl class="facts">
-      <div><dt>Chance tomorrow is unhealthy</dt><dd>${chance(e, meta)}</dd></div>
-      <div><dt>Today, up to 18:00</dt><dd>${e.today.toFixed(1)} <span class="unit">µg/m³</span></dd></div></dl>`}
-    ${meter}${chart(site, day, meta)}
-    <details class="next"><summary>What happened next?</summary>${hindsight}</details>
-    <p class="reliab${weak ? " weak" : ""}">In the test season this sensor had ${m.all_bad} bad days. The forecast warned on ${m.caught}, missed ${m.missed}, and ${m.bad_no_forecast} had no reading before 18:00 to forecast from. It gave ${m.false_alarm} false alarm${m.false_alarm === 1 ? "" : "s"}.${weak ? " Treat “Likely safe” here with care." : ""} <a href="record.html#${site.id}">See every evening</a></p>
-  </article>`;
+function nextMod(e, day, meta) {
+  const next = addDays(day, 1), wd = fmtDate(next, { weekday: "long" });
+  let body, peek;
+  if (!e || e.today == null) {
+    peek = "–";
+    body = `<p>No forecast was made.${e && e.next != null ? ` ${wd} averaged ${pm(e.next)}.` : ""}</p>${e ? `<span class="chip"><i class="o o-${e.outcome}"></i>${OUTCOME[e.outcome]}</span>` : ""}`;
+  } else if (e.next == null) {
+    peek = "–";
+    body = `<p>The archive has no full-day reading for ${fmtDate(next)}, so this forecast cannot be checked.</p><span class="chip"><i class="o o-unknown"></i>${OUTCOME.unknown}</span>`;
+  } else {
+    peek = e.next.toFixed(1);
+    body = `<div class="pm-top"><b class="pm-v">${e.next.toFixed(1)}</b><span class="pm-u">µg/m³</span></div>
+      <p>${wd} averaged ${e.next > meta.pm25_threshold ? "above" : "at or below"} ${meta.pm25_threshold}.</p>
+      <span class="chip"><i class="o o-${e.outcome}"></i>${OUTCOME[e.outcome]}</span>`;
+  }
+  return `<details class="mod mod-next"><summary><span class="mh">${I.eye} What happened next</span>
+      <span class="peek"><span class="blur" aria-hidden="true">${peek}</span><small>${I.eye} Reveal ${wd}</small></span></summary>
+    <div class="next-body">${body}</div></details>`;
+}
+
+function recMod(site) {
+  const m = site.model, weak = m.recall != null && m.recall < 0.5, all = m.all_bad || 1;
+  const seg = (k, n) => (n ? `<span class="${k}" style="flex:${n}"></span>` : "");
+  return `<section class="mod mod-rec"><h2 class="mh">${I.target} Test season here</h2>
+    <div class="rec-a"><div class="rec-big"><b>${m.caught}</b><span>of ${m.all_bad} bad days warned</span></div></div>
+    <div class="rec-b"><div class="stack" role="img" aria-label="${m.caught} warned, ${m.missed} missed, ${m.bad_no_forecast} with no forecast, of ${m.all_bad} bad days">${seg("caught", m.caught)}${seg("missed", m.missed)}${seg("bnf", m.bad_no_forecast)}</div>
+    <ul class="rec-legend"><li><i class="sw caught"></i>Warned in time<b>${m.caught}</b></li><li><i class="sw missed"></i>Missed<b>${m.missed}</b></li>
+      <li><i class="sw bnf"></i>No reading before 18:00<b>${m.bad_no_forecast}</b></li></ul></div>
+    <div class="rec-c"><p class="rec-fa">${m.false_alarm} false alarm${m.false_alarm === 1 ? "" : "s"} on safe days.</p>
+    ${weak ? `<p class="weak-note">Bad days are rare here and the forecast missed most of them. Treat “Likely safe” here with care.</p>` : ""}
+    <a class="more" href="record.html#${site.id}">See every evening ${I.right}</a></div></section>`;
+}
+
+
+const ug = (v) => `${v.toFixed(1)} µg/m³`;
+const WHY = { // Plain names for the model's eight inputs (src/features.py).
+  pm25_today: ["Today so far", ug],
+  pm25_last6h: ["Last 6 hours", ug],
+  pm25_peak_hour: ["Today's worst hour", ug],
+  pm25_yesterday: ["Yesterday", ug],
+  pm25_change_1d: ["Change since yesterday", (v) => `${v > 0 ? "+" : ""}${v.toFixed(1)} µg/m³`],
+  pm25_mean_3d: ["3-day average", ug],
+  pm25_mean_7d: ["7-day average", ug],
+  days_above_7d: ["Bad days in the past week", (v) => `${Math.round(v)} of 7`],
+};
+function whyMod(e, meta) {
+  if (!e || !e.c || !meta.features) return "";
+  const items = meta.features.map((f, i) => ({ f, c: e.c[i], x: e.x[i] })).sort((a, b) => Math.abs(b.c) - Math.abs(a.c));
+  const scale = Math.max(1, ...items.map((t) => Math.abs(t.c)));
+  const shown = items.slice(0, 5);
+  const rows = shown.map(({ f, c, x }) => {
+    const [label, fmt] = WHY[f] || [f, (v) => String(v)], up = c >= 0;
+    const w = (Math.abs(c) / scale) * 50;
+    return `<li><span class="w-l">${label}<small>${x == null ? "no reading" : fmt(x)}</small></span>
+      <span class="w-bar" aria-hidden="true"><i class="${up ? "up" : "down"}" style="${up ? "left" : "right"}:50%;width:${w.toFixed(1)}%"></i></span>
+      <span class="w-v ${up ? "up" : "down"}">${up ? "Raised" : "Lowered"}</span></li>`;
+  }).join("");
+  return `<section class="mod mod-why"><h2 class="mh">${I.why} Why this forecast</h2><ol class="why">${rows}</ol>
+    <p class="mod-foot dim">Each bar is how far that input moved the chance from a typical evening.${items.length > shown.length ? ` ${items.length - shown.length} smaller inputs not shown.` : ""}</p></section>`;
 }
 
 function forecastPage(data) {
   const { meta } = data, input = $("#evening");
   input.min = meta.first_evening; input.max = meta.last_evening;
-  const valid = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= meta.first_evening && d <= meta.last_evening;
+  const valid = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "") && d >= meta.first_evening && d <= meta.last_evening;
+  const state = () => {
+    const [d, s] = decodeURIComponent(location.hash.slice(1)).split("/");
+    const site = data.sites.find((x) => x.id === s) || data.sites.find((x) => x.id === store.get("aw-site")) || data.sites[0];
+    return { day: valid(d) ? d : meta.last_evening, site };
+  };
+  const go = (day, site) => { if (valid(day)) location.hash = `${day}/${site.id}`; };
+
+  $("#switch").innerHTML = data.sites.map((s) => `<button type="button" data-site="${s.id}">${s.name}</button>`).join("");
   const render = () => {
-    const h = decodeURIComponent(location.hash.slice(1)), day = valid(h) ? h : meta.last_evening;
+    const { day, site } = state(), e = site.byDate.get(day), status = statusOf(e), next = addDays(day, 1);
+    store.set("aw-site", site.id);
     input.value = day;
+    $("#when-text").textContent = `${fmtDate(day, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · 18:00`;
     $("[data-step='-1']").disabled = day <= meta.first_evening;
     $("[data-step='1']").disabled = day >= meta.last_evening;
-    $("#picked").textContent = `What a school head would have seen at 18:00 on ${fmtDate(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}.`;
-    $("#cards").innerHTML = data.sites.map((s) => card(s, day, meta)).join("");
-    drawCharts();
+    document.querySelectorAll("#switch button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.site === site.id));
+    $("#place").textContent = site.name;
+    $("#coords").textContent = `Accra · ${coords(site)}`;
+    if (status === "no_data") {
+      $("#big").innerHTML = '<span class="none">No data</span>'; $("#big").dataset.v = "";
+      $("#big-label").textContent = "No prediction this evening";
+      $("#status-line").innerHTML = "No reading before 18:00";
+    } else {
+      const c = chanceShort(e, meta);
+      countTo($("#big"), c.replace("%", ""));
+      $("#big-label").textContent = `chance tomorrow's air is unhealthy`;
+      $("#status-line").innerHTML = `<b>${HEADLINE[status]}</b> · <span class="nw">Today ${e.today.toFixed(1)} µg/m³</span>`;
+    }
+    $("#picked").textContent = `What a school head would have seen at 18:00 on ${fmtDate(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}, for ${fmtDate(next, { weekday: "long" })}.`;
+    setSky(status, e && e.today);
+    const mods = $("#mods");
+    mods.innerHTML = adviceMod(status, next) + listMod(site, day, meta)
+      + (status === "no_data" ? "" : gaugeMod(e, meta)) + nextMod(e, day, meta)
+      + (status === "no_data" ? "" : pmMod(site, e, day, meta))
+      + (status === "no_data" ? "" : whyMod(e, meta))
+      + `<section class="mod mod-chart"><h2 class="mh">${I.bars} Last 14 days<span class="mh-key"><i></i>${meta.pm25_threshold} unhealthy</span></h2><figure class="chart" data-site="${site.id}"></figure></section>`
+      + recMod(site);
+    mods.classList.toggle("mod-no-gauge", status === "no_data");
+    mods.classList.remove("swap"); void mods.offsetWidth; mods.classList.add("swap");
+    drawChart();
   };
-  const drawCharts = () => document.querySelectorAll(".chart").forEach((fig) => {
-    fig.outerHTML = chart(data.sites.find((s) => s.id === fig.dataset.site), input.value, meta, fig.clientWidth);
+  const drawChart = () => {
+    const fig = $("#mods .chart"); if (!fig) return;
+    const { day, site } = state();
+    fig.outerHTML = chart(site, day, meta, fig.clientWidth);
+  };
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawChart, 120); });
+  input.addEventListener("change", () => go(input.value, state().site));
+  document.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => { const s = state(); go(addDays(s.day, +b.dataset.step), s.site); }));
+  $("#latest").addEventListener("click", () => go(meta.last_evening, state().site));
+  $(".when-l").addEventListener("click", () => { try { input.showPicker(); } catch { input.focus(); } });
+  // Swipe sideways on the hero to change sensor, like paging between places in a weather app.
+  let t0 = null;
+  $(".hero").addEventListener("touchstart", (ev) => { t0 = ev.touches[0]; }, { passive: true });
+  $(".hero").addEventListener("touchend", (ev) => {
+    if (!t0) return;
+    const t = ev.changedTouches[0], dx = t.clientX - t0.clientX, dy = t.clientY - t0.clientY; t0 = null;
+    if (Math.abs(dx) < 60 || Math.abs(dy) > 50) return;
+    const s = state(), i = data.sites.indexOf(s.site), n = data.sites.length;
+    go(s.day, data.sites[(i + (dx < 0 ? 1 : -1) + n) % n]);
+  }, { passive: true });
+  $("#switch").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) go(state().day, data.sites.find((s) => s.id === b.dataset.site)); });
+  addEventListener("keydown", (ev) => {
+    if (ev.target.closest("input, textarea, select") || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") { const s = state(); go(addDays(s.day, ev.key === "ArrowLeft" ? -1 : 1), s.site); }
   });
-  addEventListener("resize", drawCharts);
-  const go = (d) => { if (valid(d)) location.hash = d; };
-  input.addEventListener("change", () => go(input.value));
-  document.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => go(addDays(input.value, +b.dataset.step))));
-  $("#latest").addEventListener("click", () => go(meta.last_evening));
   addEventListener("hashchange", render);
   render();
 }
 
 // ---------- Track record page ----------
+function season(site, months, meta, width = 640) {
+  // Bad days per month, split by what the forecast did; false alarms hang below the line.
+  const W = Math.max(300, Math.round(width)), H = 200, L = 4, R = 4, T = 18, mid = 146, n = months.length, slot = (W - L - R) / n, bw = Math.min(26, slot * 0.56);
+  const tally = months.map(([key, list]) => {
+    const c = { caught: 0, missed: 0, bad_no_forecast: 0, false_alarm: 0 };
+    list.forEach((e) => { if (e.outcome in c) c[e.outcome]++; });
+    return [key, c];
+  });
+  const top = Math.max(5, ...tally.map(([, c]) => c.caught + c.missed + c.bad_no_forecast));
+  const fa = Math.max(3, ...tally.map(([, c]) => c.false_alarm));
+  const u = (mid - T) / top, d = Math.min(u, (H - mid - 30) / fa);
+  const cols = tally.map(([key, c], i) => {
+    const x = L + slot * i + (slot - bw) / 2, cx = x + bw / 2;
+    let y = mid, parts = "";
+    for (const [k, cls] of [["caught", "s-c"], ["missed", "s-m"], ["bad_no_forecast", "s-n"]]) {
+      if (!c[k]) continue;
+      const h = c[k] * u; y -= h;
+      parts += `<rect class="${cls}" x="${x}" y="${y}" width="${bw}" height="${Math.max(1, h - 1.5)}" rx="3"/>`;
+    }
+    const total = c.caught + c.missed + c.bad_no_forecast;
+    const label = fmtDate(key + "-01", { month: "short" });
+    const tip = `${fmtDate(key + "-01", { month: "long", year: "numeric" })}: ${total} bad days (${c.caught} warned, ${c.missed} missed, ${c.bad_no_forecast} no forecast), ${c.false_alarm} false alarms`;
+    return `<g><title>${tip}</title>${parts}${total ? `<text class="val" x="${cx}" y="${y - 5}" text-anchor="middle">${total}</text>` : ""}
+      ${c.false_alarm ? `<rect class="s-f" x="${x}" y="${mid + 3}" width="${bw}" height="${c.false_alarm * d}" rx="3"/>` : ""}
+      <text x="${cx}" y="${H - 4}" text-anchor="middle">${label}</text></g>`;
+  }).join("");
+  return `<h2 class="mh">${I.bars} Month by month at ${site.name}</h2>
+    <svg class="season-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bad days per month at ${site.name}, split into warned, missed and no forecast, with false alarms below the line">
+      <line class="base" x1="${L}" x2="${W - R}" y1="${mid + 1.5}" y2="${mid + 1.5}"/>${cols}</svg>
+    <p class="season-key"><span><i class="sw caught"></i>Warned</span><span><i class="sw missed"></i>Missed</span><span><i class="sw bnf"></i>No forecast</span><span><i class="sw fa"></i>False alarms (below the line)</span></p>`;
+}
+
 function recordPage(data) {
   const { meta } = data, rows = [["Our model", "model"], ["Simple rule: tomorrow = today", "naive"]];
   $("#compare tbody").innerHTML = data.sites.flatMap((s) => rows.map(([label, k], i) => {
     const r = s[k];
-    return `<tr>${i ? "" : `<th rowspan="2" scope="rowgroup">${s.name}</th>`}<td class="m">${label}</td><td>${r.caught} of ${r.bad_days}</td><td>${r.false_alarm}</td><td>${r.correct_safe}</td></tr>`;
+    return `<tr class="${k}">${i ? "" : `<th rowspan="2" scope="rowgroup">${s.name}</th>`}<td class="m">${label}</td><td>${r.caught} of ${r.bad_days}</td><td>${r.false_alarm}</td><td>${r.correct_safe}</td></tr>`;
   })).join("");
-  $("#legend").innerHTML = ORDER.map((o) => `<span><i class="o-${o}"></i>${OUTCOME[o]} <b data-o="${o}"></b></span>`).join("");
+  $("#legend").innerHTML = ORDER.map((o) => `<span><i class="o o-${o}"></i>${OUTCOME[o]} <b data-o="${o}"></b></span>`).join("");
   const places = $("#places");
   places.insertAdjacentHTML("beforeend", data.sites.map((s) => `<label><input type="radio" name="place" value="${s.id}"><span>${s.name}</span></label>`).join(""));
   const render = () => {
@@ -145,23 +412,27 @@ function recordPage(data) {
       if (!months.has(key)) months.set(key, []);
       months.get(key).push(e);
     }
-    document.querySelectorAll("[data-o]").forEach((b) => { b.textContent = `(${counts[b.dataset.o]})`; });
+    document.querySelectorAll("[data-o]").forEach((b) => { b.textContent = counts[b.dataset.o]; });
+    const box = $("#season");
+    box.innerHTML = season(site, [...months], meta, box.clientWidth - 32);
     const dow = ["M", "T", "W", "T", "F", "S", "S"].map((d) => `<span class="dow" aria-hidden="true">${d}</span>`).join("");
     $("#months").innerHTML = [...months].map(([key, list]) => {
       const lead = (toDate(list[0].d).getUTCDay() + 6) % 7;
       const cells = list.map((e) => {
         const tip = `${fmtDate(e.d)}: ${OUTCOME[e.outcome]}${e.p == null ? "" : `. Chance ${chance(e, meta)}, next day ${pm(e.next)}`}`;
-        return `<a class="cell o-${e.outcome}" href="index.html#${e.d}" title="${tip}" aria-label="${tip}">${+e.d.slice(8)}</a>`;
+        return `<a class="cell o-${e.outcome}" href="index.html#${e.d}/${site.id}" title="${tip}" aria-label="${tip}">${+e.d.slice(8)}</a>`;
       }).join("");
-      return `<section class="month"><h3>${fmtDate(key + "-01", { month: "long", year: "numeric" })}</h3>
+      return `<section class="month glass"><h3>${fmtDate(key + "-01", { month: "long", year: "numeric" })}</h3>
         <div class="days">${dow}${"<span></span>".repeat(lead)}${cells}</div></section>`;
     }).join("");
   };
   places.addEventListener("change", (ev) => { location.hash = ev.target.value; });
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
   addEventListener("hashchange", render);
   render();
 }
 
+if (document.body.dataset.sky === "night") haze.set(10, "night");
 fetch("data/forecasts.json")
   .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then((data) => {

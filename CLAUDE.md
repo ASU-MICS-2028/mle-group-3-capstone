@@ -11,7 +11,10 @@ Team instructions for Claude Code in this repo. Personal preferences go in your 
 - **Worst error:** a false negative (missed bad-air day). Prioritise recall; keep precision usable.
 - **Models:** classical only (logistic regression, decision tree, random forest, gradient boosting,
   SVM) plus a naive "tomorrow = today" baseline. No deep learning (lecturer's rule).
-- **Artefact:** a Streamlit app in `app/`.
+- **Artefact:** the website in `site/`, published to GitHub Pages
+  (https://asu-mics-2028.github.io/mle-group-3-capstone/). It is static: `src/site_data.py` runs the
+  saved model and writes `site/data/forecasts.json`. The Streamlit app in `app/` is the local tool
+  that calls `src/predict.py` directly for any evening.
 - **Data:** see `data/README.md`. Scope is Greater Accra; Lagos is a stretch goal only.
 
 ## Roles

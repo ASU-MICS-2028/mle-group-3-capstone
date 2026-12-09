@@ -1,5 +1,6 @@
 """The website's data file tells the same story as the model and the test results."""
 import json
+import math
 import re
 from datetime import date
 from pathlib import Path
@@ -123,3 +124,19 @@ def test_page_has_title_icons_description_and_working_links(page):
         assert not ref.startswith("/"), f"{ref} breaks under the /mle-group-3-capstone/ Pages path"
         target = SITE / ref
         assert (target / "index.html" if target.is_dir() else target).exists(), ref
+
+
+def test_why_adds_up_to_the_chance(built):
+    """Each evening's input pushes plus the intercept give back the model's chance."""
+    meta = built["meta"]
+    assert meta["intercept"] is not None and len(meta["features"]) == 8
+    checked = 0
+    for s in built["sites"]:
+        for e in s["evenings"]:
+            if e["p"] is None:
+                assert "c" not in e
+                continue
+            logit = meta["intercept"] + sum(e["c"])
+            assert abs(1 / (1 + math.exp(-logit)) - e["p"]) < 0.005, e["d"]
+            checked += 1
+    assert checked > 400

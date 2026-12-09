@@ -5,53 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AirWatch Accra</title>
 <meta name="description" content="Each evening at 18:00, the chance that tomorrow's air at two Accra sensors is unhealthy (PM2.5 above 35 µg/m³), with advice for schools.">
-<meta name="theme-color" content="#0f3d47">
+<meta name="theme-color" content="#0d264b">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,650&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 <script src="assets/app.js" defer></script>
 </head>
-<body data-page="forecast">
+<body data-page="forecast" data-sky="safe">
+<div class="sky" aria-hidden="true"><div class="layer l-safe"></div><div class="layer l-warn"></div><div class="layer l-none"></div><div class="layer l-night"></div><div class="sun"></div><canvas id="haze"></canvas></div>
 <header class="top">
-  <div class="wrap top-in">
-    <a class="brand" href="./"><img src="assets/icon.svg" alt="" width="36" height="36"><span>AirWatch <em>Accra</em></span></a>
-    <nav aria-label="Main"><a href="./" aria-current="page">Forecast</a><a href="record.html">Track record</a><a href="about.html">How it works</a></nav>
+  <div class="top-in">
+    <a class="brand" href="./"><img src="assets/icon.svg" alt="" width="34" height="34"><span>AirWatch Accra</span></a>
+    <nav class="glass" aria-label="Main"><a href="./" aria-current="page">Forecast</a><a href="record.html">Track record</a><a href="about.html">How it works</a></nav>
   </div>
 </header>
-<svg class="haze" aria-hidden="true"><defs><pattern id="wave" width="48" height="14" patternUnits="userSpaceOnUse"><path d="M0 7 Q12 1 24 7 T48 7" fill="none" stroke="currentColor" stroke-width="2"/></pattern></defs><rect width="100%" height="14" fill="url(#wave)"/></svg>
-
-<main class="wrap">
-  <section class="intro">
-    <h1>Will tomorrow's air be safe for outdoor school activities?</h1>
-    <p class="lede">Every evening at 18:00 we estimate the chance that tomorrow's air will be unhealthy: a 24-hour average of fine dust and smoke (PM2.5) above <span data-k="meta.pm25_threshold">35</span> µg/m³.</p>
+<main>
+  <h1 class="sr-only">Will tomorrow's air be safe for outdoor school activities?</h1>
+  <section class="hero" aria-label="Tomorrow's forecast">
+    <div class="seg glass" id="switch" role="group" aria-label="Sensor"></div>
+    <h2 class="place" id="place">AirWatch Accra</h2>
+    <p class="coords" id="coords">&nbsp;</p>
+    <p class="big" id="big" aria-describedby="big-label">&nbsp;</p>
+    <p class="big-label" id="big-label">&nbsp;</p>
+    <p class="status-line" id="status-line" aria-live="polite">&nbsp;</p>
+    <form class="when glass" onsubmit="return false">
+      <button type="button" data-step="-1" aria-label="Previous evening"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+      <label class="when-l"><span class="when-k">Replay</span><span id="when-text">&nbsp;</span><input type="date" id="evening" aria-label="Choose an evening to replay"></label>
+      <button type="button" data-step="1" aria-label="Next evening"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+    </form>
+    <p class="sr-only" id="picked" aria-live="polite"></p>
+    <p class="replay-note"><b>Archive replay, not a live forecast.</b> The sensor archive ends on <span data-k="meta.last_evening" data-f="date">31 October 2026</span> and there is no live feed. <button type="button" class="linkish" id="latest">Go to the latest evening</button></p>
   </section>
-
-  <p class="notice"><span><b>Archive replay, not a live forecast.</b> The sensor archive ends on <span data-k="meta.last_evening" data-f="date">31 October 2026</span> and there is no live feed, so this page shows the forecast as it would have been made on a past evening.</span></p>
-  <p class="notice" id="error" hidden></p>
-  <noscript><p class="notice">This page needs JavaScript to show the forecasts.</p></noscript>
-
-  <form class="picker" onsubmit="return false">
-    <label for="evening">Evening of</label>
-    <div class="step">
-      <button type="button" data-step="-1" aria-label="Previous evening">‹</button>
-      <input type="date" id="evening">
-      <button type="button" data-step="1" aria-label="Next evening">›</button>
-    </div>
-    <button type="button" class="linkish" id="latest">Latest evening in the archive</button>
-    <p class="picked" id="picked" aria-live="polite"></p>
-  </form>
-
-  <div class="cards" id="cards"></div>
+  <p class="notice glass" id="error" hidden></p>
+  <noscript><p class="notice glass">This page needs JavaScript to show the forecasts.</p></noscript>
+  <div class="mods" id="mods"></div>
 </main>
-
 <footer>
-  <div class="wrap">
-    <p>Advice only, not an official Ghana EPA alert. Low-cost sensors can be inaccurate, especially in very humid weather.</p>
-    <p>Data: <a href="https://www.openafrica.net/dataset/sensorsafrica-airquality-archive-accra">sensors.AFRICA Air Quality Archive, Accra</a> (CC BY). Group 3 capstone, ICS553 Machine Learning Essentials, Ashesi University. <a href="https://github.com/ASU-MICS-2028/mle-group-3-capstone">Source code</a>.</p>
-  </div>
+  <p>Advice only, not an official Ghana EPA alert. Low-cost sensors can be inaccurate, especially in very humid weather.</p>
+  <p>Data: <a href="https://www.openafrica.net/dataset/sensorsafrica-airquality-archive-accra">sensors.AFRICA Air Quality Archive, Accra</a> (CC BY). Group 3 capstone, ICS553 Machine Learning Essentials, Ashesi University. <a href="https://github.com/ASU-MICS-2028/mle-group-3-capstone">Source code</a>.</p>
 </footer>
 </body>
 </html>
