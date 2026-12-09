@@ -142,12 +142,14 @@ def _summarise_hours(hourly: pd.DataFrame, decision_hour: int) -> pd.DataFrame:
 
 
 def _complete_daily(
-    observed: pd.DataFrame, min_hours: int, decision_hour: int = config.DECISION_HOUR
+    observed: pd.DataFrame, min_hours: int, decision_hour: int = config.DECISION_HOUR,
+    min_cut_hours: int | None = None,
 ) -> pd.DataFrame:
     """Add empty rows for missing dates and blank values that fail coverage rules.
 
     Full-day mean: needs ``min_hours`` distinct hours. Cut-off values: need the same
-    share of the hours before the cut-off (e.g. 18 of 24 → 14 of 18).
+    share of the hours before the cut-off (e.g. 18 of 24 → 14 of 18), or
+    ``min_cut_hours`` when given (round 2 experiment C1; labels are unaffected).
     """
     columns = DAILY_OUTPUT_COLUMNS + QC_STAT_COLUMNS
     if observed.empty:
@@ -156,7 +158,7 @@ def _complete_daily(
     for column in columns:
         if column not in observed.columns:
             observed[column] = np.nan
-    min_cut = int(np.ceil(min_hours * decision_hour / 24))
+    min_cut = int(np.ceil(min_hours * decision_hour / 24)) if min_cut_hours is None else min_cut_hours
     completed = []
     for site, site_rows in observed.groupby("site", sort=False):
         start = pd.Timestamp(site_rows["date"].min())
@@ -255,6 +257,7 @@ def daily_aggregate(
     readings: pd.DataFrame,
     min_hours: int = config.DAILY_MIN_HOURS,
     decision_hour: int = config.DECISION_HOUR,
+    min_cut_hours: int | None = None,
 ) -> pd.DataFrame:
     """Return one row per sensor-day, blanking means below the coverage rule.
 
@@ -274,7 +277,8 @@ def daily_aggregate(
         .groupby(["site", "date", "hour"], as_index=False)
         .agg(total=("pm25", "sum"), n_readings=("pm25", "count"), n_zero=("is_zero", "sum"))
     )
-    daily = _complete_daily(_summarise_hours(hourly, decision_hour), min_hours, decision_hour)
+    daily = _complete_daily(_summarise_hours(hourly, decision_hour), min_hours, decision_hour,
+                            min_cut_hours)
     return flag_sensor_faults(daily)
 
 
@@ -378,6 +382,7 @@ def build_daily_file(
     merge_sites: bool = config.MERGE_COLOCATED_SENSORS,
     sites_path: str | Path | None = None,
     decision_hour: int = config.DECISION_HOUR,
+    min_cut_hours: int | None = None,
 ) -> pd.DataFrame:
     """Build and optionally write the shared daily PM2.5 data contract.
 
@@ -423,9 +428,10 @@ def build_daily_file(
             .groupby(["site", "date", "hour"], as_index=False)
             .agg(total=("total", "sum"), n_readings=("n_readings", "sum"), n_zero=("n_zero", "sum"))
         )
-        daily = _complete_daily(_summarise_hours(hourly, decision_hour), min_hours, decision_hour)
+        daily = _complete_daily(_summarise_hours(hourly, decision_hour), min_hours, decision_hour,
+                                min_cut_hours)
     else:
-        daily = _complete_daily(pd.DataFrame(), min_hours, decision_hour)
+        daily = _complete_daily(pd.DataFrame(), min_hours, decision_hour, min_cut_hours)
 
     if site_parts:
         counts = (

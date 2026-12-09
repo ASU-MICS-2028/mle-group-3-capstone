@@ -18,6 +18,13 @@ raw files on 1 Dec 2026 and reproduce the committed results exactly.
   few readings. Check completeness before relying on a month.
 - Readings come from low-cost sensors, which are less accurate than reference monitors,
   especially in high humidity.
+- **The older months (Nov 2019 to Mar 2021) are different.** They hold one instrument only:
+  sensor 1495, a BAM 1020 reference-grade monitor at 5.58, -0.17, one reading per hour. They
+  are used only by the more-data experiment (T1, `reports/experiments/`), never by the main
+  pipeline. Built file (committed): `data/processed/daily_pm25_2019_2021.csv`, 408 days with
+  a valid mean. To rebuild it, download the 17 months by browser into
+  `data/raw_2019_2021/YYYY-MM_sensor_data_archive.csv`, then run
+  `python -c "from pathlib import Path; from src.data import build_daily_file; build_daily_file(sorted(Path('data/raw_2019_2021').glob('*.csv')), 'data/processed/daily_pm25_2019_2021.csv', sites_path='data/interim/sites_2019_2021.csv')"`.
 
 ## Rules
 - Files in `raw/` stay exactly as downloaded. All cleaning happens in code.

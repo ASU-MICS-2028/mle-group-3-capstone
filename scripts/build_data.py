@@ -15,6 +15,11 @@ from src.data import build_daily_file
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--min-hours", type=int, default=config.DAILY_MIN_HOURS)
+    parser.add_argument("--min-cut-hours", type=int, default=None,
+                        help="hours before the cut-off needed for today's values (default: "
+                             "same share as --min-hours; round 2 experiment C1 uses 6)")
+    parser.add_argument("--out", type=Path, default=config.DAILY_PM25_FILE,
+                        help="daily file to write; sites.csv goes next to it")
     parser.add_argument(
         "--merge-colocated",
         action=argparse.BooleanOptionalAction,
@@ -27,14 +32,14 @@ def main() -> None:
     if not paths:
         parser.error(f"no monthly sensor files found in {config.DATA_RAW}")
     daily = build_daily_file(
-        paths, config.DAILY_PM25_FILE, args.min_hours, merge_sites=args.merge_colocated
+        paths, args.out, args.min_hours, merge_sites=args.merge_colocated,
+        min_cut_hours=args.min_cut_hours,
     )
     sites = daily["site"].nunique()
     accepted = int(daily["pm25_mean"].notna().sum())
     print(
         f"Wrote {len(daily)} site-date rows ({accepted} with a valid mean, {sites} sites) "
-        f"to {config.DAILY_PM25_FILE.relative_to(config.ROOT)}; sensor positions in "
-        f"{config.SITES_FILE.relative_to(config.ROOT)}"
+        f"to {args.out}; sensor positions in sites.csv beside it"
     )
 
 
