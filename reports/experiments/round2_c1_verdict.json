@@ -1,0 +1,10 @@
+{
+  "rule1_more_catches_at_equal_false_alarms": true,
+  "rule2_added_warnings_right_at_least_as_often_as_wrong": true,
+  "adopted": true,
+  "threshold": 0.4995,
+  "no_forecast_current": 19,
+  "no_forecast_c1": 2,
+  "bad_days_without_forecast_current": 3,
+  "bad_days_without_forecast_c1": 0
+}

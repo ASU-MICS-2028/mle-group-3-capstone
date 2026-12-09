@@ -27,7 +27,7 @@ for nb in 01_eda 02_baselines 03_models 04_validation; do
   python -m jupyter nbconvert --to notebook --execute --inplace "notebooks/$nb.ipynb"
 done
 
-echo "== Final model, threshold and one-time test score"
+echo "== Final model, threshold and test score"
 python scripts/train_final.py
 
 echo "== Diagnostics, derivations, fairness"
