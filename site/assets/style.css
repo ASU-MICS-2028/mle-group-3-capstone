@@ -150,14 +150,13 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 16px 32px; }
 .mh svg { width: 14px; height: 14px; flex: none; }
 .mod-list .mh, .mod-chart .mh { padding-bottom: 9px; border-bottom: 1px solid var(--hair); }
 
-/* Advice banner */
-.mod-advice { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; }
-.adv-icon { flex: none; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; background: rgba(255, 255, 255, .14); }
-.adv-icon svg { width: 22px; height: 22px; }
-.s-safe .adv-icon { background: rgba(99, 226, 151, .2); color: var(--good); }
-.s-warning .adv-icon { background: rgba(255, 162, 74, .24); color: var(--warn); }
-.mod-advice .mh { margin: 1px 0 2px; }
-.adv-h { margin: 0 0 2px; font-size: 21px; font-weight: 600; letter-spacing: -.01em; }
+/* Advice banner: a status dot, no icon box */
+.mod-advice { padding: 16px 18px 18px; }
+.mod-advice .mh { margin: 0 0 6px; }
+.adv-h { display: flex; align-items: center; gap: 10px; margin: 0 0 3px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.adv-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--none); }
+.s-safe .adv-dot { background: var(--good); box-shadow: 0 0 0 4px rgba(99, 226, 151, .18); }
+.s-warning .adv-dot { background: var(--warn); box-shadow: 0 0 0 4px rgba(255, 162, 74, .22), 0 0 14px rgba(255, 162, 74, .6); }
 .mod-advice p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
 .mod-advice.s-warning { border-color: rgba(255, 162, 74, .55); }
 
