@@ -11,6 +11,12 @@ raw files on 1 Dec 2026 and reproduce the committed results exactly.
 | Primary | sensors.AFRICA Air Quality Archive, Accra (monthly CSV files) | https://www.openafrica.net/dataset/sensorsafrica-airquality-archive-accra | CC-BY |
 | Fallback | AirQo air-quality API (free key) | https://airqo.mak.ac.ug/products/api · key: https://analytics.airqo.net | see AirQo terms |
 | Weather | Open-Meteo historical weather archive (no key) | https://open-meteo.com/ | CC-BY 4.0 |
+| Outside check only | Breathe Accra network (Clarity sensors) via OpenAQ's public archive (no key), location ids 3025580 to 3025594 | https://explore.openaq.org/locations/3025587 · archive: https://openaq-data-archive.s3.amazonaws.com/ | CC0 1.0 (all 15 sites, checked on explore.openaq.org on 4 Dec 2026) |
+
+**Breathe Accra (outside check).** Never used for training. `python scripts/download_breathe_accra.py`
+saves one gzipped CSV per site and day to `data/raw/openaq/<location id>/`, byte for byte, and
+skips files already there. The rules for the check were written before the download:
+`docs/breathe_accra_check.md`.
 
 ## Things to know about the sensors.AFRICA files
 - Column codes: **P0 = PM1, P1 = PM10, P2 = PM2.5**. P2 is the one we predict.
