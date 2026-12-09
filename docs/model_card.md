@@ -44,7 +44,7 @@ The model leans on the most recent hours and the past week.
 - Medical or individual exposure decisions.
 - Other cities (Lagos is a stretch goal only; no data used).
 - Horizons other than the next day, or decision times earlier than 18:00 (features assume an 18:00
-  cut-off, `config.DECISION_HOUR`, proposed in #23).
+  cut-off, `config.DECISION_HOUR`, confirmed in #23).
 - [YOUR WORDS: anything else you would rule out.]
 
 ## 4. Factors

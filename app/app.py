@@ -109,9 +109,15 @@ def main() -> None:
 
     dates = pd.to_datetime(daily["date"]).dt.date
     as_of = dates.max()
+    if not is_demo:
+        st.info(f"**Replay of past data, not a live feed.** The newest readings are from "
+                f"{nice_date(as_of)} {as_of.year}, so this shows the forecast made that evening.")
+    # Only sensors with enough complete days to model (sensor 4847 has about 10).
+    days = daily.groupby("site")["pm25_mean"].count()
+    usable = days[days >= config.MIN_SITE_LABELLED_DAYS].index
     # Sensors with a reading today come first, so the app does not open on "No prediction".
     live = set(daily.loc[dates == as_of, "site"])
-    sites = sorted(daily["site"].dropna().unique(), key=lambda s: (s not in live, s))
+    sites = sorted(usable, key=lambda s: (s not in live, s))
     site = st.selectbox("Choose the sensor nearest your school", sites, format_func=site_label)
     site_rows = daily[daily["site"] == site].sort_values("date")
 
