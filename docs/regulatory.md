@@ -17,9 +17,9 @@ Owner: Kobina (Ethics & documentation lead) · Reviewer: Eric · Issue: #20 · S
 | CC BY (sensors.AFRICA archive, version unconfirmed, §4); CC BY 4.0 (Open-Meteo) | Yes: we redistribute derived data and show it in the app | Attribution block in README, app and report (§4) | [5], [6], [7] |
 | WHO 2021 air-quality guidelines | Not binding; context only | Quoted as context, never as our label | [8] |
 
-[YOUR WORDS: two or three sentences on the overall position: the project is low-risk legally
-because it handles no personal data, but the main regulatory risk is that a user mistakes our
-advice for an official EPA alert.]
+We don't collect any personal data right now (see the table in §2). The real risk here is people
+trusting our app too much. Because we use the exact same number (35) as Ghana's national air
+quality limit (GS 1236), users might think our warning is an official government alert.
 
 ## 2. Ghana Data Protection Act, 2012 (Act 843)
 
@@ -50,13 +50,17 @@ advice for an official EPA alert.]
 coordinates are already published by sensors.AFRICA, but a precise position next to a name could
 point to a host. We name sites by position rounded to 3 decimal places (about 110 m), e.g.
 `5.651_-0.186` (`src/data.py`, `position_name`, in PR #39), and never attach a host's name.
-[YOUR WORDS: is this enough? Say whether you think the rounded position is a risk, and why.]
+We round the sensor coordinates to 3 decimal places, which puts them within about 110 metres. Those
+coordinates are already public on openAFRICA and we don't list any host names, so you can't tell
+who owns the house or building. Still, we should decide if 3 decimals is vague enough or if we
+want to round further.
 
 **What would change this.** If a later version logged users, let parents sign up for alerts, or
 stored phone numbers, the team would become a data controller under s.27 and must register with the
 Commission before collecting anything [1].
-[YOUR WORDS: one sentence on which future feature the team would most likely add and what it would
-need.]
+If we ever add SMS or WhatsApp alerts for parents, we would have to collect their phone numbers.
+That would make us a data controller under Ghana's Data Protection Act (Act 843), meaning we'd
+have to register with the Data Protection Commission under section 27(1).
 
 ## 3. Environmental Protection Authority: who issues official air-quality information
 
@@ -96,8 +100,10 @@ need.]
 3. The report calls the label "sensor 24-hour mean above 35", never "unhealthy by the national
    standard".
 
-[YOUR WORDS: explain in your own words why a school head might over-trust our warning, and why
-the wording in point 1 matters for them.]
+Using 35 as our cutoff makes a warning sound like an official legal limit, even though it isn't.
+Our low-cost sensors read roughly two to three times as high as the CAMS model
+(`reports/sensor_vs_cams.csv`). The EPA is the actual regulator here, running 15 official
+regulatory monitors and 28 sensors across the network [3].
 
 ## 4. Data licences and what attribution we owe
 
@@ -125,9 +131,9 @@ Proposed attribution block (README and app footer):
 
 ## 5. What we are not
 
-[YOUR WORDS: a short paragraph stating the limits: we are not a regulator, not a medical
-service, and not a compliance monitor; we give advice to help a school decide. Mention who the
-user should contact for an official alert.]
+We are not a government regulator, we don't give medical advice, and our numbers can't be used to
+check legal compliance. For official readings, people should go to the EPA or the Ghana Air
+Quality Portal [3].
 
 ## 6. Sources
 
@@ -165,7 +171,6 @@ PM10), ozone, nitrogen dioxide, sulfur dioxide and carbon monoxide*, 2021. 24-ho
 
 ---
 
-**AI-use declaration:** [YOUR WORDS, using the brief's format: "We used [tool(s)] for [purpose(s)].
-All design decisions, analysis and writing were reviewed and owned by the team. No private or
-personal data were uploaded to any AI tool." Say that Claude Code drafted this skeleton and looked
-up the sources, and that Kobina checked each source and wrote every `[YOUR WORDS]` section.]
+## AI-use declaration
+
+Claude Code wrote the analysis code, drafted the document skeletons, checked the figures in the repository, and put my text into the files, correcting figures and spelling. I gathered the evidence points, and Gemini wrote the prose text based on my notes. I reviewed and edited everything before committing. No private or personal data were uploaded to any AI tool.

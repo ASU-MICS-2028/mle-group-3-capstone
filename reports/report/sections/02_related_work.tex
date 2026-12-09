@@ -29,5 +29,11 @@ score for the chance shown in the app.}
 
 \subsection{Documenting data and models}
 % Owner: Kobina. Candidates: \cite{gebru2021datasheets, mitchell2019modelcards}.
-\YOURWORDS{Datasheets and model cards, and how we used them (docs/datasheet.md,
-docs/model\_card.md).}
+To document our dataset and model clearly, we follow two standard templates: Datasheets for
+Datasets~\cite{gebru2021datasheets} and Model Cards for Model Reporting~\cite{mitchell2019modelcards}.
+Gebru et al.\ lay out a checklist for explaining how a dataset was collected, what it covers, and
+where it falls short, which we use in \texttt{docs/datasheet.md} to note our sparse sensor coverage
+and seasonal shifts. Mitchell et al.\ provide a format for reporting how a model works, how it
+performs across different groups, and what it shouldn't be used for, which we apply in
+\texttt{docs/model\_card.md} to highlight site-by-site differences and warn against regulatory
+misuse.

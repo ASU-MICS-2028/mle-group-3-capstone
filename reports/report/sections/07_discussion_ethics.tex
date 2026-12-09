@@ -14,15 +14,39 @@
 % docs/datasheet.md (E1), docs/model_card.md (E6), docs/regulatory.md (E5).
 
 \subsubsection{Who is covered}
-\YOURWORDS{Sensor coverage across Accra (E2): which areas have no sensor and so get no warning.}
+Our data only comes from three spots in Accra, with two active sensors
+about 9.5~km apart % src: scripts/make_fairness.py
+and a rough 2~km coverage radius. % src: src/config.py (COVERAGE_RADIUS_KM)
+Schools far from those spots get no real warning, and protection is uneven even where we do have
+sensors: the model caught most bad days near \texttt{5.651\_-0.186} % src: data/processed/sites.csv
+(29 of 40) % src: reports/fairness_by_site.csv (scripts/make_fairness.py)
+but missed all 12 near \texttt{5.568\_-0.206}, % src: reports/fairness_by_site.csv (scripts/make_fairness.py)
+where quick pollution spikes stayed below the
+35~\pmunit{} cutoff at 18:00. % src: src/config.py (PM25_THRESHOLD, DECISION_HOUR)
 
 \subsubsection{Disaggregated results and mitigation}
-\YOURWORDS{Recall and precision by site and by season (E3); the site the model fails; the
-mitigation and its measured or reasoned effect.}
+During the cleaner 2025/26 Harmattan season, recall dropped % src: reports/split_summary.csv (scripts/make_splits.py)
+from 0.80 to 0.60 % src: reports/final_threshold.json, reports/results_final.csv (scripts/train_final.py)
+because pollution came in shorter bursts,
+four bad days had missing 18:00 readings, % src: reports/fairness_by_site.csv (scripts/make_fairness.py)
+and the two sensors scaled differently against CAMS. Tuning the cutoff for the weaker site
+catches 2 of 9 missed days with only two extra false alarms, % src: reports/fairness_by_site.csv (scripts/make_fairness.py --mitigation)
+so we recommend pairing a site-specific threshold with a clear note in the app explaining when
+predictions are less reliable.
 
 \subsubsection{Proxies}
-\YOURWORDS{Whether site identity or location stands in for neighbourhood wealth (E4).}
+Even though the model doesn't use location as a feature, sensor placement still biases what it
+learns. Alli et al.~\cite{alli2021accra} show that PM2.5 differs between busy commercial areas,
+dense housing, and outer suburbs, so our model mostly reflects the neighbourhoods where sensors
+happen to sit. Because we have no income data and only know that sensors.AFRICA picked the hosts,
+we can't test for wealth bias directly.
 
 \subsubsection{Regulation}
-\YOURWORDS{Act 843, the EPA's role and GS 1236:2019, and licences (E5): advice, not an official
-alert.}
+We don't collect any personal data: sensor coordinates are rounded to
+3 decimal places (about 110~m) % src: src/data.py (position_name)
+and are already public on openAFRICA. Still, using Ghana's GS 1236 limit % src: reports/report/references.bib (gs1236)
+(35~\pmunit{}) % src: reports/report/references.bib (gs1236), src/config.py
+risks making our app look like an official EPA tool even though the sensors read higher than
+CAMS. Finally, if we ever add SMS or WhatsApp alerts for parents, collecting phone numbers would
+make us a data controller and require registration under
+section 27(1) of Ghana's Data Protection Act (Act 843)~\cite{act843}. % src: docs/regulatory.md section 2
