@@ -55,7 +55,7 @@ a:hover { text-decoration-color: currentColor; }
 .top { position: sticky; top: 0; z-index: 10; padding: 12px 16px; }
 .top-in { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 600; font-size: 17px; letter-spacing: -.01em; }
-.brand img { border-radius: 9px; box-shadow: 0 4px 14px -6px rgba(0, 0, 0, .5); }
+.brand img { border-radius: 8px; box-shadow: 0 4px 14px -6px rgba(0, 0, 0, .5); }
 nav.glass { display: flex; gap: 2px; padding: 4px; border-radius: 999px; }
 nav a { color: var(--ink-2); text-decoration: none; font-size: 14px; font-weight: 500; padding: 7px 14px; border-radius: 999px; white-space: nowrap; transition: background .2s, color .2s; }
 nav a:hover { color: #fff; background: rgba(255, 255, 255, .08); }
