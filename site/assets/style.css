@@ -96,11 +96,12 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 16px 32px; }
 .when button:hover:not(:disabled) { background: rgba(255, 255, 255, .12); }
 .when button:disabled { opacity: .3; cursor: default; }
 .when button svg { width: 18px; height: 18px; }
-.when label { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); padding: 0 2px 0 8px; }
-.when input {
-  border: 0; background: transparent; color: #fff; font: inherit; font-size: 15px; font-weight: 500; padding: 6px 4px;
-  color-scheme: dark; font-variant-numeric: tabular-nums; cursor: pointer;
-}
+.when-l { position: relative; display: flex; align-items: baseline; gap: 8px; padding: 8px 10px; border-radius: 999px; cursor: pointer; transition: background .2s; }
+.when-l:hover { background: rgba(255, 255, 255, .1); }
+.when-l:focus-within { outline: 2px solid #fff; outline-offset: 0; }
+.when-k { font-size: 11.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
+#when-text { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.when-l input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; cursor: pointer; color-scheme: dark; }
 .replay-note { margin: 12px auto 0; max-width: 470px; font-size: 13px; color: var(--ink-3); }
 .linkish { border: 0; background: none; padding: 0; color: #fff; font: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .45); text-underline-offset: 3px; cursor: pointer; }
 
@@ -108,15 +109,40 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 16px 32px; }
 .mods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
 .mod { grid-column: span 2; border-radius: var(--r); padding: 14px 16px 16px; min-width: 0; }
 .mod-gauge, .mod-next { grid-column: span 1; }
+.mod-no-gauge .mod-next { grid-column: span 2; }
 @media (min-width: 800px) {
   .mods { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
   .mod-advice { grid-column: span 12; }
   .mod-list { grid-column: span 6; grid-row: span 2; }
   .mod-gauge, .mod-next { grid-column: span 3; }
   .mod-pm { grid-column: span 6; }
-  .mod-chart { grid-column: span 8; }
-  .mod-rec { grid-column: span 4; }
+  .mod-why { grid-column: span 6; }
+  .mod-chart { grid-column: span 6; }
+  .mod-rec { grid-column: span 12; display: grid; grid-template-columns: minmax(180px, 1fr) minmax(260px, 1.6fr) minmax(220px, 1.2fr); column-gap: 32px; align-items: start; }
+  .mod-rec .mh { grid-column: 1 / -1; }
+  .mod-rec .stack { margin-top: 6px; }
+  .mod-rec .rec-fa { margin-top: 0; padding-top: 0; border-top: 0; }
+  .mod-no-gauge .mod-next { grid-column: span 6; }
 }
+.mods.swap .mod { animation: modIn .45s cubic-bezier(.2, .8, .2, 1) both; }
+.mods.swap .mod:nth-child(2) { animation-delay: .03s; } .mods.swap .mod:nth-child(3) { animation-delay: .06s; }
+.mods.swap .mod:nth-child(4) { animation-delay: .09s; } .mods.swap .mod:nth-child(n+5) { animation-delay: .12s; }
+@keyframes modIn { from { opacity: .35; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Why this forecast: pushes up (orange) and down (green), labelled in words too */
+.why { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.why li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(70px, 1fr) 4.6em; align-items: center; gap: 12px; padding: 7px 0; }
+.why li + li { box-shadow: 0 -1px 0 var(--hair); }
+.w-l { font-size: 15px; font-weight: 500; line-height: 1.25; }
+.w-l small { display: block; font-size: 12.5px; font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.w-bar { position: relative; height: 8px; border-radius: 4px; background: rgba(0, 0, 0, .16); }
+.w-bar::after { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: rgba(255, 255, 255, .45); }
+.w-bar i { position: absolute; top: 0; bottom: 0; border-radius: 4px; min-width: 3px; }
+.w-bar i.up { background: linear-gradient(90deg, #ffc46b, var(--warn)); }
+.w-bar i.down { background: linear-gradient(270deg, #a6efc4, var(--good)); }
+.w-v { font-size: 12.5px; font-weight: 600; text-align: right; }
+.w-v.up { color: #ffc188; } .w-v.down { color: #9cf0bf; }
+.dim { color: var(--ink-3); }
 .mh {
   display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 12.5px; font-weight: 600;
   letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3);
@@ -330,3 +356,17 @@ footer p { margin: 4px auto; max-width: 720px; }
   .glass, .mod { background: rgba(10, 24, 48, .78); }
 }
 .nw { white-space: nowrap; }
+
+/* Month by month (track record) */
+.season { margin-bottom: 16px; }
+.season-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.season-svg text { font-size: 11px; fill: var(--ink-3); font-family: var(--font); }
+.season-svg .val { fill: var(--ink-2); font-weight: 600; }
+.season-svg .base { stroke: rgba(255, 255, 255, .4); }
+.s-c { fill: var(--warn); } .s-m { fill: var(--bad); } .s-n { fill: rgba(255, 255, 255, .35); } .s-f { fill: var(--alarm); opacity: .8; }
+.season-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
+.season-key span { display: inline-flex; align-items: center; gap: 6px; }
+.sw.fa { background: var(--alarm); }
+.big .none { display: inline-block; font-size: .42em; font-weight: 300; letter-spacing: -.01em; color: var(--ink-2); padding: .55em 0 .4em; }
+.table-wrap + .small { margin-top: 10px; }
+.big .lt { font-size: .5em; font-weight: 300; vertical-align: .55em; margin-right: .06em; }

@@ -34,6 +34,7 @@ const I = {
   target: svg('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/>'),
   left: svg('<path d="M14.5 6l-6 6 6 6"/>'),
   right: svg('<path d="M9.5 6l6 6-6 6"/>'),
+  why: svg('<path d="M4 18h16"/><path d="M12 18V6"/><path d="M12 9h6M12 13H7"/>'),
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -110,7 +111,26 @@ const haze = (() => {
     },
   };
 })();
-function setSky(sky, level) { document.body.dataset.sky = sky; haze.set(level, sky); }
+const THEME = { safe: "#0d264b", warning: "#261a17", no_data: "#1b2127", night: "#0d1f3d" };
+function setSky(sky, level) {
+  document.body.dataset.sky = sky; haze.set(level, sky);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m && THEME[sky]) m.content = THEME[sky];
+}
+// The big number rolls to its new value, like a weather app's temperature.
+function countTo(el, text) {
+  const to = parseFloat(text.replace(/[<>]/g, "")), from = parseFloat(el.dataset.v);
+  const draw = (v) => { el.innerHTML = `${String(v).replace(/^([<>])/, '<span class="lt">$1</span>')}<span class="u">%</span>`; };
+  el.dataset.v = Number.isFinite(to) ? to : "";
+  if (!Number.isFinite(to) || !Number.isFinite(from) || /[<>.]/.test(text) || matchMedia("(prefers-reduced-motion: reduce)").matches) return draw(text);
+  const t0 = performance.now(), dur = 450, id = (el.dataset.anim = Math.random());
+  const step = (t) => {
+    if (el.dataset.anim != id) return;
+    const k = Math.min(1, (t - t0) / dur), ease = 1 - Math.pow(1 - k, 3);
+    draw(Math.round(from + (to - from) * ease));
+    if (k < 1) requestAnimationFrame(step); else draw(text);
+  };
+  requestAnimationFrame(step);
+}
 
 // ---------- Forecast page modules ----------
 function adviceMod(status, next) {
@@ -226,13 +246,41 @@ function recMod(site) {
   const m = site.model, weak = m.recall != null && m.recall < 0.5, all = m.all_bad || 1;
   const seg = (k, n) => (n ? `<span class="${k}" style="flex:${n}"></span>` : "");
   return `<section class="mod mod-rec"><h2 class="mh">${I.target} Test season here</h2>
-    <div class="rec-big"><b>${m.caught}</b><span>of ${m.all_bad} bad days warned</span></div>
-    <div class="stack" role="img" aria-label="${m.caught} warned, ${m.missed} missed, ${m.bad_no_forecast} with no forecast, of ${m.all_bad} bad days">${seg("caught", m.caught)}${seg("missed", m.missed)}${seg("bnf", m.bad_no_forecast)}</div>
+    <div class="rec-a"><div class="rec-big"><b>${m.caught}</b><span>of ${m.all_bad} bad days warned</span></div></div>
+    <div class="rec-b"><div class="stack" role="img" aria-label="${m.caught} warned, ${m.missed} missed, ${m.bad_no_forecast} with no forecast, of ${m.all_bad} bad days">${seg("caught", m.caught)}${seg("missed", m.missed)}${seg("bnf", m.bad_no_forecast)}</div>
     <ul class="rec-legend"><li><i class="sw caught"></i>Warned in time<b>${m.caught}</b></li><li><i class="sw missed"></i>Missed<b>${m.missed}</b></li>
-      <li><i class="sw bnf"></i>No reading before 18:00<b>${m.bad_no_forecast}</b></li></ul>
-    <p class="rec-fa">${m.false_alarm} false alarm${m.false_alarm === 1 ? "" : "s"} on safe days.</p>
+      <li><i class="sw bnf"></i>No reading before 18:00<b>${m.bad_no_forecast}</b></li></ul></div>
+    <div class="rec-c"><p class="rec-fa">${m.false_alarm} false alarm${m.false_alarm === 1 ? "" : "s"} on safe days.</p>
     ${weak ? `<p class="weak-note">Bad days are rare here and the forecast missed most of them. Treat “Likely safe” here with care.</p>` : ""}
-    <a class="more" href="record.html#${site.id}">See every evening ${I.right}</a></section>`;
+    <a class="more" href="record.html#${site.id}">See every evening ${I.right}</a></div></section>`;
+}
+
+
+const ug = (v) => `${v.toFixed(1)} µg/m³`;
+const WHY = { // Plain names for the model's eight inputs (src/features.py).
+  pm25_today: ["Today so far", ug],
+  pm25_last6h: ["Last 6 hours", ug],
+  pm25_peak_hour: ["Today's worst hour", ug],
+  pm25_yesterday: ["Yesterday", ug],
+  pm25_change_1d: ["Change since yesterday", (v) => `${v > 0 ? "+" : ""}${v.toFixed(1)} µg/m³`],
+  pm25_mean_3d: ["3-day average", ug],
+  pm25_mean_7d: ["7-day average", ug],
+  days_above_7d: ["Bad days in the past week", (v) => `${Math.round(v)} of 7`],
+};
+function whyMod(e, meta) {
+  if (!e || !e.c || !meta.features) return "";
+  const items = meta.features.map((f, i) => ({ f, c: e.c[i], x: e.x[i] })).sort((a, b) => Math.abs(b.c) - Math.abs(a.c));
+  const scale = Math.max(1, ...items.map((t) => Math.abs(t.c)));
+  const shown = items.slice(0, 5);
+  const rows = shown.map(({ f, c, x }) => {
+    const [label, fmt] = WHY[f] || [f, (v) => String(v)], up = c >= 0;
+    const w = (Math.abs(c) / scale) * 50;
+    return `<li><span class="w-l">${label}<small>${x == null ? "no reading" : fmt(x)}</small></span>
+      <span class="w-bar" aria-hidden="true"><i class="${up ? "up" : "down"}" style="${up ? "left" : "right"}:50%;width:${w.toFixed(1)}%"></i></span>
+      <span class="w-v ${up ? "up" : "down"}">${up ? "Raised" : "Lowered"}</span></li>`;
+  }).join("");
+  return `<section class="mod mod-why"><h2 class="mh">${I.why} Why this forecast</h2><ol class="why">${rows}</ol>
+    <p class="mod-foot dim">Each bar is how far that input moved the chance from a typical evening.${items.length > shown.length ? ` ${items.length - shown.length} smaller inputs not shown.` : ""}</p></section>`;
 }
 
 function forecastPage(data) {
@@ -251,28 +299,33 @@ function forecastPage(data) {
     const { day, site } = state(), e = site.byDate.get(day), status = statusOf(e), next = addDays(day, 1);
     store.set("aw-site", site.id);
     input.value = day;
+    $("#when-text").textContent = `${fmtDate(day, { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · 18:00`;
     $("[data-step='-1']").disabled = day <= meta.first_evening;
     $("[data-step='1']").disabled = day >= meta.last_evening;
     document.querySelectorAll("#switch button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.site === site.id));
     $("#place").textContent = site.name;
     $("#coords").textContent = `Accra · ${coords(site)}`;
     if (status === "no_data") {
-      $("#big").innerHTML = "–";
+      $("#big").innerHTML = '<span class="none">No data</span>'; $("#big").dataset.v = "";
       $("#big-label").textContent = "No prediction this evening";
       $("#status-line").innerHTML = "No reading before 18:00";
     } else {
       const c = chanceShort(e, meta);
-      $("#big").innerHTML = `${c.replace("%", "")}<span class="u">%</span>`;
+      countTo($("#big"), c.replace("%", ""));
       $("#big-label").textContent = `chance tomorrow's air is unhealthy`;
       $("#status-line").innerHTML = `<b>${HEADLINE[status]}</b> · <span class="nw">Today ${e.today.toFixed(1)} µg/m³</span>`;
     }
     $("#picked").textContent = `What a school head would have seen at 18:00 on ${fmtDate(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}, for ${fmtDate(next, { weekday: "long" })}.`;
     setSky(status, e && e.today);
-    $("#mods").innerHTML = adviceMod(status, next) + listMod(site, day, meta)
+    const mods = $("#mods");
+    mods.innerHTML = adviceMod(status, next) + listMod(site, day, meta)
       + (status === "no_data" ? "" : gaugeMod(e, meta)) + nextMod(e, day, meta)
       + (status === "no_data" ? "" : pmMod(site, e, day, meta))
+      + (status === "no_data" ? "" : whyMod(e, meta))
       + `<section class="mod mod-chart"><h2 class="mh">${I.bars} Last 14 days<span class="mh-key"><i></i>${meta.pm25_threshold} unhealthy</span></h2><figure class="chart" data-site="${site.id}"></figure></section>`
       + recMod(site);
+    mods.classList.toggle("mod-no-gauge", status === "no_data");
+    mods.classList.remove("swap"); void mods.offsetWidth; mods.classList.add("swap");
     drawChart();
   };
   const drawChart = () => {
@@ -284,6 +337,17 @@ function forecastPage(data) {
   input.addEventListener("change", () => go(input.value, state().site));
   document.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => { const s = state(); go(addDays(s.day, +b.dataset.step), s.site); }));
   $("#latest").addEventListener("click", () => go(meta.last_evening, state().site));
+  $(".when-l").addEventListener("click", () => { try { input.showPicker(); } catch { input.focus(); } });
+  // Swipe sideways on the hero to change sensor, like paging between places in a weather app.
+  let t0 = null;
+  $(".hero").addEventListener("touchstart", (ev) => { t0 = ev.touches[0]; }, { passive: true });
+  $(".hero").addEventListener("touchend", (ev) => {
+    if (!t0) return;
+    const t = ev.changedTouches[0], dx = t.clientX - t0.clientX, dy = t.clientY - t0.clientY; t0 = null;
+    if (Math.abs(dx) < 60 || Math.abs(dy) > 50) return;
+    const s = state(), i = data.sites.indexOf(s.site), n = data.sites.length;
+    go(s.day, data.sites[(i + (dx < 0 ? 1 : -1) + n) % n]);
+  }, { passive: true });
   $("#switch").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) go(state().day, data.sites.find((s) => s.id === b.dataset.site)); });
   addEventListener("keydown", (ev) => {
     if (ev.target.closest("input, textarea, select") || ev.metaKey || ev.ctrlKey || ev.altKey) return;
@@ -294,6 +358,38 @@ function forecastPage(data) {
 }
 
 // ---------- Track record page ----------
+function season(site, months, meta, width = 640) {
+  // Bad days per month, split by what the forecast did; false alarms hang below the line.
+  const W = Math.max(300, Math.round(width)), H = 200, L = 4, R = 4, T = 18, mid = 146, n = months.length, slot = (W - L - R) / n, bw = Math.min(26, slot * 0.56);
+  const tally = months.map(([key, list]) => {
+    const c = { caught: 0, missed: 0, bad_no_forecast: 0, false_alarm: 0 };
+    list.forEach((e) => { if (e.outcome in c) c[e.outcome]++; });
+    return [key, c];
+  });
+  const top = Math.max(5, ...tally.map(([, c]) => c.caught + c.missed + c.bad_no_forecast));
+  const fa = Math.max(3, ...tally.map(([, c]) => c.false_alarm));
+  const u = (mid - T) / top, d = Math.min(u, (H - mid - 30) / fa);
+  const cols = tally.map(([key, c], i) => {
+    const x = L + slot * i + (slot - bw) / 2, cx = x + bw / 2;
+    let y = mid, parts = "";
+    for (const [k, cls] of [["caught", "s-c"], ["missed", "s-m"], ["bad_no_forecast", "s-n"]]) {
+      if (!c[k]) continue;
+      const h = c[k] * u; y -= h;
+      parts += `<rect class="${cls}" x="${x}" y="${y}" width="${bw}" height="${Math.max(1, h - 1.5)}" rx="3"/>`;
+    }
+    const total = c.caught + c.missed + c.bad_no_forecast;
+    const label = fmtDate(key + "-01", { month: "short" });
+    const tip = `${fmtDate(key + "-01", { month: "long", year: "numeric" })}: ${total} bad days (${c.caught} warned, ${c.missed} missed, ${c.bad_no_forecast} no forecast), ${c.false_alarm} false alarms`;
+    return `<g><title>${tip}</title>${parts}${total ? `<text class="val" x="${cx}" y="${y - 5}" text-anchor="middle">${total}</text>` : ""}
+      ${c.false_alarm ? `<rect class="s-f" x="${x}" y="${mid + 3}" width="${bw}" height="${c.false_alarm * d}" rx="3"/>` : ""}
+      <text x="${cx}" y="${H - 4}" text-anchor="middle">${label}</text></g>`;
+  }).join("");
+  return `<h2 class="mh">${I.bars} Month by month at ${site.name}</h2>
+    <svg class="season-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bad days per month at ${site.name}, split into warned, missed and no forecast, with false alarms below the line">
+      <line class="base" x1="${L}" x2="${W - R}" y1="${mid + 1.5}" y2="${mid + 1.5}"/>${cols}</svg>
+    <p class="season-key"><span><i class="sw caught"></i>Warned</span><span><i class="sw missed"></i>Missed</span><span><i class="sw bnf"></i>No forecast</span><span><i class="sw fa"></i>False alarms (below the line)</span></p>`;
+}
+
 function recordPage(data) {
   const { meta } = data, rows = [["Our model", "model"], ["Simple rule: tomorrow = today", "naive"]];
   $("#compare tbody").innerHTML = data.sites.flatMap((s) => rows.map(([label, k], i) => {
@@ -317,6 +413,8 @@ function recordPage(data) {
       months.get(key).push(e);
     }
     document.querySelectorAll("[data-o]").forEach((b) => { b.textContent = counts[b.dataset.o]; });
+    const box = $("#season");
+    box.innerHTML = season(site, [...months], meta, box.clientWidth - 32);
     const dow = ["M", "T", "W", "T", "F", "S", "S"].map((d) => `<span class="dow" aria-hidden="true">${d}</span>`).join("");
     $("#months").innerHTML = [...months].map(([key, list]) => {
       const lead = (toDate(list[0].d).getUTCDay() + 6) % 7;
@@ -329,6 +427,7 @@ function recordPage(data) {
     }).join("");
   };
   places.addEventListener("change", (ev) => { location.hash = ev.target.value; });
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
   addEventListener("hashchange", render);
   render();
 }

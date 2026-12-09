@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#0d264b">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap">
@@ -33,8 +34,7 @@
     <p class="status-line" id="status-line" aria-live="polite">&nbsp;</p>
     <form class="when glass" onsubmit="return false">
       <button type="button" data-step="-1" aria-label="Previous evening"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
-      <label for="evening">Replay</label>
-      <input type="date" id="evening">
+      <label class="when-l"><span class="when-k">Replay</span><span id="when-text">&nbsp;</span><input type="date" id="evening" aria-label="Choose an evening to replay"></label>
       <button type="button" data-step="1" aria-label="Next evening"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
     </form>
     <p class="sr-only" id="picked" aria-live="polite"></p>
