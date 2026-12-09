@@ -18,7 +18,7 @@ summaries up to 18:00, quality flags, and CAMS/ERA5 weather drivers. Built by
 
 | Question | Answer |
 |---|---|
-| For what purpose was the dataset created? | To train and evaluate a next-day warning of unhealthy PM2.5 for schools in Accra (`README.md`). [YOUR WORDS: one sentence on the gap it fills.] |
+| For what purpose was the dataset created? | To train and evaluate a next-day warning of unhealthy PM2.5 for schools in Accra (`README.md`). Right now, there isn't a free, neighbourhood-level next-day air quality warning for Accra: the EPA posts current readings, not tomorrow's forecast (Ghana Air Quality Portal checked by Kobina, 5 Dec 2026: no next-day forecast). Our dataset tries to fill that gap so schools can plan ahead. |
 | Who created it? | ICS553 Group 3, Ashesi University, Fall 2026. Pipeline by Clifford (#38) and Mubarak (#39). The underlying readings are from sensors.AFRICA. |
 | Who funded it? | No funding. The source sensors are run by sensors.AFRICA. **CHECK (Clifford):** who funds and hosts the Accra sensors, from the openAFRICA page. |
 
@@ -36,14 +36,14 @@ co-location group.
 
 | Site (position name) | Sensors | Months with PM2.5 data | Used for modelling? |
 |---|---|---|---|
-| `5.651_-0.186` | 4827, 4829, 4831; also 4947, 4948, 4950 (PM2.5 in Dec 2025 – Jan 2026 only) | Sep 2023 – Oct 2026 (4827 to Jun 2026) | Yes, merged into one site |
+| `5.651_-0.186` | 4827, 4829, 4831; also 4906–4920 (even ids, Dec 2024 – May 2025) and 4947, 4948, 4950, 4951 (Dec 2025 – Jan 2026) | Sep 2023 – Oct 2026 (4827 to Jun 2026) | Yes, merged into one site |
 | `5.568_-0.206` | 4833 | Sep 2023 – Oct 2026 | Yes |
-| **CHECK (Clifford)** | 4847 | Feb 2024 – Jan 2025, 155 days with data | No: 155 days with any reading but about 10 labelled days (`src/config.py`; **CHECK (Clifford):** why so few), under `config.MIN_SITE_LABELLED_DAYS` (100) |
-| **CHECK (Clifford)** | 4906, 4908, 4910, 4912, 4914, 4916, 4918, 4920 | Dec 2024 – May 2025 at most | **CHECK:** are these in the daily table, and where are they? |
-| **CHECK (Clifford)** | 4946, 4949, 4951 | Dec 2025 – Jan 2026 at most (4949 has no PM2.5) | No |
+| `5.551_-0.200` (about 2 km from 4833) | 4847 | Feb 2024 – Jan 2025, 155 days with data | No: on the 155 days with any reading it reported a median of 11 hours, so only 10 days reached the 18-hour rule (`data/processed/daily_pm25.csv`), under `config.MIN_SITE_LABELLED_DAYS` (100) |
+| not in `sites.csv` | 4946 (7 PM2.5 rows), 4949 (none) | Dec 2025 – Jan 2026 at most | No |
 
-Source: `reports/data_completeness.csv` (`scripts/assess_data.py`), positions from
-`config.MERGE_COLOCATED_SENSORS` and `data/README.md`. These sensor ids have rows but **no** PM2.5 (P2)
+Source: `reports/data_completeness.csv` (`scripts/assess_data.py`); positions from
+`data/processed/sites.csv` (`scripts/build_data.py`). So the archive has only **three** positions in
+three years, and only two have enough data to model. These sensor ids have rows but **no** PM2.5 (P2)
 readings: 4828, 4832, 4834, 4848, 4907, 4909, 4913, 4915, 4917, 4919, 4921 and 4949; **CHECK (Clifford):** say what they measure
 (probably temperature/humidity).
 
@@ -60,8 +60,10 @@ per season (from `reports/split_summary.csv`, #40):
 | Validation 2024/25 | 379 | 133 (35%) |
 | Test 2025/26 | 562 | 52 (9%) |
 
-[YOUR WORDS: what you think explains the much lower rate in 2025/26, and why it matters. Hint:
-look at sensor faults in that season and at the Harmattan figures before guessing.]
+There were far fewer bad air days in the 2025/26 season, and the CAMS model suggests the air was
+cleaner: its Harmattan average at 5.568_-0.206 dropped from 33.5 to 23.8 to 14.1 µg/m³ over the
+three seasons (`reports/sensor_vs_cams.csv`). At the same time, the two active sensors drifted
+apart in how high they read compared to CAMS (see `docs/fairness.md` §2.1).
 
 **Missing data.** Measured in `reports/data_completeness.csv` (share of days with at least one
 PM2.5 reading, before fault checks):
@@ -82,7 +84,9 @@ sensor host locations.
 
 **Is it a sample?** Yes: two fixed positions stand in for a city of several million. They were
 placed by sensors.AFRICA, not chosen to represent Accra. Coverage gaps are analysed in
-`docs/fairness.md` §1 (E2). [YOUR WORDS: what this means for who the warning serves.]
+`docs/fairness.md` §1 (E2). Across three years of data, sensors were only ever placed at three known spots, and we only use
+two of them (about 9.5 km apart). That means the dataset only really tells us about the air right
+around those two spots; anyone living far away gets nothing from it.
 
 ## 3. Collection process
 
@@ -105,13 +109,23 @@ Low-cost optical sensors count particles by light scattering; in humid air parti
 water and grow, so the sensor over-reads. Evidence we have:
 - Accra-specific: Raheja et al. (2023) compared low-cost sensors with reference monitors in Accra
   and developed correction factors (see `reports/report/references.bib`, entry
-  `raheja2023accra`, #46). [YOUR WORDS: summarise what they found, after reading the paper.]
+  `raheja2023accra`, #46). From the abstract: three sensor brands (QuantAQ
+  Modulair-PM, PurpleAir PA-II, Clarity Node-S) were co-located with a reference-grade Teledyne
+  monitor in Accra. All were strongly correlated with the reference but "biased high for ambient
+  mixture of sources found in Accra"; mean absolute error was 3.04, 4.54 and 13.68 µg/m³. A Gaussian
+  Mixture Regression correction was applied to a 17-sensor Clarity network (2018–2021), giving a
+  network daily mean of 23.4 µg/m³. The abstract does not say how humidity affected the sensors.
 - US-wide: raw PurpleAir sensors (which use the same Plantower sensor family) over-read by about
   40%, and a correction with a humidity term reduced the bias (Barkjohn et al., 2021).
 - Our own data: on the Roadmap (#35, 29 Nov) the Modelling lead found the sensor reads about 2.3×
   the CAMS model in Sep–Nov, readings rise with humidity, and applying the US EPA correction would
-  cut unhealthy days from about 20% to 0.7%. **CHECK:** that analysis is in a comment, not in a
-  notebook; it needs a script or notebook in the repo before the report quotes it.
+  cut unhealthy days from about 20% to 0.7%. The sensor-to-CAMS part is now reproducible:
+  `reports/sensor_vs_cams.csv` (`scripts/sensor_vs_cams.py`) gives a ratio of mean sensor PM2.5 to
+  mean CAMS PM2.5 between 2.2 and 3.0 in Sep–Nov at the start of each season, at both sites in all
+  three seasons. The sensor value is the full-day mean and the CAMS value the mean of the hours
+  before 18:00 (`src/exogenous.py`); matching the hours barely changes the ratio. **CHECK
+  (Mubarak):** the humidity link and the US EPA correction (20% → 0.7%) still have no script in the
+  repo; quote them only once they do.
 
 So our label means "the sensor's 24-hour mean is above 35", not "the air breached the national
 standard" (`docs/regulatory.md` §3.2).
@@ -124,7 +138,7 @@ Plan (Clifford + Kobina):
 2. Daily-average both on Accra local days with the same 18-hour rule.
 3. Report the correlation, mean bias and the share of days both call "above 35" (`scripts/` +
    a figure in `reports/figures/`).
-[YOUR WORDS: interpret the result once it exists.]
+[TODO (Kobina): waiting on Clifford's check in issue #58 before filling this in.]
 
 ## 4. Preprocessing, cleaning, labelling
 
@@ -154,9 +168,9 @@ committed.
   - judging compliance with GS 1236:2019 or any legal limit (uncorrected low-cost sensors);
   - describing air quality in parts of Accra far from the two positions;
   - health or exposure studies of individuals;
-  - [YOUR WORDS: any other misuse you can foresee.]
-- **Risks to people:** [YOUR WORDS: e.g. a neighbourhood with no sensor may assume it is safe;
-  a school near the lower-reading site may get fewer warnings (see `docs/fairness.md`).]
+  - studying long-term health effects.
+- **Risks to people:** If a neighbourhood doesn't get a warning, that doesn't mean the air is
+  clean; it probably just means there's no sensor nearby.
 
 ## 6. Distribution
 
@@ -171,13 +185,14 @@ committed.
 ## 7. Maintenance
 
 - **Maintainer:** Group 3 until the end of the course (Dec 2026); after that, unmaintained.
-  [YOUR WORDS: say who to contact, if anyone.]
+  If you have questions about the data, open an issue on the GitHub issues page
+  (https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues).
 - **Updates:** the archive keeps growing; re-running the scripts with a later
   `--end-month` extends it. Results in `reports/` are tied to Sep 2023 – Oct 2026.
 - **Errata:** changes to cleaning rules are recorded in `data/README.md` and the PR history.
 
 ---
 
-**AI-use declaration:** [YOUR WORDS, using the brief's format. Say that Claude Code drafted this
-skeleton from the repository's own files, and that Kobina and Clifford checked every fact and
-Kobina wrote every `[YOUR WORDS]` section.]
+## AI-use declaration
+
+Claude Code wrote the analysis code, drafted the document skeletons, checked the figures in the repository, and put my text into the files, correcting figures and spelling. I gathered the evidence points, and Gemini wrote the prose text based on my notes. I reviewed and edited everything before committing. No private or personal data were uploaded to any AI tool.

@@ -110,6 +110,14 @@ COVERAGE_RADIUS_KM = 2.0
 An assumption for illustration, not a measured footprint; docs/fairness.md section 1
 says why and how the picture changes with other radii."""
 
+SEASON_EDGES = ("2023-09-01", VALIDATION_START, TEST_START, "2026-11-01")
+"""Start of each season and the end of the last one, for the sensor-vs-CAMS check
+(src/sensor_check.py). The middle two are the split dates above; the last edge is
+the day after the last data (Oct 2026)."""
+
+SEASON_LABELS = ("2023/24", "2024/25", "2025/26")
+"""Names of the seasons between consecutive SEASON_EDGES."""
+
 
 # --- Data acquisition and aggregation ----------------------------------------
 # Owned by the Data lead. Source resources are selected from the openAFRICA

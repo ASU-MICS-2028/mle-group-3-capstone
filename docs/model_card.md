@@ -19,9 +19,9 @@ Reviewer: Eric · Issue: #21 · Status: **draft skeleton**
 | Training data | All labelled site-days 2023-09-14 to 2025-03-17 (train + validation seasons), two sites | `src/final.py` (`run_final`); `reports/split_summary.csv` |
 | Chosen how | 80 candidates (5 model families × settings × weighting × 2 feature sets) on monthly expanding-window folds; ties within 0.005 PR-AUC broken by Brier skill, then simplicity | `src/tuning.py`; `notebooks/04_validation.ipynb`; PR #43 |
 | Developers | ICS553 Group 3, Ashesi University, Fall 2026. Modelling lead: Mubarak | `TASKS.md` |
-| Version / date | [YOUR WORDS: the commit hash of the merged final model, and the date] | |
-| Licence | [YOUR WORDS: the repo's licence, if the team picks one] | |
-| Contact | [YOUR WORDS] | |
+| Version / date | `models/final_model.joblib` at commit `3b0e7d6`, 1 Dec 2026 | |
+| Licence | None chosen by the team | |
+| Contact | GitHub issues: https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues | |
 
 **Largest coefficients** (standardised inputs): `pm25_last6h` 0.97, `pm25_mean_7d` 0.76,
 `pm25_today` 0.71, `pm25_mean_3d` 0.64, `pm25_yesterday` 0.63 (`reports/final_model_coefficients.csv`).
@@ -34,7 +34,9 @@ The model leans on the most recent hours and the past week.
   `docs/problem_framing.md`, PR #37).
 - **Primary use:** an advisory next-day warning for the area **near one of the two sensor sites**,
   shown in the Streamlit app (`app/app.py`, PR #37) with its chance and the last 14 days of readings.
-- [YOUR WORDS: one sentence on why a warning, rather than a forecast number, suits this user.]
+- Teachers and school heads just need a simple yes or no answer on whether to move PE indoors
+  tomorrow. We still show the percentage chance next to it so they can see how close it was to the
+  cutoff.
 
 ## 3. Out-of-scope uses
 
@@ -45,7 +47,8 @@ The model leans on the most recent hours and the past week.
 - Other cities (Lagos is a stretch goal only; no data used).
 - Horizons other than the next day, or decision times earlier than 18:00 (features assume an 18:00
   cut-off, `config.DECISION_HOUR`, confirmed in #23).
-- [YOUR WORDS: anything else you would rule out.]
+- Don't use this model to rank which Accra neighbourhoods are cleaner than others, and don't use it
+  to measure someone's long-term health exposure.
 
 ## 4. Factors
 
@@ -96,7 +99,10 @@ Sources: `reports/results_final_ci.csv`, `reports/results_final.csv` (`scripts/t
 **The recall target was not met.** The threshold was set for recall 0.80 on validation folds
 (reached 0.80 there, `reports/final_threshold.json`), but the test season gave 0.60. The model is not
 clearly better or worse than the naive rule on recall; its chance is better calibrated (Brier skill
-0.35). [YOUR WORDS: what you think explains the drop, after reading §8.2 and the datasheet.]
+0.35). Recall dropped in 2025/26 for a few reasons: the Harmattan season was much cleaner
+overall, the bad days happened in short bursts instead of long stretches, the two sensors drifted
+apart in how they read, and four bad days didn't even have sensor readings ready by the 18:00
+cutoff (`reports/fairness_by_site.csv`).
 
 ### 8.2 By site and season (test season)
 
@@ -108,7 +114,9 @@ clearly better or worse than the naive rule on recall; its chance is better cali
 | Other months | 4 | 0.00 (0.00–0.49) | 0.00 | 0.00 |
 
 Source: `reports/fairness_by_site.csv` (`scripts/make_fairness.py`). Full analysis and the proposed
-per-site threshold mitigation: `docs/fairness.md` §2 (E3, #48). **Mitigation result: pending** (run
+per-site threshold mitigation: `docs/fairness.md` §2 (E3, #48). **Mitigation result** (per-site thresholds chosen on the rolling folds, applied once to the test
+season): 5.568_-0.206 goes from 0 to 2 of 9 scored bad days caught (false alarms 2 → 4); overall
+29 → 30 of 48 (`reports/fairness_by_site.csv`; produced by
 `python scripts/make_fairness.py --mitigation`).
 
 ## 9. Ethical considerations
@@ -120,7 +128,9 @@ per-site threshold mitigation: `docs/fairness.md` §2 (E3, #48). **Mitigation re
   (`docs/fairness.md` §3).
 - **Over-trust:** the warning must read as advice, not an official EPA alert (`docs/regulatory.md` §3).
 - **Privacy:** no personal data (`docs/regulatory.md` §2).
-- [YOUR WORDS: which of these matters most for the user, and why.]
+- The biggest issue is uneven protection: one site caught zero bad days while the other caught most
+  of them, and huge parts of the city have no sensor at all. If a school relies on an app that
+  quietly misses every bad day in their area, kids end up exercising outside in unhealthy air.
 
 ## 10. Caveats and recommendations
 
@@ -131,10 +141,12 @@ per-site threshold mitigation: `docs/fairness.md` §2 (E3, #48). **Mitigation re
 - The 18:00 decision time is confirmed (#23); the recall target (0.80) is provisional (#24).
 - April–September 2025 is missing, so training holds only one full dry-to-wet transition (2024);
   the 2025 one falls in the gap.
-- [YOUR WORDS: two or three recommendations for anyone using or extending the model.]
+- We should check our sensors against an official reference monitor, add per-site thresholds or
+  reliability notes in the app, retrain the model with the 2025/26 season included, and eventually
+  get sensors placed in more neighbourhoods.
 
 ---
 
-**AI-use declaration:** [YOUR WORDS, using the brief's format. Say that Claude Code drafted this
-card with numbers copied from `reports/`, that Mubarak confirmed the numbers, and that Kobina
-wrote every `[YOUR WORDS]` section.]
+## AI-use declaration
+
+Claude Code wrote the analysis code, drafted the document skeletons, checked the figures in the repository, and put my text into the files, correcting figures and spelling. I gathered the evidence points, and Gemini wrote the prose text based on my notes. I reviewed and edited everything before committing. No private or personal data were uploaded to any AI tool.

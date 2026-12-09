@@ -34,6 +34,7 @@ echo "== Diagnostics, derivations, fairness"
 python -m jupyter nbconvert --to notebook --execute --inplace notebooks/06_diagnostics.ipynb
 python scripts/check_derivations.py
 python scripts/make_fairness.py --mitigation
+python scripts/sensor_vs_cams.py
 
 echo "== Website data (site/data/forecasts.json)"
 python -m src.site_data
