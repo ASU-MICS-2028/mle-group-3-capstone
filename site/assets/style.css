@@ -3,7 +3,7 @@
 :root {
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
   --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
-  --ink: #ffffff; --ink-2: rgba(255, 255, 255, .8); --ink-3: rgba(255, 255, 255, .6);
+  --ink: #ffffff; --ink-2: rgba(255, 255, 255, .9); --ink-3: rgba(255, 255, 255, .74); /* raised from .8 and .6 for legibility on the bright horizon (10 Dec) */
   --hair: rgba(255, 255, 255, .16);
   --good: #63e297; --warn: #ffa24a; --bad: #ff6b72; --alarm: #ffd25e; --none: rgba(255, 255, 255, .34);
   --tint: rgba(18, 44, 86, .34);
@@ -41,6 +41,8 @@ a:hover { text-decoration-color: currentColor; }
 [data-sky="safe"] .sun { opacity: 1; }
 [data-sky="warning"] .sun { opacity: .65; filter: saturate(.55) blur(14px); }
 #haze { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Dims the bright horizon so small text on it stays readable; the sky's colours stay. */
+.sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, .4) 100%); }
 
 /* ---------- Glass ---------- */
 .glass, .mod {
@@ -79,7 +81,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 16px 32px; }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
 .seg input:focus-visible + span { outline: 2px solid #fff; outline-offset: 1px; }
 .place { font-family: var(--display); font-size: clamp(30px, 5vw, 38px); font-weight: 400; letter-spacing: -.01em; margin: 22px 0 0; }
-.coords { margin: 0; color: var(--ink-3); font-size: 14px; }
+.coords { margin: 0; color: var(--ink-2); font-size: 14px; }
 .big {
   font-family: var(--display); font-weight: 200; font-size: clamp(100px, 22vw, 156px); line-height: 1; letter-spacing: -.045em;
   margin: 6px 0 0; font-variant-numeric: tabular-nums; text-shadow: 0 2px 30px rgba(0, 0, 0, .12);
@@ -102,7 +104,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 16px 32px; }
 .when-k { font-size: 11.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
 #when-text { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .when-l input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; cursor: pointer; color-scheme: dark; }
-.replay-note { margin: 12px auto 0; max-width: 470px; font-size: 13px; color: var(--ink-3); }
+.replay-note { margin: 12px auto 0; max-width: 470px; font-size: 13px; color: var(--ink-2); }
 .linkish { border: 0; background: none; padding: 0; color: #fff; font: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .45); text-underline-offset: 3px; cursor: pointer; }
 
 /* ---------- Modules ---------- */
@@ -173,6 +175,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 16px 32px; }
 .row.on + * .row, .mod-list li:has(.row.on) + li .row { box-shadow: none; }
 .rd { font-size: 16px; font-weight: 600; white-space: nowrap; }
 .rd small { font-size: 13px; font-weight: 400; color: var(--ink-3); margin-left: 6px; }
+.row.on .rd small { color: #fff; }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--none); }
 .dot.s-safe { background: var(--good); }
 .dot.s-warning { background: var(--warn); box-shadow: 0 0 10px rgba(255, 162, 74, .7); }
@@ -224,7 +227,7 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 16px 32px; }
 .chart .limit { stroke: var(--warn); stroke-width: 1.2; stroke-dasharray: 4 4; opacity: .9; }
 .chart .limit-t { fill: var(--warn); font-weight: 600; }
 .chart .base { stroke: var(--hair); }
-.mh-key { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--warn); letter-spacing: .02em; text-transform: none; font-size: 12px; }
+.mh-key { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: #ffd2a8; letter-spacing: .02em; text-transform: none; font-size: 12px; }
 .mh-key i { width: 16px; border-top: 1.5px dashed var(--warn); }
 .chart figcaption { margin-top: 8px; font-size: 13px; color: var(--ink-3); }
 .chart figure, figure.chart { margin: 0; }
@@ -345,7 +348,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .prose code { font-size: .9em; padding: 1px 6px; border-radius: 6px; background: rgba(0, 0, 0, .25); }
 .placeholder { padding: 10px 12px; border-radius: 12px; border: 1px dashed rgba(255, 210, 94, .6); color: var(--alarm) !important; }
 
-footer { max-width: 1080px; margin: 0 auto; padding: 10px 16px 44px; text-align: center; font-size: 13px; color: var(--ink-3); }
+footer { max-width: 1080px; margin: 0 auto; padding: 10px 16px 44px; text-align: center; font-size: 13px; color: var(--ink-2); }
 footer p { margin: 4px auto; max-width: 720px; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -390,8 +393,8 @@ footer p { margin: 4px auto; max-width: 720px; }
 .lnow i { width: 10px; height: 10px; border-radius: 50%; align-self: center; }
 .lnow small { font-size: 11.5px; font-weight: 400; color: var(--ink-3); }
 .lf { justify-self: end; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; background: rgba(255, 255, 255, .12); font-variant-numeric: tabular-nums; }
-.lf.s-warning { background: rgba(255, 162, 74, .25); color: #ffd2a8; }
-.lf.s-safe { background: rgba(99, 226, 151, .18); color: #b6f5cf; }
+.lf.s-warning { background: rgba(255, 162, 74, .16); color: #ffe8d6; box-shadow: inset 0 0 0 1px rgba(255, 162, 74, .5); }
+.lf.s-safe { background: rgba(99, 226, 151, .14); color: #d6fbe4; box-shadow: inset 0 0 0 1px rgba(99, 226, 151, .45); }
 .lf.s-no_data { color: var(--ink-3); }
 .lchev { color: var(--ink-3); transition: transform .2s; display: grid; }
 .lchev svg { width: 16px; height: 16px; }
@@ -410,3 +413,23 @@ footer p { margin: 4px auto; max-width: 720px; }
 
 .badge { display: inline-block; min-width: 2.6em; padding: 3px 8px; border-radius: 8px; text-align: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hero .place { margin-top: 8px; }
+
+/* ---------- Near you (Live page) ---------- */
+.mod-near { grid-column: 1 / -1; }
+#find { display: flex; flex-wrap: wrap; gap: 8px; }
+#find input { flex: 1 1 14em; min-width: 0; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--hair); background: rgba(255, 255, 255, .1); color: #fff; font: inherit; }
+#find input::placeholder { color: var(--ink-3); }
+#find button { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .18); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+#find button:hover:not(:disabled) { background: rgba(255, 255, 255, .28); }
+#find button:disabled { opacity: .5; cursor: default; }
+#find button svg { width: 16px; height: 16px; }
+#find :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.find-msg { margin: 10px 0 0; font-size: 15px; color: var(--ink-2); }
+.find-msg:empty { display: none; }
+.find-msg b { color: #fff; }
+.find-note { margin: 8px 0 0; font-size: 12.5px; color: var(--ink-3); }
+.find-note a { color: var(--ink-2); }
+.near-now { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.near-now .lf { justify-self: auto; }
+.near-now a { font-size: 14px; color: var(--ink-2); }
+.lrow.near > summary { background: rgba(255, 255, 255, .1); }

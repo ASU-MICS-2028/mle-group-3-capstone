@@ -140,3 +140,15 @@ def test_why_adds_up_to_the_chance(built):
             assert abs(1 / (1 + math.exp(-logit)) - e["p"]) < 0.005, e["d"]
             checked += 1
     assert checked > 400
+
+
+def test_place_search_stays_in_greater_accra_and_never_autocompletes():
+    """Nominatim's usage policy forbids search-as-you-type; the Live page searches only on submit."""
+    js = (SITE / "assets" / "app.js").read_text()
+    assert "https://nominatim.openstreetmap.org/search?" in js
+    for part in ("countrycodes=gh", "bounded=1", "viewbox=", "/Greater Accra/"):
+        assert part in js, part
+    near = js[js.index("function nearYou("):]
+    near = near[: near.index("\n}\n")]
+    assert '$("#find").addEventListener("submit"' in near
+    assert not re.search(r'addEventListener\("(input|keyup|keydown|keypress)"', near)
