@@ -135,7 +135,7 @@ function countTo(el, text) {
 // ---------- Forecast page modules ----------
 function adviceMod(status, next) {
   return `<section class="mod mod-advice s-${status}" aria-live="polite">
-    <p class="mh">${I[status]} Model forecast · for ${fmtDate(next, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+    <p class="mh">Model forecast · ${fmtDate(next, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</p>
     <h2 class="adv-h">${HEADLINE[status]}</h2><p>${ADVICE[status]}</p></section>`;
 }
 
@@ -396,11 +396,14 @@ function livePage(data) {
   if (ageH > 36) { const box = $("#error"); box.hidden = false; box.textContent = `These readings are from ${fmtDate(today)}; the hourly update may have stopped.`; }
 
   const days = [...new Set(fc.map((s) => s.forecast.d))].sort();
-  const span = days.length ? days.map((d) => fmtDate(d, { weekday: "short", day: "numeric", month: "short" })).join(" and ") : "";
+  const first = days[0], last = days[days.length - 1];
+  const span = !days.length ? "" : first === last ? fmtDate(first, { day: "numeric", month: "short" })
+    : first.slice(0, 7) === last.slice(0, 7) ? `${+first.slice(8)}–${fmtDate(last, { day: "numeric", month: "short" })}`
+    : `${fmtDate(first, { day: "numeric", month: "short" })} – ${fmtDate(last, { day: "numeric", month: "short" })}`;
   const status = warn.length ? "warning" : fc.length ? "safe" : "no_data";
   const head = warn.length ? `Warnings at ${warn.length} of ${fc.length} sites` : fc.length ? `No warnings at ${fc.length} sites` : "No forecast yet";
   const advice = warn.length ? `Schools near a warning site: ${ADVICE.warning.charAt(0).toLowerCase() + ADVICE.warning.slice(1)}` : fc.length ? ADVICE.safe : "The live feed is too thin for a forecast at any site.";
-  const summary = `<section class="mod mod-advice s-${status}"><p class="mh">${I[status]} Model forecast · made at 18:00 on ${span}</p>
+  const summary = `<section class="mod mod-advice s-${status}"><p class="mh">Model forecast · ${span}</p>
     <h2 class="adv-h">${head}</h2><p>${advice}</p></section>`;
 
   const rows = sites.map((s) => {
