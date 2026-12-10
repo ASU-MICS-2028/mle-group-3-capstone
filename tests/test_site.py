@@ -122,7 +122,7 @@ def test_page_has_title_icons_description_and_working_links(page):
         if ref.startswith("https://"):
             continue
         assert not ref.startswith("/"), f"{ref} breaks under the /mle-group-3-capstone/ Pages path"
-        target = SITE / ref
+        target = SITE / ref.split("?")[0]
         assert (target / "index.html" if target.is_dir() else target).exists(), ref
 
 
