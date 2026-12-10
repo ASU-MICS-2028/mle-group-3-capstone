@@ -50,6 +50,3 @@ the same folder (after `source .venv/bin/activate`).
 - **One day ahead only.** It does not forecast further.
 - **It will sometimes be wrong.** [YOUR WORDS: in plain terms, how often it misses a bad day and
   how often it gives a false alarm, using the final test results (issue M6).]
-
-## AI-use declaration
-[YOUR WORDS]

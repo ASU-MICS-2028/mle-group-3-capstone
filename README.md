@@ -13,7 +13,7 @@ the code, the current state, and the next work.
 
 ## Start here
 
-1. Read the project rules in [CLAUDE.md](CLAUDE.md).
+1. Read the [working rules](#working-rules).
 2. Read the roles and review rules in [TASKS.md](TASKS.md).
 3. Read [data/README.md](data/README.md) before changing the data pipeline.
 4. Use [Reproduce end to end](#reproduce-end-to-end) to rebuild everything with one command.
@@ -433,10 +433,11 @@ Do not start the fallback until that go/no-go decision is recorded.
 - Use a time-based split. Never split dates at random.
 - Fit preprocessing on training data only.
 - Do not use information that would arrive after the prediction cutoff.
-- Cite the notebook or script that produced every figure.
+- Use classical models only (no deep learning), compared against the naive "tomorrow = today" rule.
+- Never invent numbers or references. Cite the notebook or script that produced every figure.
 - Use British spelling in documentation.
 - Write submitted reports and personal statements in the student's own words.
-- End each course deliverable with the required AI-use declaration.
+- Note any AI help so the team's AI-use declaration (below, and in the report) stays accurate.
 - Work on an area branch and open a pull request. Wait for the named reviewer before merging.
 
 ## Useful links
@@ -449,4 +450,13 @@ Do not start the fallback until that go/no-go decision is recorded.
 
 ## AI-use declaration
 
-[YOUR WORDS: add the declaration required by the course if this README is submitted as a project deliverable.]
+Declared under the course AI policy (project brief, section 9). We used AI assistants (Claude Code
+and Google Gemini) to scaffold the repository, to draft and debug the code in `src/`, `scripts/`,
+the notebooks, the tests, the Streamlit app and the website, to draft document skeletons, to check
+quoted figures against the repository, and to turn members' own notes into draft prose. All design
+decisions, analysis and writing were reviewed and owned by the team.
+
+- Every number in the documents is traced to the notebook, script or results file that produced
+  it; `src/report_check.py` checks the report's numbers against their sources.
+- No private or personal data were uploaded to any AI tool. The sensor and weather data are public
+  open data.

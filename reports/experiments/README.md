@@ -125,5 +125,3 @@ day.**
 - A 24-hour rolling mean ending at 18:00: needs a change to the data build, and
   today-so-far plus yesterday already carry most of it.
 - M1 with log-scale inputs: not pre-registered, so not run after seeing M1's result.
-
-AI-use declaration: [YOUR WORDS: the team's declaration for this analysis.]

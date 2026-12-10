@@ -26,5 +26,3 @@ minimum coverage rule.]
 
 [YOUR WORDS: explain what the data pipeline provides to the modelling lead and state the
 main data limitation.]
-
-AI-use declaration: **[YOUR WORDS: add the declaration required by the project brief.]**

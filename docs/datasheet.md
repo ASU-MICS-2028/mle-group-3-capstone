@@ -190,9 +190,3 @@ committed.
 - **Updates:** the archive keeps growing; re-running the scripts with a later
   `--end-month` extends it. Results in `reports/` are tied to Sep 2023 – Oct 2026.
 - **Errata:** changes to cleaning rules are recorded in `data/README.md` and the PR history.
-
----
-
-## AI-use declaration
-
-Claude Code wrote the analysis code, drafted the document skeletons, checked the figures in the repository, and put my text into the files, correcting figures and spelling. I gathered the evidence points, and Gemini wrote the prose text based on my notes. I reviewed and edited everything before committing. No private or personal data were uploaded to any AI tool.

@@ -1,9 +1,6 @@
 # --- Personal files: never committed -------------------------------------
 # Each of us keeps our own journal and learning notes in personal/.
 personal/
-# Personal Claude Code instructions (the shared ones live in CLAUDE.md).
-CLAUDE.local.md
-.claude/settings.local.json
 
 # --- Data: raw files never committed; the small built files are -----------
 # The raw sensor files are about 2 GB and openAFRICA's bot check blocks scripted

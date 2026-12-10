@@ -119,8 +119,3 @@ needed), what they said about timing, wording and whether they would use it.]
    5 µg/m³ annual).
 4. US EPA, "Final updates to the Air Quality Index for particle pollution: fact sheet," Feb. 2024.
    https://www.epa.gov/system/files/documents/2024-02/pm-naaqs-air-quality-index-fact-sheet.pdf
-
-## AI-use declaration
-
-[YOUR WORDS: state that Claude drafted this skeleton, filled in the cited facts and the ML task
-definition, and that the judgements in sections 1, 2, 4, 5 and 6 are your own.]
