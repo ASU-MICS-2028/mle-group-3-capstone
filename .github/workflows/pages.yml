@@ -1,14 +1,17 @@
 name: website
 
-# Publishes the static site in site/ to GitHub Pages when main changes it.
-# The data file is built locally (python -m src.site_data) and committed;
-# tests/test_site.py fails in the pull request if it is out of date.
-# Needs Settings > Pages > Source set to "GitHub Actions" once, before the first run.
+# Publishes site/ to GitHub Pages. Before publishing, it fetches live readings from
+# OpenAQ and runs the saved model (python -m src.live), writing site/data/live.json.
+# Runs when main changes the site, every 3 hours, and on demand.
+# Needs the repository secret OPENAQ_API_KEY. Without it, or if OpenAQ is down, the
+# site still publishes and the Live page says live readings are unavailable.
 
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "src/**", "models/**", ".github/workflows/pages.yml"]
+  schedule:
+    - cron: "20 */3 * * *"   # Accra is UTC+0; includes 18:20, just after the 18:00 decision
   workflow_dispatch:
 
 permissions:
@@ -28,6 +31,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Live readings and forecasts
+        continue-on-error: true
+        env:
+          OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
+        run: python -m src.live
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

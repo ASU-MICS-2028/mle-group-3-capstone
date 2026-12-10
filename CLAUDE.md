@@ -13,7 +13,8 @@ Team instructions for Claude Code in this repo. Personal preferences go in your 
   SVM) plus a naive "tomorrow = today" baseline. No deep learning (lecturer's rule).
 - **Artefact:** the website in `site/`, published to GitHub Pages
   (https://asu-mics-2028.github.io/mle-group-3-capstone/). It is static: `src/site_data.py` runs the
-  saved model and writes `site/data/forecasts.json`. The Streamlit app in `app/` is the local tool
+  saved model and writes `site/data/forecasts.json`; `src/live.py` adds live OpenAQ readings and
+  forecasts (`site/data/live.json`, rebuilt by the Pages workflow every 3 hours). The Streamlit app in `app/` is the local tool
   that calls `src/predict.py` directly for any evening.
 - **Data:** see `data/README.md`. Scope is Greater Accra; Lagos is a stretch goal only.
 

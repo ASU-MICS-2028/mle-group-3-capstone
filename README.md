@@ -220,19 +220,30 @@ already exist, so `run_all.sh` then carries on.
 
 ## Website
 
-`site/` is a static website (plain HTML, CSS and JavaScript, no build step) that replays the
-saved model's forecast for every evening of the test season, with what happened next and the
-track record. The archive has no live feed, so the site says so on every page.
+`site/` is a static website (plain HTML, CSS and JavaScript, no build step), live at
+https://asu-mics-2028.github.io/mle-group-3-capstone/. It has two parts:
+
+- **Live** (`index.html`): the latest PM2.5 at 15 Breathe Accra sensors from the OpenAQ API, and
+  the saved model's forecast at each for the most recent evening with at least 6 hours of
+  readings before 18:00 (round 2's adopted rule C1, #63). `src/live.py` builds
+  `site/data/live.json`; it needs `OPENAQ_API_KEY` in `.env` (free key from explore.openaq.org).
+  The model learnt from our two sensors.AFRICA sensors and was checked unchanged at these sites
+  in #62 (`reports/breathe_accra/`).
+- **Replay** (`replay.html`), track record and how it works: the saved model's forecast for every
+  evening of the test season, with what happened next.
 
 ```bash
 python -m src.site_data                      # rebuild site/data/forecasts.json from the saved model
+python -m src.live                           # live readings and forecasts (needs OPENAQ_API_KEY)
 python -m http.server 8765 --bind 127.0.0.1  # then open http://127.0.0.1:8765/site/
 ```
 
 `tests/test_site.py` checks that the site's numbers match `reports/test_predictions.csv` and
 `reports/results_final.csv`, that each evening matches `src/predict.py`, and that later days
-cannot change an evening's forecast. `.github/workflows/pages.yml` publishes `site/` to GitHub
-Pages when `main` changes it (Settings > Pages > Source must be "GitHub Actions").
+cannot change an evening's forecast. `tests/test_live.py` checks the live build on a fake feed:
+coverage rules, falling back to the last good evening, and that readings after 18:00 cannot change
+a forecast. `.github/workflows/pages.yml` rebuilds the live data and publishes `site/` every 3 hours
+and when `main` changes it; it reads the key from the repository secret `OPENAQ_API_KEY`.
 
 ## Run the data pipeline step by step
 
