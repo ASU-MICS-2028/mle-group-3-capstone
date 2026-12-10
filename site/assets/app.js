@@ -23,6 +23,9 @@ const DAY = 864e5;
 // Module icons from Lucide (ISC licence, lucide.dev), drawn in the text colour.
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I = {
+  warning: svg('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/>'),
+  safe: svg('<circle cx="12" cy="12" r="10"/> <path d="m9 12 2 2 4-4"/>'),
+  no_data: svg('<circle cx="12" cy="12" r="10"/> <path d="M8 12h8"/>'),
   list: svg('<path d="M8 2v4"/> <path d="M16 2v4"/> <rect width="18" height="18" x="3" y="4" rx="2"/> <path d="M3 10h18"/> <path d="M8 14h.01"/> <path d="M12 14h.01"/> <path d="M16 14h.01"/> <path d="M8 18h.01"/> <path d="M12 18h.01"/> <path d="M16 18h.01"/>'),
   gauge: svg('<path d="m12 14 4-4"/> <path d="M3.34 19a10 10 0 1 1 17.32 0"/>'),
   drop: svg('<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>'),
@@ -132,8 +135,8 @@ function countTo(el, text) {
 // ---------- Forecast page modules ----------
 function adviceMod(status, next) {
   return `<section class="mod mod-advice s-${status}" aria-live="polite">
-    <p class="mh">For schools · ${fmtDate(next, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
-    <h2 class="adv-h"><i class="adv-dot" aria-hidden="true"></i>${HEADLINE[status]}</h2><p>${ADVICE[status]}</p></section>`;
+    <p class="mh">${I[status]} Model forecast · for ${fmtDate(next, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+    <h2 class="adv-h">${HEADLINE[status]}</h2><p>${ADVICE[status]}</p></section>`;
 }
 
 function listMod(site, day, meta) {
@@ -145,7 +148,6 @@ function listMod(site, day, meta) {
     const tip = `${fmtDate(d)}: ${HEADLINE[st]}${st === "no_data" ? "" : `, chance ${chance(e, meta)}`}`;
     return `<li><a class="row${on ? " on" : ""}" href="#${d}/${site.id}" aria-label="${tip}"${on ? ' aria-current="date"' : ""}>
       <span class="rd">${label}<small>${fmtDate(d, { day: "numeric", month: "short" })}</small></span>
-      <i class="dot s-${st}"></i>
       <span class="track">${bar}<span class="tick" style="left:${(meta.threshold * 100).toFixed(2)}%"></span></span>
       <span class="rp${st === "no_data" ? " dim" : ""}">${st === "no_data" ? "–" : chanceShort(e, meta)}</span></a></li>`;
   }).join("");
@@ -365,6 +367,12 @@ function forecastPage(data) {
 
 
 // ---------- Live page ----------
+// The reading inside a chip coloured on the PM2.5 scale, with text dark or light for contrast.
+function badge(v) {
+  const c = pmColor(v), [r, g, b] = c.match(/\d+/g).map(Number);
+  const ink = 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#14181c" : "#ffffff";
+  return `<b class="badge" style="background:${c};color:${ink}">${Math.round(v)}</b>`;
+}
 const hhmm = (isoUtc) => { const t = new Date(isoUtc); return t.toISOString().slice(11, 16); };
 const dayOf = (isoUtc) => isoUtc.slice(0, 10);
 function livePage(data) {
@@ -375,8 +383,7 @@ function livePage(data) {
   const above = withNow.filter((s) => s.now > 35).length;
   const fc = sites.filter((s) => s.forecast), warn = fc.filter((s) => s.forecast.warn);
   const ageH = (Date.now() - new Date(data.generated_at)) / 36e5;
-  $("#updated").textContent = `Live · updated ${fmtDate(today, { day: "numeric", month: "short" })}, ${hhmm(data.generated_at)}`;
-  $("#live-sub").textContent = `${withNow.length} Breathe Accra sensors across the city`;
+  $("#live-sub").textContent = `Updated ${fmtDate(today, { day: "numeric", month: "short" })}, ${hhmm(data.generated_at)} · ${withNow.length} sensors across the city`;
   if (median == null) {
     $("#big").innerHTML = '<span class="none">No data</span>';
     $("#big-label").textContent = "No live readings came through";
@@ -393,8 +400,8 @@ function livePage(data) {
   const status = warn.length ? "warning" : fc.length ? "safe" : "no_data";
   const head = warn.length ? `Warnings at ${warn.length} of ${fc.length} sites` : fc.length ? `No warnings at ${fc.length} sites` : "No forecast yet";
   const advice = warn.length ? `Schools near a warning site: ${ADVICE.warning.charAt(0).toLowerCase() + ADVICE.warning.slice(1)}` : fc.length ? ADVICE.safe : "The live feed is too thin for a forecast at any site.";
-  const summary = `<section class="mod mod-advice s-${status}"><p class="mh">Latest forecasts · made on the evening of ${span}</p>
-    <h2 class="adv-h"><i class="adv-dot" aria-hidden="true"></i>${head}</h2><p>${advice}</p></section>`;
+  const summary = `<section class="mod mod-advice s-${status}"><p class="mh">${I[status]} Model forecast · made at 18:00 on ${span}</p>
+    <h2 class="adv-h">${head}</h2><p>${advice}</p></section>`;
 
   const rows = sites.map((s) => {
     const f = s.forecast, st = f ? (f.warn ? "warning" : "safe") : "no_data";
@@ -404,7 +411,7 @@ function livePage(data) {
       : `<p>Not enough readings before 18:00 on any recent evening (needs ${data.min_cut_hours} hours).</p>`;
     return `<details class="lrow"><summary>
         <span class="ln">${s.name}<small>${s.now != null ? `Latest reading ${when}` : "No recent reading"}</small></span>
-        <span class="lnow">${s.now != null ? `<i style="background:${pmColor(s.now)}"></i>${Math.round(s.now)}<small>µg/m³</small>` : "–"}</span>
+        <span class="lnow">${s.now != null ? `${badge(s.now)}<small>µg/m³</small>` : "–"}</span>
         ${chip}<span class="lchev" aria-hidden="true">${I.right}</span></summary><div class="lbody">${body}</div></details>`;
   }).join("");
   const list = `<section class="mod mod-sites"><h2 class="mh">${I.list} Across Accra<span class="mh-key mh-plain">Now · Latest forecast</span></h2>${rows}</section>`;
