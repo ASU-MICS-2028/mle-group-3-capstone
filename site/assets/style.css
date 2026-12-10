@@ -408,8 +408,5 @@ footer p { margin: 4px auto; max-width: 720px; }
   nav a { padding: 7px 9px; font-size: 13px; }
 }
 
-.mod-advice .mh svg { width: 15px; height: 15px; }
-.mod-advice.s-warning .mh { color: #ffc188; }
-.mod-advice.s-safe .mh { color: #9cf0bf; }
 .badge { display: inline-block; min-width: 2.6em; padding: 3px 8px; border-radius: 8px; text-align: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hero .place { margin-top: 8px; }
