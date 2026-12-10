@@ -44,3 +44,6 @@ reports/report/*.fls
 reports/report/*.fdb_latexmk
 reports/report/*.synctex.gz
 reports/report/main.pdf
+
+# Built by the website workflow from live OpenAQ data (python -m src.live)
+site/data/live.json

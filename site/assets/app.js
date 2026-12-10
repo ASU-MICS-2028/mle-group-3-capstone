@@ -263,6 +263,16 @@ const WHY = { // Plain names for the model's eight inputs (src/features.py).
   pm25_mean_7d: ["7-day average", ug],
   days_above_7d: ["Bad days in the past week", (v) => `${Math.round(v)} of 7`],
 };
+function whyRows(e, features, top = 5) {
+  const items = features.map((f, i) => ({ f, c: e.c[i], x: e.x[i] })).sort((a, b) => Math.abs(b.c) - Math.abs(a.c));
+  const scale = Math.max(1, ...items.map((t) => Math.abs(t.c)));
+  return `<ol class="why">${items.slice(0, top).map(({ f, c, x }) => {
+    const [label, fmt] = WHY[f] || [f, (v) => String(v)], up = c >= 0;
+    return `<li><span class="w-l">${label}<small>${x == null ? "no reading" : fmt(x)}</small></span>
+      <span class="w-bar" aria-hidden="true"><i class="${up ? "up" : "down"}" style="${up ? "left" : "right"}:50%;width:${((Math.abs(c) / scale) * 50).toFixed(1)}%"></i></span>
+      <span class="w-v ${up ? "up" : "down"}">${up ? "Raised" : "Lowered"}</span></li>`;
+  }).join("")}</ol>`;
+}
 function whyMod(e, meta) {
   if (!e || !e.c || !meta.features) return "";
   const items = meta.features.map((f, i) => ({ f, c: e.c[i], x: e.x[i] })).sort((a, b) => Math.abs(b.c) - Math.abs(a.c));
@@ -353,6 +363,61 @@ function forecastPage(data) {
   render();
 }
 
+
+// ---------- Live page ----------
+const hhmm = (isoUtc) => { const t = new Date(isoUtc); return t.toISOString().slice(11, 16); };
+const dayOf = (isoUtc) => isoUtc.slice(0, 10);
+function livePage(data) {
+  const sites = data.sites, withNow = sites.filter((s) => s.now != null);
+  const today = dayOf(data.generated_at);
+  const vals = withNow.map((s) => s.now).sort((a, b) => a - b);
+  const median = vals.length ? (vals.length % 2 ? vals[(vals.length - 1) / 2] : (vals[vals.length / 2 - 1] + vals[vals.length / 2]) / 2) : null;
+  const above = withNow.filter((s) => s.now > 35).length;
+  const fc = sites.filter((s) => s.forecast), warn = fc.filter((s) => s.forecast.warn);
+  const ageH = (Date.now() - new Date(data.generated_at)) / 36e5;
+  $("#updated").textContent = `Live · updated ${fmtDate(today, { day: "numeric", month: "short" })}, ${hhmm(data.generated_at)}`;
+  $("#live-sub").textContent = `${withNow.length} Breathe Accra sensors across the city`;
+  if (median == null) {
+    $("#big").innerHTML = '<span class="none">No data</span>';
+    $("#big-label").textContent = "No live readings came through";
+  } else {
+    $("#big").innerHTML = `${Math.round(median)}<span class="uu">µg/m³</span>`;
+    $("#big-label").textContent = "PM2.5, middle of the latest readings";
+    $("#status-line").innerHTML = `<b>${above} of ${withNow.length}</b> sites above 35 right now`;
+  }
+  setSky(median > 35 ? "warning" : "safe", median);
+  if (ageH > 36) { const box = $("#error"); box.hidden = false; box.textContent = `These readings are from ${fmtDate(today)}; the hourly update may have stopped.`; }
+
+  const days = [...new Set(fc.map((s) => s.forecast.d))].sort();
+  const span = days.length ? days.map((d) => fmtDate(d, { weekday: "short", day: "numeric", month: "short" })).join(" and ") : "";
+  const status = warn.length ? "warning" : fc.length ? "safe" : "no_data";
+  const head = warn.length ? `Warnings at ${warn.length} of ${fc.length} sites` : fc.length ? `No warnings at ${fc.length} sites` : "No forecast yet";
+  const advice = warn.length ? `Schools near a warning site: ${ADVICE.warning.charAt(0).toLowerCase() + ADVICE.warning.slice(1)}` : fc.length ? ADVICE.safe : "The live feed is too thin for a forecast at any site.";
+  const summary = `<section class="mod mod-advice s-${status}"><p class="mh">Latest forecasts · made on the evening of ${span}</p>
+    <h2 class="adv-h"><i class="adv-dot" aria-hidden="true"></i>${head}</h2><p>${advice}</p></section>`;
+
+  const rows = sites.map((s) => {
+    const f = s.forecast, st = f ? (f.warn ? "warning" : "safe") : "no_data";
+    const when = s.now_at ? (dayOf(s.now_at) === today ? hhmm(s.now_at) : `${fmtDate(dayOf(s.now_at), { day: "numeric", month: "short" })}, ${hhmm(s.now_at)}`) : "";
+    const chip = f ? `<span class="lf s-${st}">${f.warn ? "Warning" : "Likely safe"} · ${chanceShort(f, { threshold: data.threshold })}</span>` : `<span class="lf s-no_data">No forecast</span>`;
+    const body = f ? `<p>Forecast made at 18:00 on ${fmtDate(f.d, { weekday: "long", day: "numeric", month: "long" })} for ${fmtDate(f.for, { weekday: "long", day: "numeric", month: "long" })}. That day up to 18:00 averaged ${pm(f.today)}.</p>${f.c ? whyRows(f, data.features, 4) : ""}`
+      : `<p>Not enough readings before 18:00 on any recent evening (needs ${data.min_cut_hours} hours).</p>`;
+    return `<details class="lrow"><summary>
+        <span class="ln">${s.name}<small>${s.now != null ? `Latest reading ${when}` : "No recent reading"}</small></span>
+        <span class="lnow">${s.now != null ? `<i style="background:${pmColor(s.now)}"></i>${Math.round(s.now)}<small>µg/m³</small>` : "–"}</span>
+        ${chip}<span class="lchev" aria-hidden="true">${I.right}</span></summary><div class="lbody">${body}</div></details>`;
+  }).join("");
+  const list = `<section class="mod mod-sites"><h2 class="mh">${I.list} Across Accra<span class="mh-key mh-plain">Now · Latest forecast</span></h2>${rows}</section>`;
+
+  const ck = data.checked;
+  const how = `<section class="mod mod-how"><h2 class="mh">${I.eye} How the live page works</h2>
+    <p><b>Right now</b> is the latest hourly PM2.5 from each sensor, straight from OpenAQ. No model is involved.</p>
+    <p><b>Forecasts</b> use the same saved model and rules as the rest of the site. The live feed fills in late, so each site's forecast is for the most recent evening with at least ${data.min_cut_hours} hours of readings before 18:00.</p>
+    ${ck && ck.recall ? `<p>The model learnt from two other sensors. Checked unchanged at these sites, it warned on ${pct(ck.recall.est)} of bad days, and ${pct(ck.precision.est)} of its warnings were right.</p>` : ""}
+    <a class="more" href="replay.html">See how it did over a whole year ${I.right}</a></section>`;
+  $("#mods").innerHTML = summary + list + how;
+}
+
 // ---------- Track record page ----------
 function season(site, months, meta, width = 640) {
   // Bad days per month, split by what the forecast did; false alarms hang below the line.
@@ -416,7 +481,7 @@ function recordPage(data) {
       const lead = (toDate(list[0].d).getUTCDay() + 6) % 7;
       const cells = list.map((e) => {
         const tip = `${fmtDate(e.d)}: ${OUTCOME[e.outcome]}${e.p == null ? "" : `. Chance ${chance(e, meta)}, next day ${pm(e.next)}`}`;
-        return `<a class="cell o-${e.outcome}" href="index.html#${e.d}/${site.id}" title="${tip}" aria-label="${tip}">${+e.d.slice(8)}</a>`;
+        return `<a class="cell o-${e.outcome}" href="replay.html#${e.d}/${site.id}" title="${tip}" aria-label="${tip}">${+e.d.slice(8)}</a>`;
       }).join("");
       return `<section class="month glass"><h3>${fmtDate(key + "-01", { month: "long", year: "numeric" })}</h3>
         <div class="days">${dow}${"<span></span>".repeat(lead)}${cells}</div></section>`;
@@ -429,7 +494,16 @@ function recordPage(data) {
 }
 
 if (document.body.dataset.sky === "night") haze.set(10, "night");
-fetch("data/forecasts.json")
+if (document.body.dataset.page === "live") {
+  fetch("data/live.json", { cache: "no-store" })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(livePage)
+    .catch(() => {
+      const box = $("#error"); box.hidden = false;
+      box.innerHTML = 'Live readings are not available right now. <a href="replay.html">See the replay of past evenings</a>.';
+      setSky("night", 10);
+    });
+} else fetch("data/forecasts.json")
   .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then((data) => {
     data.sites.forEach((s) => { s.byDate = new Map(s.evenings.map((e) => [e.d, e])); });

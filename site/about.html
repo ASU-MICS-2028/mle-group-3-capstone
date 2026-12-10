@@ -20,7 +20,7 @@
 <header class="top">
   <div class="top-in">
     <a class="brand" href="./"><img src="assets/icon.svg" alt="" width="34" height="34"><span>AirWatch Accra</span></a>
-    <nav class="glass" aria-label="Main"><a href="./">Forecast</a><a href="record.html">Track record</a><a href="about.html" aria-current="page">How it works</a></nav>
+    <nav class="glass" aria-label="Main"><a href="./">Live</a><a href="replay.html">Replay</a><a href="record.html">Track record</a><a href="about.html" aria-current="page">How it works</a></nav>
   </div>
 </header>
 <main>
@@ -45,7 +45,7 @@
     <p>Of the <span data-k="meta.model_all.bad_days"></span> bad days it could forecast, it warned on <span data-k="meta.model_all.caught"></span> (<span data-k="meta.model_all.recall" data-f="pct"></span>), below the aim; <span data-k="meta.model_all.bad_no_forecast"></span> more bad days had no reading before 18:00, so no forecast. <span data-k="meta.model_all.precision" data-f="pct"></span> of its warnings were right. The simple rule, tomorrow will be like today, warned on <span data-k="meta.naive_all.caught"></span> but raised <span data-k="meta.naive_all.false_alarm"></span> false alarms to the model's <span data-k="meta.model_all.false_alarm"></span>. <a href="record.html">See every evening</a>.</p></div>
     <div class="mod"><h2>Limits</h2>
     <ul>
-      <li><b>Not live.</b> The archive ends on <span data-k="meta.last_evening" data-f="date">31 October 2026</span>. The site replays past evenings.</li>
+      <li><b>Live data is thin.</b> The Live page uses OpenAQ's Breathe Accra sensors, which fill in late, so each forecast there is for the most recent evening with enough readings, often a day or two back. The model learnt from two other sensors; checked unchanged at these sites, it caught about half of bad days. The replay and track record use our own archive, which ends on <span data-k="meta.last_evening" data-f="date">31 October 2026</span>.</li>
       <li><b>Two places only.</b> A school far from both sensors may have different air.</li>
       <li><b>Low-cost sensors.</b> They can read wrongly, especially in very humid weather.</li>
       <li><b>Weak at the south sensor.</b> Bad days are rare there; in testing the forecast warned on <span data-k="sites.1.model.caught"></span> of its <span data-k="sites.1.model.all_bad"></span> bad days. See the <a href="record.html#5.568_-0.206">track record</a>.</li>
