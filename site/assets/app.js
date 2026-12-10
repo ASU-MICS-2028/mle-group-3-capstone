@@ -34,6 +34,8 @@ const I = {
   target: svg('<circle cx="12" cy="12" r="10"/> <circle cx="12" cy="12" r="6"/> <circle cx="12" cy="12" r="2"/>'),
   left: svg('<path d="m15 18-6-6 6-6"/>'),
   right: svg('<path d="m9 18 6-6-6-6"/>'),
+  pin: svg('<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/> <circle cx="12" cy="10" r="3"/>'),
+  locate: svg('<line x1="2" x2="5" y1="12" y2="12"/> <line x1="19" x2="22" y1="12" y2="12"/> <line x1="12" x2="12" y1="2" y2="5"/> <line x1="12" x2="12" y1="19" y2="22"/> <circle cx="12" cy="12" r="7"/>'),
   why: svg('<line x1="21" x2="14" y1="4" y2="4"/> <line x1="10" x2="3" y1="4" y2="4"/> <line x1="21" x2="12" y1="12" y2="12"/> <line x1="8" x2="3" y1="12" y2="12"/> <line x1="21" x2="16" y1="20" y2="20"/> <line x1="12" x2="3" y1="20" y2="20"/> <line x1="14" x2="14" y1="2" y2="6"/> <line x1="8" x2="8" y1="10" y2="14"/> <line x1="16" x2="16" y1="18" y2="22"/>'),
 };
 
@@ -82,7 +84,7 @@ const haze = (() => {
   const cv = document.getElementById("haze");
   if (!cv) return { set() {} };
   const ctx = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let parts = [], target = 40, tone = "255,255,255", running = false;
+  let parts = [], target = 40, boost = 1, tone = "255,255,255", running = false;
   const size = () => { const r = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * r; cv.height = innerHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0); };
   const spawn = (fromEdge) => ({
     x: fromEdge ? -8 : Math.random() * innerWidth, y: Math.random() * innerHeight,
@@ -97,7 +99,7 @@ const haze = (() => {
       if (i >= target) p.fade -= 0.02; else if (p.fade < 1) p.fade += 0.02;
       if (p.fade <= 0) { parts.splice(i, 1); continue; }
       if (p.x > innerWidth + 8) Object.assign(p, spawn(true));
-      ctx.beginPath(); ctx.fillStyle = `rgba(${tone},${p.a * p.fade})`; ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.fillStyle = `rgba(${tone},${Math.min(1, p.a * boost) * p.fade})`; ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
     }
     if (!still) requestAnimationFrame(frame);
   }
@@ -105,7 +107,9 @@ const haze = (() => {
   addEventListener("resize", () => { size(); if (still) frame(); });
   return {
     set(level, sky) {
-      target = Math.round(Math.min(340, Math.max(24, (level ?? 8) * 4.5)));
+      // More particles, a little bolder, as PM2.5 rises: about 6 per µg/m³, up to 480 at 80 and above.
+      target = Math.round(Math.min(480, Math.max(24, (level ?? 8) * 6)));
+      boost = 0.8 + 0.6 * Math.min(1, (level ?? 8) / 80);
       tone = sky === "warning" ? "255,216,176" : sky === "no_data" ? "214,220,226" : "255,255,255";
       if (still) { parts = []; frame(); } else if (!running) { running = true; frame(); }
     },
@@ -370,7 +374,10 @@ function forecastPage(data) {
 // The reading inside a chip coloured on the PM2.5 scale, with text dark or light for contrast.
 function badge(v) {
   const c = pmColor(v), [r, g, b] = c.match(/\d+/g).map(Number);
-  const ink = 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#14181c" : "#ffffff";
+  // Dark or white text, whichever contrasts more with this badge colour (WCAG relative luminance).
+  const L = [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((sum, v, k) => sum + v * [0.2126, 0.7152, 0.0722][k], 0);
+  // Black (not near-black) guarantees at least 4.5:1 with one of the two for any colour.
+  const ink = (L + 0.05) / 0.05 > 1.05 / (L + 0.05) ? "#000000" : "#ffffff";
   return `<b class="badge" style="background:${c};color:${ink}">${Math.round(v)}</b>`;
 }
 const hhmm = (isoUtc) => { const t = new Date(isoUtc); return t.toISOString().slice(11, 16); };
@@ -412,7 +419,7 @@ function livePage(data) {
     const chip = f ? `<span class="lf s-${st}">${f.warn ? "Warning" : "Likely safe"} · ${chanceShort(f, { threshold: data.threshold })}</span>` : `<span class="lf s-no_data">No forecast</span>`;
     const body = f ? `<p>Forecast made at 18:00 on ${fmtDate(f.d, { weekday: "long", day: "numeric", month: "long" })} for ${fmtDate(f.for, { weekday: "long", day: "numeric", month: "long" })}. That day up to 18:00 averaged ${pm(f.today)}.</p>${f.c ? whyRows(f, data.features, 4) : ""}`
       : `<p>Not enough readings before 18:00 on any recent evening (needs ${data.min_cut_hours} hours).</p>`;
-    return `<details class="lrow"><summary>
+    return `<details class="lrow" id="site-${s.id}"><summary>
         <span class="ln">${s.name}<small>${s.now != null ? `Latest reading ${when}` : "No recent reading"}</small></span>
         <span class="lnow">${s.now != null ? `${badge(s.now)}<small>µg/m³</small>` : "–"}</span>
         ${chip}<span class="lchev" aria-hidden="true">${I.right}</span></summary><div class="lbody">${body}</div></details>`;
@@ -425,7 +432,79 @@ function livePage(data) {
     <p><b>Forecasts</b> use the same saved model and rules as the rest of the site. The live feed fills in late, so each site's forecast is for the most recent evening with at least ${data.min_cut_hours} hours of readings before 18:00.</p>
     ${ck && ck.recall ? `<p>The model learnt from two other sensors. Checked unchanged at these sites, it warned on ${pct(ck.recall.est)} of bad days, and ${pct(ck.precision.est)} of its warnings were right.</p>` : ""}
     <a class="more" href="replay.html">See how it did over a whole year ${I.right}</a></section>`;
-  $("#mods").innerHTML = summary + list + how;
+  const near = `<section class="mod mod-near"><h2 class="mh">${I.pin} Near you</h2>
+    <form id="find" role="search"><label class="sr-only" for="find-q">A place in Greater Accra</label>
+      <input id="find-q" type="search" placeholder="e.g. Madina, Osu, Legon" autocomplete="off" enterkeyhint="search">
+      <button type="submit">Find</button><button type="button" id="find-me">${I.locate} Use my location</button></form>
+    <p class="find-msg" id="find-msg" aria-live="polite"></p>
+    <p class="find-note">Greater Accra only. Places you type are looked up on <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. If you share your location, it stays on this device.</p></section>`;
+  $("#mods").innerHTML = near + summary + list + how;
+  nearYou(sites);
+}
+
+// ---------- Near you (Live page) ----------
+// Finds the closest live sensor to a typed place or to the browser's location. It shows that
+// sensor's row; it does not estimate the air between sensors (no such method has been tested).
+// Typed places go to OpenStreetMap's Nominatim: one request per search, never while typing,
+// because its usage policy forbids autocomplete. The browser's location never leaves the device.
+const GREATER_ACCRA = "-0.52,6.12,0.72,5.45"; // viewbox for the search: west, north, east, south
+const FAR_KM = 5; // ponytail: a judgement, not a measured range; past it the page warns the air may differ
+const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function km(a, b) { // great-circle (haversine) distance
+  const r = Math.PI / 180;
+  const h = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lon - a.lon) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+function nearYou(sites) {
+  const msg = $("#find-msg"), go = $("#find button[type=submit]"), cache = new Map();
+  const show = (where, at) => {
+    const [s, d] = sites.map((x) => [x, km(at, x)]).sort((a, b) => a[1] - b[1])[0];
+    const dist = d < 1 ? "under 1 km" : `${d.toFixed(d < 10 ? 1 : 0)} km`;
+    document.querySelectorAll(".lrow.near").forEach((r) => r.classList.remove("near"));
+    const row = document.getElementById(`site-${s.id}`), sum = row.querySelector("summary");
+    row.classList.add("near");
+    row.open = true;
+    // The answer stays where the user is looking: the row's reading and forecast, copied up here.
+    msg.innerHTML = `Nearest sensor to ${where}: <b>${s.name}</b>, ${dist} away.${d > FAR_KM ? " That is far, so the air where you are may differ." : ""}
+      <span class="near-now"><span class="lnow">${sum.querySelector(".lnow").innerHTML}</span>${sum.querySelector(".lf").outerHTML}<a href="#site-${s.id}">Details below</a></span>`;
+  };
+  $("#find").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const q = $("#find-q").value.trim(), key = q.toLowerCase();
+    if (!q || go.disabled) return;
+    if (!cache.has(key)) {
+      go.disabled = true;
+      msg.textContent = "Looking it up…";
+      try {
+        const r = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=gh&bounded=1"
+          + `&viewbox=${GREATER_ACCRA}&accept-language=en&q=${encodeURIComponent(q)}`);
+        if (!r.ok) throw new Error(r.status);
+        const p = (await r.json()).find((x) => /Greater Accra/i.test((x.address && x.address.state) || ""));
+        // Name the area too, so a surprising match shows (a fuel station called "Kumasi" is in Accra).
+        const name = p && (p.name || p.display_name.split(",")[0]);
+        const area = p && ["suburb", "neighbourhood", "quarter", "town", "city", "village"].map((k) => p.address[k]).find((v) => v && v !== name);
+        cache.set(key, p ? { name: area ? `${name}, ${area}` : name, lat: +p.lat, lon: +p.lon } : null);
+      } catch {
+        msg.textContent = "The place search is not answering right now. Pick a site from the list below.";
+        return;
+      } finally { go.disabled = false; }
+    }
+    const hit = cache.get(key);
+    if (hit) show(esc(hit.name), hit);
+    else msg.textContent = `No place called "${q}" found in Greater Accra. Try a nearby area or landmark.`;
+  });
+  $("#find-me").addEventListener("click", () => {
+    if (!navigator.geolocation) { msg.textContent = "This browser cannot share a location. Type a place instead."; return; }
+    msg.textContent = "Finding you…";
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const at = { lat: pos.coords.latitude, lon: pos.coords.longitude }, [w, n, e, s] = GREATER_ACCRA.split(",").map(Number);
+        if (at.lon < w || at.lon > e || at.lat < s || at.lat > n) msg.textContent = "You seem to be outside Greater Accra. These sensors only cover Accra.";
+        else show("you", at);
+      },
+      () => { msg.textContent = "Location not shared. Type a place instead."; },
+      { timeout: 10000, maximumAge: 600000 });
+  });
 }
 
 // ---------- Track record page ----------
