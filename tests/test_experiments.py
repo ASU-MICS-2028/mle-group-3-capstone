@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.experiments import LogNormalRegression, adopted, extra_features
+from src.experiments import LogNormalRegression, adopted, extra_features, neural_net
 
 
 def _daily():
@@ -60,3 +60,14 @@ def test_adoption_rule():
     assert adopted(table([0.001, -0.02, -0.01], [0.01, 0.0, -0.005]))
     assert not adopted(table([-0.001, -0.02, -0.01], [0.01, 0.0, 0.0]))  # nothing clears zero
     assert not adopted(table([0.001, -0.05, -0.01], [0.01, -0.02, 0.0]))  # another is worse
+
+
+def test_neural_net_learns_and_handles_gaps():
+    rng = np.random.default_rng(0)
+    x = rng.uniform(5, 80, 400)
+    train = pd.DataFrame({"today": x, "label": (x + rng.normal(0, 5, 400) > 35).astype(int)})
+    train.loc[::25, "today"] = np.nan  # gaps are filled from training rows only
+    test = pd.DataFrame({"today": [10.0, 70.0, np.nan]})
+    p = neural_net((8,), features=["today"], seeds=(0, 1))(train, test)
+    assert p.shape == (3,) and np.all((p >= 0) & (p <= 1))
+    assert p[0] < 0.2 < 0.8 < p[1]

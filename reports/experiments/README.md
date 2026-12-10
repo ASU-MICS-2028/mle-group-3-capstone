@@ -118,6 +118,34 @@ include 3 before bad days; C1 warned on none of them and raised no false alarm. 
 stay at 29 of 52. **On the test season C1 widens coverage but catches no extra bad
 day.**
 
+## Round 3: a small neural network (N1, N2)
+
+Asked by the lecturer: would a small neural network beat the classical model? Registered
+in `docs/experiment_protocol.md` before the run. Code: `src.experiments.neural_net`,
+`scripts/run_neural_net.py` (about 4 minutes). Same folds, rows and metrics as round 1;
+test season not loaded. Each network is the average of 5 seeds.
+
+| Model | A. PR-AUC | B. Brier skill vs persistence | C. PR-AUC on clean-today days | Adopted |
+|---|---|---|---|---|
+| Naive rule (tomorrow = today) | 0.884 | 0 (reference) | 0.315 | n/a |
+| **Current final model** | **0.891** | **0.263** | **0.448** | stays |
+| N1 neural net, 16 units | 0.886 | 0.255 | 0.457 | no |
+| N2 neural net, 32 + 16 units | 0.820 | 0.024 | 0.300 | no |
+
+Corrected level 99.17% (K = 2). Files: `round3_neural_net.csv`,
+`round3_paired_vs_current.csv`.
+
+- **N1 (one layer of 16) ties the current model.** Every difference is within noise:
+  PR-AUC −0.005 (corrected interval −0.021 to +0.016).
+- **N2 (two layers) is worse, and the gap is larger than chance** on PR-AUC (−0.071,
+  −0.154 to −0.018) and Brier skill (−0.239, −0.462 to −0.046). Its stated chances are
+  barely better than "tomorrow = today". With about 1,000 training days and 8 inputs, the
+  bigger network fits noise in the training months.
+- **Reading:** a network adds nothing here. The signal is close to linear in recent PM2.5,
+  so logistic regression already captures it, and it can explain each warning. This
+  matches the brief: a well-validated, explained classical model beats an unexplained
+  network.
+
 ## Not tried, and why
 
 - Another grid of model settings: done in M5 (81 candidates, `results_cv.csv`).
