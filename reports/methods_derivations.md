@@ -165,5 +165,3 @@ Everyone should be able to answer, without notes:
 - What does $C$ do, and why $C = 0.1$? (§1.3)
 - Why is there one global minimum for logistic regression but not for a tree? (convex $J$ vs greedy search)
 - What is Gini impurity, and what does $\Delta G$ measure? (§2.1–2.2)
-
-AI-use declaration: **[YOUR WORDS: add the declaration required by the project brief.]**

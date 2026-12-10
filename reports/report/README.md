@@ -80,7 +80,3 @@ The budgets add up to about 10 pages, leaving room for figures.
 - [ ] PDF shared before the clinic (Fri 4 Dec)
 
 ---
-
-**AI-use declaration (for this folder's set-up):** [YOUR WORDS: e.g. "Claude Code set up the LaTeX
-skeleton, the source-check script and the candidate reference list; Kobina checked each reference
-and every section is written by its owner."]

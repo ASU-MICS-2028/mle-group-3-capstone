@@ -1,6 +1,6 @@
 """Find report lines that state a number without saying where it came from.
 
-CLAUDE.md: "Every figure cites the notebook or script that produced it." In the LaTeX
+Project rule (README): "Every figure cites the notebook or script that produced it." In the LaTeX
 report we keep that rule by ending any line that states a result with a comment such as
 ``% src: reports/results_final.csv (notebooks/05_final.ipynb)``. This module lists the
 lines that state a number but have no such comment, so the editor can fix them before

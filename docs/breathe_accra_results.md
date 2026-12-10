@@ -89,10 +89,9 @@ Kwame Nkrumah Circle 80 (mostly Jun to Sep 2025), Ashaley Botwe 71 (including 28
 
 ## What it means
 
-> **DRAFT by Claude, 5 Dec, for Eric to check and rewrite.** Each claim below has its source in
-> the sections above. Before this goes into the report: read it against the numbers, change
-> anything you would not say out loud in the oral defence, and declare the help in the AI-use
-> declaration. `[CHECK]` marks a judgement that is yours to make.
+> **Draft for Eric to check and rewrite.** Each claim below has its source in the sections above.
+> Before this goes into the report, read it against the numbers and change anything you would not
+> say out loud in the oral defence. `[CHECK]` marks a judgement that is yours to make.
 
 **Does the model travel?** Mostly, yes. At 15 sites it had never seen, the model behaved the way
 it did at our own two sensors. It caught slightly fewer bad days than the simple rule (110

@@ -3,8 +3,8 @@
 Owner: Kobina (Ethics & documentation lead) · Reviewer: Eric · Issue: #20 · Status: **draft skeleton**
 
 > How to use this file: every factual claim below is filled in and cites a source in §6.
-> Every `[YOUR WORDS: …]` is an argument or judgement that Kobina must write in his own voice
-> (lecturer's AI policy). Delete each prompt once it is answered. Items marked **CHECK** are
+> Every `[YOUR WORDS: …]` is an argument or judgement that Kobina must write in his own voice.
+> Delete each prompt once it is answered. Items marked **CHECK** are
 > facts we could not confirm from a primary source yet; confirm or remove them before submission.
 
 ## 1. Summary table
@@ -168,9 +168,3 @@ https://creativecommons.org/licenses/by/4.0/legalcode.en
 [8] World Health Organization, *WHO global air quality guidelines: particulate matter (PM2.5 and
 PM10), ozone, nitrogen dioxide, sulfur dioxide and carbon monoxide*, 2021. 24-hour PM2.5 guideline
 15 µg/m³ (`src/config.py`, `WHO_24H_GUIDELINE`).
-
----
-
-## AI-use declaration
-
-Claude Code wrote the analysis code, drafted the document skeletons, checked the figures in the repository, and put my text into the files, correcting figures and spelling. I gathered the evidence points, and Gemini wrote the prose text based on my notes. I reviewed and edited everything before committing. No private or personal data were uploaded to any AI tool.

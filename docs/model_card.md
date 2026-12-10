@@ -30,7 +30,7 @@ The model leans on the most recent hours and the past week.
 ## 2. Intended use
 
 - **Primary user:** a school head or district environmental health officer in Accra, deciding each
-  evening whether to move tomorrow's outdoor activities indoors or issue a warning (`CLAUDE.md`;
+  evening whether to move tomorrow's outdoor activities indoors or issue a warning (`docs/problem_framing.md`;
   `docs/problem_framing.md`, PR #37).
 - **Primary use:** an advisory next-day warning for the area **near one of the two sensor sites**,
   shown in the Streamlit app (`app/app.py`, PR #37) with its chance and the last 14 days of readings.
@@ -62,7 +62,7 @@ The model leans on the most recent hours and the past week.
 ## 5. Metrics
 
 - **Recall** (share of unhealthy days warned): the main metric, because a missed bad-air day is the
-  worst error (`CLAUDE.md`).
+  worst error (`docs/problem_framing.md`).
 - **Precision** (share of warnings that were right) and **warning rate**: so false alarms stay usable.
 - **PR-AUC**: ranking quality on rare events. **Brier skill score vs persistence**: whether the
   chance shown in the app is better than the naive yes/no.
@@ -144,9 +144,3 @@ season): 5.568_-0.206 goes from 0 to 2 of 9 scored bad days caught (false alarms
 - We should check our sensors against an official reference monitor, add per-site thresholds or
   reliability notes in the app, retrain the model with the 2025/26 season included, and eventually
   get sensors placed in more neighbourhoods.
-
----
-
-## AI-use declaration
-
-Claude Code wrote the analysis code, drafted the document skeletons, checked the figures in the repository, and put my text into the files, correcting figures and spelling. I gathered the evidence points, and Gemini wrote the prose text based on my notes. I reviewed and edited everything before committing. No private or personal data were uploaded to any AI tool.

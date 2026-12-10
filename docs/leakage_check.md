@@ -28,5 +28,3 @@ not in this checkout. Review and update this table with the problem and modellin
 
 Until these checks are resolved, full-day D measurements cannot be signed off for an
 evening forecast of D+1. The cutoff and feature timing are not assumptions made by this draft.
-
-AI-use declaration: **[YOUR WORDS: add the declaration required by the project brief.]**

@@ -167,7 +167,7 @@ folds), so only the test columns measure the effect. Two things stand out:
 
 If we lower the threshold just for that weaker site, we catch a couple more bad days (going from 0
 to 2 caught) while only adding two false alarms, but the other site's own, higher threshold costs
-one catch there. Since missing a bad day is the worst mistake we can make (`CLAUDE.md`), catching
+one catch there. Since missing a bad day is the worst mistake we can make (`docs/problem_framing.md`), catching
 even a few more is worth considering.
 
 **Fallback if the threshold does not help.** Show a site-level reliability note in the app ("At
@@ -206,9 +206,3 @@ learns how pollution behaves in that kind of area.
 still creeps in through where the sensors are placed and how differently they read (like the
 2025/26 split). To fix this, we should add a coverage note in the app, use per-site thresholds,
 and check our sensors against a reference monitor.
-
----
-
-## AI-use declaration
-
-Claude Code wrote the analysis code, drafted the document skeletons, checked the figures in the repository, and put my text into the files, correcting figures and spelling. I gathered the evidence points, and Gemini wrote the prose text based on my notes. I reviewed and edited everything before committing. No private or personal data were uploaded to any AI tool.

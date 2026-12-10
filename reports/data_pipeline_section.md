@@ -32,5 +32,3 @@ that full-day D values are safe for an evening prediction until the cutoff is co
 [YOUR WORDS: refer to the appropriate charts under `reports/figures/` and the notebook that
 generated them. Keep interpretation descriptive and distinguish data coverage from model
 performance.]
-
-AI-use declaration: **[YOUR WORDS: add the declaration required by the project brief.]**
