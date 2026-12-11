@@ -450,7 +450,7 @@ Do not start the fallback until that go/no-go decision is recorded.
 
 ## AI-use declaration
 
-Declared under the course AI policy (project brief, section 9). We used AI assistants (Claude Code
+Declared under the course AI policy (project brief, section 9). We used AI assistants (Claude and Claude Code from Anthropic,
 and Google Gemini) to scaffold the repository, to draft and debug the code in `src/`, `scripts/`,
 the notebooks, the tests, the Streamlit app and the website, to draft document skeletons, to check
 quoted figures against the repository, and to draft the text of the report, the documents and the
