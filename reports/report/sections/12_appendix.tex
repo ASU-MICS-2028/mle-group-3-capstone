@@ -1,6 +1,58 @@
-% Owner: All. Length budget: outside the page limit if the brief allows.
-% Write in your own words. Replace every \YOURWORDS{...}.
+% Owner: All.
 
 \section{Additional Tables and Figures}
 \label{app:extra}
-\YOURWORDS{Full model-comparison table, feature list, per-site tables, app screenshots.}
+
+\begin{table}[h]
+\centering
+\caption{The eight model inputs, all known at 18:00 on day $D$, and their fitted weights}
+\label{tab:features}
+\begin{tabular}{lp{3.6cm}r}
+\toprule
+Input & Meaning & Weight \\
+\midrule
+\texttt{pm25\_last6h} & Mean of the last six hours before 18:00 & 0.97 \\ % src: reports/final_model_coefficients.csv
+\texttt{pm25\_mean\_7d} & 7-day mean (days $D-6$ to $D$ so far) & 0.76 \\ % src: reports/final_model_coefficients.csv
+\texttt{pm25\_today} & Today's mean so far & 0.71 \\ % src: reports/final_model_coefficients.csv
+\texttt{pm25\_mean\_3d} & 3-day mean & 0.64 \\ % src: reports/final_model_coefficients.csv
+\texttt{pm25\_yesterday} & Yesterday's full-day mean & 0.63 \\ % src: reports/final_model_coefficients.csv
+\texttt{days\_above\_7d} & Bad days in the past week & 0.37 \\ % src: reports/final_model_coefficients.csv
+\texttt{pm25\_change\_1d} & Today so far minus yesterday & 0.31 \\ % src: reports/final_model_coefficients.csv
+\texttt{pm25\_peak\_hour} & Today's worst hour so far & 0.13 \\ % src: reports/final_model_coefficients.csv
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Test season by site and period, final model (rule in brackets)}
+\label{tab:fair}
+\begin{tabular}{lrrr}
+\toprule
+Group & Caught / bad & False alarms & Recall \\
+\midrule
+North site & 29/39 (29) & 8 (12) & 0.74 \\ % src: reports/fairness_by_site.csv
+South site & 0/9 (2) & 2 (4) & 0.00 \\ % src: reports/fairness_by_site.csv
+Harmattan months & 29/44 (31) & 8 (14) & 0.66 \\ % src: reports/fairness_by_site.csv
+Other months & 0/4 (0) & 2 (2) & 0.00 \\ % src: reports/fairness_by_site.csv
+\midrule
+All, per-site lines & 30/48 & 11 & 0.63 \\ % src: reports/fairness_by_site.csv (--mitigation), docs/fairness.md
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{m7_06_timeline.png}
+\caption{Test season timeline: daily PM2.5, warnings, catches and misses
+(notebooks/06\_diagnostics.ipynb).} % src: reports/figures/m7_06_timeline.png (notebooks/06_diagnostics.ipynb)
+\label{fig:timeline}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{experiments_paired.png}
+\caption{Each challenger minus the current model on the folds, with Bonferroni-corrected
+intervals (scripts/run\_experiments.py).}
+\label{fig:paired}
+\end{figure}

@@ -1,5 +1,4 @@
 % Owner: Kobina (coordinates; each lead supplies one paragraph). Length budget: 0.75 page.
-% Write in your own words. Replace every \YOURWORDS{...}.
 
 \section{Related Work}
 \label{sec:related}
@@ -9,23 +8,50 @@
 
 \subsection{PM2.5 in Accra and the Harmattan}
 % Owner: Clifford. Candidate: \cite{alli2021accra}.
-\YOURWORDS{What is known about PM2.5 levels and seasonality in Accra, and why the Harmattan
-matters for our label and our split.}
+Alli et al.~\cite{alli2021accra} measured PM2.5 and black carbon at 146 sites across Accra from % src: reports/report/references.bib (alli2021accra review note)
+April 2019 to June 2020. % src: reports/report/references.bib (alli2021accra review note)
+The Harmattan mean was 89~\pmunit{}, against 23~\pmunit{} in the rest of the year. % src: reports/report/references.bib (alli2021accra review note)
+Two choices follow from this. First, most of our unhealthy days fall in the Harmattan, so a split
+must give the training, validation and test sets a Harmattan each; we split by season for that
+reason (Section~\ref{sec:methods}). Second, the same study found large differences between
+neighbourhoods, which matters when only two sites are measured (Section~\ref{sec:ethics}).
 
 \subsection{Low-cost sensor accuracy}
 % Owner: Clifford / Kobina. Candidates: \cite{raheja2023accra, barkjohn2021purpleair}.
-\YOURWORDS{Low-cost optical sensors read high, especially in humid air; corrections exist. How
-this shaped our label wording (``sensor 24-hour mean above 35'') and our sensitivity check.}
+Our data comes from low-cost optical sensors, not reference monitors. Barkjohn et
+al.~\cite{barkjohn2021purpleair} found that raw PurpleAir sensors in the United States over-read
+by about 40\%, % src: reports/report/references.bib (barkjohn2021purpleair review note)
+and that a correction with a humidity term reduces the bias. Raheja et
+al.~\cite{raheja2023accra} ran a co-location study in Accra itself and developed local
+correction factors. We did not correct our sensors, because no co-located reference monitor
+exists for our two sites. Instead we word the label carefully: ``the sensor's 24-hour mean is % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+above 35'', never ``the air breached the national standard''. We also checked the effect of % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+humidity in our own data (Section~\ref{sec:data}).
 
 \subsection{Validating forecasts in time order}
 % Owner: Mubarak. Candidates: \cite{bergmeir2012cv, cerqueira2020evaluating, kunsch1989jackknife}.
-\YOURWORDS{Why random k-fold is wrong for time series; why we split by season and use rolling
-folds and week-block bootstrap intervals.}
+Bergmeir and Ben\'{\i}tez~\cite{bergmeir2012cv} examined cross-validation for time series and
+showed that the choice of scheme matters when observations depend on each other.
+Cerqueira et al.~\cite{cerqueira2020evaluating} compared performance-estimation methods on many
+real series and recommended out-of-sample schemes that keep time order, such as
+rolling-origin evaluation. Air quality is strongly autocorrelated: today and tomorrow look alike,
+so a random split puts near-copies of test days into training. We therefore select models with
+rolling monthly folds (train on every earlier month, score the next) and keep a whole later
+season for the final test. The same dependence breaks the usual bootstrap, which assumes
+independent rows. K\"{u}nsch~\cite{kunsch1989jackknife} introduced the block bootstrap for
+stationary dependent data; we resample whole weeks to get our intervals.
 
 \subsection{Metrics for rare events}
 % Owner: Mubarak. Candidates: \cite{saito2015precision, brier1950verification}.
-\YOURWORDS{Why we report recall, precision and PR-AUC rather than accuracy, and the Brier skill
-score for the chance shown in the app.}
+Unhealthy days are the minority class, and in our test season only 9\% of days were bad. % src: reports/split_summary.csv (scripts/make_splits.py)
+A model that never warns would then be 91\% accurate and useless. % src: reports/split_summary.csv (scripts/make_splits.py)
+Saito and Rehmsmeier~\cite{saito2015precision} showed that on imbalanced data the
+precision-recall curve is more informative than the ROC curve, because it shows directly how many
+warnings are false. We therefore rank models by the area under the precision-recall curve
+(PR-AUC) and report recall and precision at the chosen warning line. Our app also shows a chance,
+so the chance itself must be honest. Brier~\cite{brier1950verification} proposed the mean
+squared error of probability forecasts; we report the Brier skill score, the improvement in that
+score over the ``tomorrow = today'' rule.
 
 \subsection{Documenting data and models}
 % Owner: Kobina. Candidates: \cite{gebru2021datasheets, mitchell2019modelcards}.

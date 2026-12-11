@@ -1,11 +1,18 @@
 % Owner: All (Kobina assembles). Length budget: ~150 words.
-% Write in your own words. Replace every \YOURWORDS{...}.
 
 \begin{abstract}
-\YOURWORDS{150 words: the decision (evening warning for schools), the data (sensors.AFRICA, Accra,
-three Harmattan seasons), the models (five classical models plus the ``tomorrow = today'' rule),
-the headline test-season result with its interval, the main fairness finding, and the app.
-Write this last.}
+Each evening a school head in Accra has to decide whether the next day's sport and assemblies
+can stay outdoors. We frame this as binary classification: will tomorrow's 24-hour mean PM2.5 at % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+the nearest sensor exceed Ghana's 35~\pmunit{} limit, using only readings available by 18:00? % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+Using the sensors.AFRICA low-cost sensor archive for two Accra sites from September 2023 to
+October 2026, % src: reports/split_summary.csv (scripts/make_splits.py)
+we compared five classical models with the rule ``tomorrow = today'' under season-based splits
+and rolling monthly folds. A regularised logistic regression on eight PM2.5-history features was
+chosen. On the locked 2025/26 test season it caught 29 of 48 bad days (recall 0.60, 95\% interval % src: reports/results_final_ci.csv (scripts/train_final.py)
+0.32--0.78) with 10 false alarms, against 31 and 16 for the rule. % src: reports/results_final_ci.csv, reports/fairness_by_site.csv (scripts/train_final.py, scripts/make_fairness.py)
+It missed all 9 scored bad days at the southern site. % src: reports/fairness_by_site.csv (scripts/make_fairness.py)
+The model runs in a public website that forecasts for 15 live sensors and replays every test % src: site/data/live.json (src/live.py)
+evening next to what happened. % src: site/data/live.json (src/live.py)
 \end{abstract}
 
 \begin{IEEEkeywords}

@@ -1,27 +1,53 @@
 % Owner: Eric. Length budget: 1 page.
-% Write in your own words. Replace every \YOURWORDS{...}.
 
 \section{Problem Formulation and Cost Matrix}
 \label{sec:problem}
-% Source material: docs/problem_framing.md sections 4+ (PR #37); P2 (#24) for the cost matrix.
+% Source material: docs/problem_framing.md sections 4+.
 % Constants: src/config.py (PM25_THRESHOLD, HORIZON_DAYS, DECISION_HOUR, RECALL_TARGET).
 
 \subsection{Task and label}
-\YOURWORDS{Binary label: tomorrow's 24-hour mean PM2.5 at the sensor above the threshold in
-src/config.py. Decision time on day D. Why classification rather than regression.}
+The unit of prediction is one sensor site on one day, a \emph{site-day}. At 18:00 local time on % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+day $D$, the model sees only readings taken before that moment and outputs a probability that
+the site's 24-hour mean PM2.5 on day $D+1$ will be above 35~\pmunit{}. % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+The label is $y = 1$ if it is, and $y = 0$ otherwise. A warning is issued when the probability % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+reaches a threshold chosen on validation data (Section~\ref{sec:methods}).
+
+The threshold of 35 is Ghana's 24-hour limit for PM2.5 in GS~1236:2019~\cite{gs1236}. % src: reports/report/references.bib (gs1236)
+We considered the WHO guideline of 15~\pmunit{}, but 87\% of our site-days were above it, so a % src: data/processed/daily_pm25.csv (1,574 site-days with a valid mean; scripts/build_data.py)
+warning at 15 would fire almost every day and carry no information. The cut-off of 18:00 was % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+agreed by the team on 1 December 2026: late enough to include most of the day's readings, early % src: docs/problem_framing.md section 4 (#23)
+enough for a head to tell staff and parents before the next morning.
+
+We treat this as classification rather than regression because the user's action is a yes or
+no: activities either move indoors or they do not. A regression on tomorrow's level is a
+reasonable alternative, and we tested one (a log-normal regression turned into a probability);
+it did not do better (Section~\ref{sec:results}). The task is supervised because every past day
+has a known outcome: the next day's measured mean.
 
 \subsection{Cost of errors}
+Table~\ref{tab:cost} ranks the four outcomes. We did not put a money value on each, because the
+harm of a missed day falls on children's health and the cost of a false alarm is lost outdoor
+time and, if it happens often, lost trust. These are hard to compare in cedis, so we ranked them.
+
 \begin{table}[h]
 \centering
-\caption{Cost matrix (agreed in P2, \#24)}
+\caption{Outcomes of one evening's call, ranked by cost to the user}
 \label{tab:cost}
-\begin{tabular}{lcc}
+\begin{tabular}{p{1.4cm}p{2.9cm}p{2.9cm}}
 \toprule
- & Actual unhealthy & Actual not unhealthy \\
+ & Tomorrow unhealthy & Tomorrow not unhealthy \\
 \midrule
-Warn & \YOURWORDS{cost} & \YOURWORDS{cost} \\
-No warning & \YOURWORDS{cost} & \YOURWORDS{cost} \\
+Warning & \textbf{Caught}: activities indoors, exposure avoided (no cost) & \textbf{False alarm}: outdoor time lost; trust falls if frequent (moderate) \\
+No warning & \textbf{Missed}: children outdoors in unhealthy air (\emph{worst}) & \textbf{All clear}: a normal school day (no cost) \\
 \bottomrule
 \end{tabular}
 \end{table}
-\YOURWORDS{Why a missed bad-air day is the worst error, and how the recall target follows.}
+
+A missed bad day is the worst error, so we put recall first: of the days that were really bad,
+the share the model warned about. We set a target recall of 0.80 and chose the warning line on % src: src/config.py (RECALL_TARGET)
+the validation folds to reach it. The target matches what the ``tomorrow = today'' rule achieves
+on those folds, so the model is asked to catch as many bad days as the rule while raising fewer
+false alarms. Precision, the share of warnings that were right, must stay usable. Moving the
+target from 0.80 to 0.90 on the folds would catch 17 more bad days at a cost of 17 more false % src: reports/experiments/d3_recall_targets.csv (scripts/run_experiments.py)
+alarms. That trade-off is the user's to make, so the website shows the chance and not only the
+yes or no.

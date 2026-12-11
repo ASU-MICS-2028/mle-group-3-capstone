@@ -1,8 +1,14 @@
-% Owner: Clifford and Mubarak (with D6, #6). Length budget: 0.25 page.
-% Write in your own words. Replace every \YOURWORDS{...}.
+% Owner: Clifford and Mubarak. Length budget: 0.25 page.
 
 \section*{Reproducibility Statement}
-% Required by the brief. No issue owns it yet (docs/brief_checklist.md); suggested owners above.
-\YOURWORDS{Repository URL and commit; Python and package versions (requirements.txt); the
-commands that rebuild the data, models and every table and figure from a fresh clone; the seed
-(src/config.py); what cannot be reproduced exactly (e.g. archive files that change).}
+All code, processed data and results are in the public repository
+\url{https://github.com/ASU-MICS-2028/mle-group-3-capstone}; the submitted version is the
+\texttt{main} branch at the commit given with the submission. The environment is Python 3.13 with % src: requirements.txt
+the packages pinned in \texttt{requirements.txt}; scikit-learn is pinned exactly (1.9.1) because % src: requirements.txt
+the saved model depends on it. Every random step uses the seed in \texttt{src/config.py} (42). % src: src/config.py (SEED)
+From a fresh clone, \texttt{bash scripts/run\_all.sh} downloads the raw files, rebuilds the
+processed data, re-runs the notebooks, retrains the final model and regenerates every table and
+figure in this report; \texttt{scripts/run\_experiments.py}, \texttt{run\_round2.py} and
+\texttt{run\_neural\_net.py} rebuild the experiments, and \texttt{pytest} runs the tests. Two
+things cannot be reproduced exactly: the sensors.AFRICA archive can change as files are
+re-published, and the website's live page depends on what OpenAQ serves on the day.
