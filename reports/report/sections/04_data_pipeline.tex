@@ -33,8 +33,8 @@ more than 5~\pmunit{} or 30\% from the group median is dropped; % src: data/READ
 18 of the 24 hours; % src: src/config.py (DAILY_MIN_HOURS)
 \item labels each row: 1 if the next day's mean is above 35~\pmunit{}. % src: src/config.py (PM25_THRESHOLD)
 \end{enumerate}
-Merging matters for honesty. The three Legon sensors agreed almost perfectly (hourly correlation
-0.996 to 0.999), so treating them as three sites would have counted one place three times. % src: docs/leakage_check.md (co-located sensors)
+We merged them because the three Legon sensors agreed almost perfectly (hourly correlation
+0.996 to 0.999), and treating them as three sites would have counted one place three times. % src: docs/leakage_check.md (co-located sensors)
 The result is 1,562 labelled site-days. % src: reports/split_summary.csv (scripts/make_splits.py)
 
 \subsection{Leakage controls}
