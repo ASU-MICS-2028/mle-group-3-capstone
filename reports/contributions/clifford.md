@@ -19,6 +19,6 @@ decision time at 18:00.
 Last, I expanded the README so a new teammate could follow the data and the pipeline.
 
 Mubarak reviewed my work and extended the pipeline. I
-presented slot 2, on data and features.
+presented the data and features in our talk.
 
 Pull requests on GitHub: #38 (issues #1 to #5).

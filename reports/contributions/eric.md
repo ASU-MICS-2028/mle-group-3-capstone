@@ -17,6 +17,6 @@ Two checks were mine. I ran the saved model at 15 Breathe Accra sites it had nev
 wrote the data audit that explains the 60% recall in the test year. On the website I built
 the replay site, its tests and the Pages workflow, and later the place search.
 
-I presented slots 1 and 5.
+In the presentation I opened with the problem and closed with the app and its limits.
 
 Pull requests on GitHub: #36, #37, #52, #53, #54, #62, #63, #64, #71.

@@ -17,6 +17,6 @@ against the fitted models, and ran the neural network comparison the lecturer as
 
 On the website I did the design: the weather-app look, the "why this forecast" breakdown and the
 live page at 15 sites. At the end I built the slides and assembled the report draft.
-I presented slot 3.
+In the presentation I covered the models, validation and results.
 
 Pull requests on GitHub: #39 to #44, #50, #51, #65 to #70, #73.

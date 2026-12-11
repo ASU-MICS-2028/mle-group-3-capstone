@@ -16,6 +16,6 @@ CAMS model, and worked through Eric's review.
 
 On the report, I set up the IEEE template, gave each section an owner, and added the check that
 every number names the file it came from. I wrote the ethics subsections and the related
-work paragraph on datasheets and model cards, and I presented slot 4.
+work paragraph on datasheets and model cards, and I presented ethics, fairness and regulation.
 
 Pull requests on GitHub: #45, #46, #47, #48, #49, #57, #61.
