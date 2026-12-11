@@ -152,7 +152,7 @@ The `n_readings` and `n_hours` columns help explain why a day was kept or blanke
 
 ## Machine learning process
 
-The project uses classical machine learning only. Deep learning is outside the course rules.
+The deployed model is classical (logistic regression). A small neural network was tried for comparison only, and did not do better (`reports/experiments/README.md`, round 3).
 
 1. **Download.** Get the monthly Accra sensor files.
 2. **Check coverage.** Count rows and observed days for each sensor and month.
@@ -433,7 +433,7 @@ Do not start the fallback until that go/no-go decision is recorded.
 - Use a time-based split. Never split dates at random.
 - Fit preprocessing on training data only.
 - Do not use information that would arrive after the prediction cutoff.
-- Use classical models only (no deep learning), compared against the naive "tomorrow = today" rule.
+- Use classical models for the deployed forecast, compared against the naive "tomorrow = today" rule. Anything else (such as the small neural network) is a registered comparison only.
 - Never invent numbers or references. Cite the notebook or script that produced every figure.
 - Use British spelling in documentation.
 - Write submitted reports and personal statements in the student's own words.

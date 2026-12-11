@@ -16,6 +16,7 @@ from scipy.stats import norm
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import Ridge
 from sklearn.model_selection import KFold
+from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -123,6 +124,27 @@ def boosting(features: list[str] = PM_FEATURES, monotonic: bool = False) -> Run:
             model = gradient_boosting(max_depth=2, max_iter=100, class_weight=None)
         model.fit(train[features], train["label"].astype(int))
         return model.predict_proba(test[features])[:, 1]
+    return run
+
+
+def neural_net(hidden: tuple[int, ...], features: list[str] = PM_FEATURES,
+               alpha: float = 0.01, seeds: tuple[int, ...] = (0, 1, 2, 3, 4)) -> Run:
+    """Round 3 (N1, N2): a small multi-layer perceptron, averaged over several seeds.
+
+    Same preprocessing as the current model (median fill with "was missing" flags, then
+    scaling), fitted on the fold's training rows only. No early stopping: it would hold
+    out a random slice of days, not a time-ordered one.
+    """
+    def run(train, test):
+        probs = []
+        for seed in seeds:
+            model = make_pipeline(
+                _imputer(), StandardScaler(),
+                MLPClassifier(hidden_layer_sizes=hidden, activation="relu", solver="adam",
+                              alpha=alpha, max_iter=2000, random_state=seed))
+            model.fit(train[features], train["label"].astype(int))
+            probs.append(model.predict_proba(test[features])[:, 1])
+        return np.mean(probs, axis=0)
     return run
 
 

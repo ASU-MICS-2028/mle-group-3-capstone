@@ -1,0 +1,7 @@
+metric,difference,ci_low,ci_high,ci95_low,ci95_high,challenger,level,adopted
+A_pr_auc,-0.0051,-0.0215,0.0161,-0.0161,0.009,"N1 neural net, 16 units",0.9917,False
+B_bss_vs_persistence,-0.0073,-0.0641,0.0751,-0.0525,0.0485,"N1 neural net, 16 units",0.9917,False
+C_pr_auc_clean_today,0.0096,-0.0856,0.1093,-0.0631,0.0878,"N1 neural net, 16 units",0.9917,False
+A_pr_auc,-0.0705,-0.154,-0.0176,-0.1303,-0.0273,"N2 neural net, 32 + 16 units",0.9917,False
+B_bss_vs_persistence,-0.2391,-0.4619,-0.0456,-0.4016,-0.0965,"N2 neural net, 32 + 16 units",0.9917,False
+C_pr_auc_clean_today,-0.148,-0.33,0.0406,-0.2782,-0.0196,"N2 neural net, 32 + 16 units",0.9917,False

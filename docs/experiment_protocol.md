@@ -224,3 +224,32 @@ catalogue listed the November 2026 file at 2.2 MB, last modified 2 Nov. Earlier
 months were refreshed on the 1st or 2nd of the next month, so whether it will be
 completed is unknown. Nobody opens it before a model is final. If it fills, it is the
 untouched check for whichever model is final.
+
+## Round 3: a small neural network for comparison (written 10 Dec 2026, before any run)
+
+**Why.** The lecturer asked whether a small neural network would do better than the
+classical models. The brief allows "a small neural network where the data justifies
+it". This round answers the question on the same footing as round 1. It is a
+comparison: the deployed model is not changed by this round unless a network passes the
+adoption rule below, which round 1's results make unlikely.
+
+**The candidates, fixed now.** scikit-learn `MLPClassifier` (a multi-layer perceptron)
+on the 8 `PM_FEATURES`, inside the same Pipeline as the current model (median fill
+with "was missing" flags, then scaling), fitted inside each fold on that fold's
+training rows. ReLU units, Adam, L2 penalty `alpha = 0.01`, at most 2000 iterations,
+no early stopping (it would hold out a random, not a time-ordered, slice). Each network
+is trained with 5 seeds (0 to 4) and the 5 probabilities are averaged, so the result
+does not depend on one lucky starting point.
+
+- **N1.** One hidden layer of 16 units.
+- **N2.** Two hidden layers, 32 then 16 units.
+
+No other sizes, penalties or learning rates are tried. Tuning a grid would only find a
+winner by luck (see round 1).
+
+**Rows, metrics and rule.** Exactly round 1's: the same monthly folds, 664 scored
+site-days, metrics A, B and C, paired week-block bootstrap against the current model,
+4000 draws. K = 2 (no combined challenger), so the corrected level is
+1 − 0.05 / (3 × 2) ≈ 99.17%. The uncorrected 95% interval is also reported. The test
+season is not loaded. If a network passes, the test season is scored once more for it,
+in new files labelled as a further look, and the report says so.
