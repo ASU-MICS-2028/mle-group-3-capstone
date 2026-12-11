@@ -1,24 +1,21 @@
 # Contribution statement: Mubarak Tijani (Modelling lead)
 
-I was the modelling lead. I started by extending the data pipeline after reviewing Clifford's
-work (#39): three Harmattan seasons instead of one, checks that catch sensors stuck at zero,
-flatlined or spiking, features that stop at 18:00, and the CAMS and weather inputs. I then made
-the next-day labels and the season-based split (#40) and built the eight decision-time features
-(#41).
+I led the modelling, from the features through to the final test result: recall 0.60 on the
+test year, against a target of 0.80.
 
-I set up the naive rule "tomorrow = today" as the baseline and compared five model families
-against it (#42), then built the rolling monthly validation, 13 folds with 80 set-ups, and the
-tie rule we used to choose between models (#43). That chose a logistic regression with C = 0.1.
-I set its warning line on the folds to aim for a recall of 0.80, and opened the locked test
-season once (#44). I made the diagnostic charts, including the confusion matrix, the
-precision-recall curve and the calibration plot (#50), and wrote the two derivations, the
-logistic regression gradient and the Gini split of a decision tree, checking both against the
-fitted models (#51). When the lecturer asked for a neural network comparison, I registered it
-in the protocol before running it and tested two small networks (#73). Neither beat the
-logistic regression.
+Reviewing Clifford's pipeline, I extended it in #39 to three Harmattan
+seasons, added sensor fault checks, and cut every feature off at 18:00. From there I built the
+labels and the season split (#40), the eight features (#41), and the naive rule "tomorrow =
+today", which I compared against five model families (#42). I wrote the tie rule before the
+comparison. It picked logistic regression with C = 0.1 over the 13 rolling folds (#43). I set
+its warning line on those folds and opened the locked test year once (#44).
 
-On the website I did the design: the weather-app look, the "why this forecast" breakdown that
-shows the model's weights for each forecast, the month-by-month record, the logo, and the live
-page with readings and forecasts at 15 Accra sites (#65 to #70). Near the deadline I cleaned up
-the repository, built the presentation deck and assembled the full report draft for the team to
-review (#72 to #81). I presented slot 3, on the models, validation and results.
+The test year was much cleaner than the years we trained on. My diagnostics (#50) show that the
+model's ranking still held, with ROC-AUC
+0.956 on the folds and 0.948 on the test year. I also wrote the two derivations and checked them
+against the fitted models (#51), and ran the neural network comparison the lecturer asked for
+(#73). Neither network beat the logistic regression.
+
+On the website I did the design: the weather-app look, the "why this forecast" breakdown and the
+live page at 15 sites (#65 to #70). At the end I built the slides and assembled the report draft.
+I presented slot 3.

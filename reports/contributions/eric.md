@@ -1,21 +1,20 @@
 # Contribution statement: Eric Elikplim Sunu (Problem lead)
 
-I was the problem lead. I set up the project at the start: the repository skeleton, the
-automatic tests that run on every pull request, the pull request checklist, and the issues that
-linked each task to its owner. I wrote the first version of the problem framing, which fixed the
-user (a school head deciding at 18:00), the label (tomorrow's 24-hour PM2.5 above 35) and the
-ranking of errors, with a missed bad day as the worst.
+As problem lead, I defined the decision we were predicting for. I wrote the first problem framing: a school
+head deciding at 18:00, a label of tomorrow's 24-hour PM2.5 above 35, and a missed bad day as
+the worst error.
 
-I built the Streamlit app, first with a placeholder prediction and then connected to the saved
-model at the 18:00 decision time, and drafted the user guide. I merged all the open branches
-into main (#52) and added the one-command reproduction script with an updated README (#54). I also committed the built data
-files and the saved model so the results could be checked without the 2 GB raw download.
+I also set up how the team worked. That meant the repository skeleton, tests that run on every
+pull request, a pull request checklist, and one GitHub issue per task. When the open branches
+had to come together, I merged them into main (#52), added a one-command rebuild (#54) and
+committed the built data and saved model.
 
-After the first test result I ran the experiments. I wrote the protocol and froze it before any
-run, then tested the challengers, the leakage demonstrations and the extra 2019 to 2021 data, and
-ran round 2, which was adopted: forecasting with 6 hours of readings instead of 14 (#63). I
-tested the saved model on the 15 Breathe Accra sensors through OpenAQ and wrote the data audit
-that explains why the model caught only about 60% of bad days in the test year (#62). On the
-website I built the static replay site, its data builder, tests and the GitHub Pages workflow
-(#64), and later the place search on the live page (#71). I also reviewed Kobina's ethics work.
-I presented slots 1 and 5, on the problem and the app.
+I built the Streamlit app and connected it to the saved model at 18:00, then drafted the user
+guide. After the first test result I wrote the experiment protocol and froze it before any run.
+Round 2 changed one thing: a forecast now needs 6 hours of readings, not 14 (#63).
+
+Two checks were mine. I ran the saved model at 15 Breathe Accra sites it had never seen, and I
+wrote the data audit that explains the 60% recall in the test year (#62). On the website I built
+the replay site, its tests and the Pages workflow (#64), and later the place search (#71).
+
+I presented slots 1 and 5.
