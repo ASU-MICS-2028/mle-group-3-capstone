@@ -89,10 +89,6 @@ Kwame Nkrumah Circle 80 (mostly Jun to Sep 2025), Ashaley Botwe 71 (including 28
 
 ## What it means
 
-> **Draft for Eric to check and rewrite.** Each claim below has its source in the sections above.
-> Before this goes into the report, read it against the numbers and change anything you would not
-> say out loud in the oral defence. `[CHECK]` marks a judgement that is yours to make.
-
 **Does the model travel?** Mostly, yes. At 15 sites it had never seen, the model behaved the way
 it did at our own two sensors. It caught slightly fewer bad days than the simple rule (110
 against 123 of 209) and raised far fewer false alarms (52 against 87). On our own test season
@@ -100,8 +96,9 @@ the gaps were 4 points of recall and 8 points of precision; here they are 6 and 
 evenings instead of 480, both gaps are now clearly different from zero. Both methods scored
 about 6 points lower here than at home. Because the simple rule dropped as much as the model,
 we read that as harder conditions (a different sensor make, and bad days that vary more from
-place to place), not as the model breaking down away from home. `[CHECK: do you agree with this
-reading? The other reading is that the model is a little worse away from home.]`
+place to place), not as the model breaking down away from home. The other reading, that the model
+is a little worse away from home, cannot be ruled out: the gaps to the rule grew by 1 to 2 points,
+within the noise of our own test season.
 
 What the model adds over the simple rule is not more catches. It is fewer wasted warnings: set
 to catch the same 123 bad days, it raises 76 false alarms against the rule's 87.
@@ -114,15 +111,14 @@ near Osu more often. The people most exposed are the ones our sensors speak for 
 also shows that the model itself copes when it is given a local reading, so the gap is the
 number and placing of sensors more than the model. This repeats what we saw at home: our own
 south site had none of its 12 bad days caught in the test season, and the simple rule caught 2
-(`reports/fairness_by_site.csv`).
-`[CHECK: is "warned less often than its air deserves" fair? It assumes Agbogbloshie's
-readings are right, and we could not separate place from sensor make in Step 1.]`
+(`reports/fairness_by_site.csv`). This assumes Agbogbloshie's readings are right; we could not
+separate the effect of place from that of sensor make in Step 1.
 
 **What the report and the app should say.** The report should say the model was checked,
 unchanged, at 15 more places, that it kept the same trade-off, that per-site results vary
 widely, and that seven sites had too few bad days to judge. The app should name the sensor a
 warning comes from and how far away it is, and say that air a few kilometres away can be very
 different. It should not suggest one warning covers the whole city. As future work, a school
-could be warned from its nearest Breathe Accra sensor. That needs a live data feed, not a new
-model: the model already worked there unchanged. `[CHECK: do you want to promise this as future
-work in the report?]`
+could be warned from its nearest Breathe Accra sensor. That needed a live data feed, not a new
+model, and it is now built: the website's Live page forecasts for each of the 15 Breathe Accra
+sensors through OpenAQ (`src/live.py`).

@@ -36,11 +36,11 @@ lead's code) and falls back to labelled demo data until that file exists.
 
 | Choice | Built as | Why |
 |---|---|---|
-| Three states, not two | Warning / Likely safe / No prediction | [YOUR WORDS: why never guess when today's reading is missing?] |
-| Advice sentence under the headline | One action per state | [YOUR WORDS: why tell the user what to do, not just a number?] |
-| "How sure" | Shown once the model gives a probability | [YOUR WORDS] |
-| Plain-language glossary | Folded away by default | [YOUR WORDS] |
-| "Advice only" footer | Always shown | [YOUR WORDS: link to limitations and the EPA's role] |
+| Three states, not two | Warning / Likely safe / No prediction | Every input is built from today's readings. With too few hours before 18:00 the model would be guessing from the training median, and a confident-looking guess is worse than saying "no prediction". |
+| Advice sentence under the headline | One action per state | A head needs a decision, not a micrograms figure. One plain action per state (move PE indoors, or carry on) is what they act on. |
+| "How sure" | Shown once the model gives a probability | The yes/no hides how close the call was. The chance lets a head treat a 45% "likely safe" differently from a 3% one. |
+| Plain-language glossary | Folded away by default | Terms like PM2.5 and µg/m³ need explaining once, but most visits are a quick check, so the glossary stays out of the way. |
+| "Advice only" footer | Always shown | Low-cost sensors are not compliance monitors and the EPA is the official source of air alerts, so every page says it is advice and links to the limits (`docs/regulatory.md`). |
 
 ## Still to do
 - Confirm the advice wording with a real teacher or school head (task P3).

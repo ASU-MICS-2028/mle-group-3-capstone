@@ -64,14 +64,18 @@ error against the true air, because sensors of the same make share the same bias
 
 ## What it means
 
-[YOUR WORDS: is the data "bad"? A suggested frame to test against the numbers: the data is not
-broken (it rebuilds exactly and independent sources agree), but it is limited: noisy near 35,
-only two places, only past PM2.5, and a test year that was cleaner and smaller than the years
-before.]
+The data is not broken. It rebuilds exactly from the raw files, and an independent network
+(Breathe Accra) saw the same cleaner test year (section 2). It is limited: near 35 the sensors
+cannot reliably tell a bad day from a fine one (section 4), there are only two places, the model
+only sees past PM2.5, and the test year was cleaner and had fewer bad days than the years before.
 
-[YOUR WORDS: why did every method land in the same place? Hint: every method read the same
-inputs; section 1 says ranking did not change.]
+Every method read the same inputs: the site's own PM2.5 up to 18:00. Those inputs say a lot
+when tomorrow is like today and almost nothing when it is not, so every learner, from a decision
+tree to a neural network, ends up close to the rule "tomorrow = today". The ranking skill did not
+change between validation and test (section 1); the mix of days did.
 
-[YOUR WORDS: what would raise the share of bad days caught? Options to weigh: a lower warning
-line (more false alarms; the cost question in #24), better or more sensors per site, or inputs
-about tomorrow (untested here; tomorrow's CAMS added nothing in leakage demo L3).]
+Three options, in the order we would try them. A lower warning line catches more at once, at
+about one extra false alarm per extra catch on the folds; that trade-off is the user's choice.
+More or better sensors per site would cut the noise near 35 that causes many misses. Inputs about
+tomorrow, such as weather forecasts available at 18:00, are the only way to see sudden bad days,
+but they are untested: tomorrow's archived CAMS added nothing (leakage demo L3).

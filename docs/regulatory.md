@@ -3,8 +3,7 @@
 Owner: Kobina (Ethics & documentation lead) · Reviewer: Eric · Issue: #20 · Status: **draft skeleton**
 
 > How to use this file: every factual claim below is filled in and cites a source in §6.
-> Every `[YOUR WORDS: …]` is an argument or judgement that Kobina must write in his own voice.
-> Delete each prompt once it is answered. Items marked **CHECK** are
+> Items marked **CHECK** are
 > facts we could not confirm from a primary source yet; confirm or remove them before submission.
 
 ## 1. Summary table

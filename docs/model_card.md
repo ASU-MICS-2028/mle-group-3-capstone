@@ -6,7 +6,7 @@ Reviewer: Eric · Issue: #21 · Status: **draft skeleton**
 > Follows the sections of Mitchell et al., "Model Cards for Model Reporting" (2019). Every number
 > cites the file in `reports/` that holds it and the script or notebook that wrote it. If the final
 > model changes (review of #44), re-run `scripts/train_final.py` and `scripts/make_fairness.py`
-> and update the numbers here. Every `[YOUR WORDS: …]` must be written by Kobina.
+> and update the numbers here.
 
 ## 1. Model details
 

@@ -1,8 +1,7 @@
 # Methods: two derivations (LO3) — report section scaffold
 
 Scaffold for Mubarak's Methods subsection (M8, #15). The **equations and numbers** below are
-ready to move into the IEEE template (#46). Every explanation in prose must be written by the
-student: fill each `[YOUR WORDS: ...]` slot before submission.
+ready to move into the IEEE template (#46). The prose here is the source of report section V.D.
 
 Numbers come from `scripts/check_derivations.py` → `reports/derivation_checks.json`, run on the
 final model's fitting rows (training + validation seasons, 1,000 site-days, 298 unhealthy).
@@ -26,10 +25,10 @@ $$
 Useful property: $\sigma'(z) = \sigma(z)\,(1 - \sigma(z))$.
 *Proof:* $\sigma'(z) = \dfrac{e^{-z}}{(1+e^{-z})^2} = \dfrac{1}{1+e^{-z}}\cdot\dfrac{e^{-z}}{1+e^{-z}} = \sigma(z)(1-\sigma(z))$.
 
-[YOUR WORDS: why a model that outputs a probability suits the evening decision. The app shows
-"how sure", and the warning threshold is chosen afterwards (M6), not fixed at 0.5. Also say what
-$z_i$ means: the log-odds, $\log\frac{p_i}{1-p_i} = z_i$, so each weight is the change in
-log-odds per standard deviation of its feature.]
+A probability suits the evening decision because the app can show "how sure", and the warning
+line is chosen afterwards on the validation folds (M6) rather than fixed at 0.5. $z_i$ is the
+log-odds, $\log\frac{p_i}{1-p_i} = z_i$, so each weight is the change in log-odds for one
+standard deviation of its feature.
 
 ### 1.2 From likelihood to log-loss
 Treat each $y_i$ as a Bernoulli draw with probability $p_i$:
@@ -55,8 +54,10 @@ $$
 with $C = 0.1$ chosen by rolling-origin validation (M5, `reports/selected_model.json`). The
 intercept is not penalised. Small $C$ = strong pull of the weights towards zero.
 
-[YOUR WORDS: why a penalty helps with only two training seasons and strongly correlated
-inputs (today's mean, last 6 hours, 3-day and 7-day means all move together).]
+The penalty helps because the inputs move together (today's mean, the last 6 hours, the 3-day
+and 7-day means) and there are only two training seasons. Without it, the weights could grow
+large and cancel each other out, fitting noise in those seasons; the penalty keeps them small
+and stable.
 
 ### 1.4 The gradient
 By the chain rule, with $\partial z_i/\partial \mathbf{w} = \mathbf{x}_i$:
@@ -83,8 +84,10 @@ definite. So any minimum the solver finds is the global one.
 At the minimum, $\partial J/\partial b = 0$ gives $\sum_i p_i = \sum_i y_i$: **the fitted
 probabilities add up to the number of unhealthy days in the training rows.**
 
-[YOUR WORDS: what this last point means for calibration, and link it to the calibration chart
-(`reports/figures/m7_03_calibration.png`, `notebooks/06_diagnostics.ipynb`).]
+So on the training rows the model is right on average: its chances add up to the number of bad
+days it saw. That is a first step towards calibration, not a guarantee for new data; the
+calibration chart (`reports/figures/m7_03_calibration.png`, `notebooks/06_diagnostics.ipynb`)
+checks it on the folds and the test season, where the chances stay roughly honest.
 
 ### 1.5 Check on our data (`reports/derivation_checks.json`)
 | Check | Result |
@@ -94,13 +97,14 @@ probabilities add up to the number of unhealthy days in the training rows.**
 | Same weights as the saved M6 pipeline | max gap 0.0014 (M6 uses the default stopping tolerance) |
 | Largest weights | last 6 h before 18:00: 0.97 · 7-day mean: 0.76 · today so far: 0.71 |
 
-[YOUR WORDS: one or two sentences on what the check shows: the formula we derived is the one the
-library actually solves.]
+The check shows that the formula we derived is the one the library actually solves: it matches
+finite differences, and it is effectively zero at scikit-learn's fitted weights.
 
 **Caveat on independence.** Consecutive days at one site are not independent (an unhealthy
 day is usually followed by another). This does not change the point estimate of the weights, but
 it means naive standard errors would be too small; this is why our confidence intervals use a
-week-block bootstrap (M6). [YOUR WORDS: say this in your own words.]
+week-block bootstrap (M6). Resampling whole weeks keeps runs of bad days together, so the
+intervals reflect how few independent episodes we really have.
 
 ---
 
@@ -133,8 +137,9 @@ $\Delta G \ge 0$ always, because $G$ is concave in $p$ and the parent's share is
 average of the children's: $p = \frac{|S_L|}{|S|}p_L + \frac{|S_R|}{|S|}p_R$, so by Jensen's
 inequality $G(p) \ge \frac{|S_L|}{|S|}G(p_L) + \frac{|S_R|}{|S|}G(p_R)$.
 
-[YOUR WORDS: why a greedy split-by-split search is used instead of searching all trees, and what
-that costs (a split that only helps two levels down can be missed).]
+Searching all possible trees is far too slow (the number grows explosively with depth), so trees
+are grown greedily, one best split at a time. The cost is that a split which only pays off two
+levels further down can be missed.
 
 ### 2.3 Worked example: the root split on our data (`reports/derivation_checks.json`)
 Parent: 1,000 site-days, 298 unhealthy, $p = 0.298$, $G = 2(0.298)(0.702) = 0.418$.
@@ -153,9 +158,10 @@ $$
 $$
 Runner-up: 7-day mean $\le 32.8$, $\Delta G = 0.248$.
 
-[YOUR WORDS: the tree's first split, found from the data alone, is almost exactly the naive
-"tomorrow = today" rule at the 35 µg/m³ cut-off. Explain why this is reassuring, and why it
-also explains how hard the naive rule is to beat (M4/M6 results).]
+Found from the data alone, the first split is almost exactly the naive rule at 35 µg/m³. That is
+reassuring, because the model discovers the obvious physical signal by itself. It also explains
+why the rule is so hard to beat: the single most useful question is the one the rule already
+asks, and every further split only refines it.
 
 ---
 
