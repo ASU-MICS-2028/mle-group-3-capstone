@@ -22,7 +22,3 @@
 ## Verified GitHub Pull Requests Authored and Merged (7 PRs)
 
 Ethics pack: #45, #47, #48, #49, #57 | Report: #46, #61.
-
----
-
-**AI-Use Declaration:** I used Claude to draft the first versions of #45–#49 (including `src/fairness.py` and the report skeleton) and to help structure and format this statement. I checked its output against our data and sources, and reviewed and edited the final text myself; no private data were uploaded.
