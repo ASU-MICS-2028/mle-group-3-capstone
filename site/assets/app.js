@@ -448,7 +448,7 @@ function livePage(data) {
 // Typed places go to OpenStreetMap's Nominatim: one request per search, never while typing,
 // because its usage policy forbids autocomplete. The browser's location never leaves the device.
 const GREATER_ACCRA = "-0.52,6.12,0.72,5.45"; // viewbox for the search: west, north, east, south
-const FAR_KM = 5; // ponytail: a judgement, not a measured range; past it the page warns the air may differ
+const FAR_KM = 5; // a judgement, not a measured range; past it the page warns the air may differ
 const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 function km(a, b) { // great-circle (haversine) distance
   const r = Math.PI / 180;

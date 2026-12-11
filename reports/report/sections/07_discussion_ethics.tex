@@ -31,8 +31,8 @@ and a rough 2~km coverage radius. % src: src/config.py (COVERAGE_RADIUS_KM)
 Schools far from those spots get no real warning, and protection is uneven even where we do have
 sensors: the model caught most bad days near \texttt{5.651\_-0.186} % src: data/processed/sites.csv
 (29 of 39 scored bad days) % src: reports/fairness_by_site.csv (scripts/make_fairness.py)
-but missed all 9 near \texttt{5.568\_-0.206}, where 3 more bad days had no forecast at all, % src: reports/fairness_by_site.csv (scripts/make_fairness.py)
-where quick pollution spikes stayed below the
+but missed all 9 near \texttt{5.568\_-0.206}, and 3 more bad days there had no forecast at all. % src: reports/fairness_by_site.csv (scripts/make_fairness.py)
+At that site the bad days came as quick spikes, and the evening reading was still below the
 35~\pmunit{} cutoff at 18:00. % src: src/config.py (PM25_THRESHOLD, DECISION_HOUR)
 
 \subsubsection{Disaggregated results and mitigation}
