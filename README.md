@@ -416,7 +416,8 @@ Tests cover the data pipeline, the features and their leakage checks, the season
 
 ## Status and future work
 
-The repository, report, ethics pack, website and slides are complete. Each member's contribution
+The repository, report, ethics pack, website and slides are complete. The presentation slides are
+[`reports/presentation/AirWatch_Accra_talk.pptx`](reports/presentation/AirWatch_Accra_talk.pptx). Each member's contribution
 statement is in [`reports/contributions/`](reports/contributions/). Future work, as in the report's
 conclusion:
 
@@ -447,6 +448,7 @@ conclusion:
 - [Project task split](TASKS.md)
 - [Data sources and data rules](data/README.md)
 - [Leakage audit](docs/leakage_check.md)
+- [Presentation slides](reports/presentation/AirWatch_Accra_talk.pptx)
 - [Contribution statements](reports/contributions/)
 - [sensors.AFRICA Accra archive](https://open.africa/dataset/sensorsafrica-airquality-archive-accra)
 - [Open-Meteo historical weather API](https://open-meteo.com/en/docs/historical-weather-api)
