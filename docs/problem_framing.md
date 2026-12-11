@@ -1,26 +1,21 @@
 # Problem framing — AirWatch Accra
 
-Owner: Eric (Problem lead) · Reviewer: Kobina · Status: **draft skeleton**
-
-> How to use this file: facts that come from sources are filled in and cited. Every
-> `[YOUR WORDS: …]` is a judgement or explanation that must be written by Eric, in his own
-> voice, because this text feeds the report and the oral defence. Delete each prompt once
-> it is answered.
+Owner: Eric (Problem lead) · Reviewer: Kobina · Status: **final**
 
 ## 1. The decision in one sentence
 
-[YOUR WORDS: one sentence naming the decision-maker, the decision, and when it is made.
-Template to adapt: "Each evening, a ___ decides whether ___ tomorrow, using ___."]
+Each evening at 18:00, a school head decides whether tomorrow's outdoor activities (PE, sport,
+assemblies) go ahead or move indoors, using the sensor nearest the school.
 
 ## 2. The decision-maker
 
 | Question | Answer |
 |---|---|
-| Who decides? | [YOUR WORDS: e.g. a school head, a district environmental health officer, or both? Pick one primary user.] |
-| When do they decide? | [YOUR WORDS: what time in the evening, and why then?] |
-| What action can they take? | [YOUR WORDS: e.g. move PE and assemblies indoors; alert parents of children with asthma.] |
-| What do they do today, without our tool? | [YOUR WORDS: what information, if any, do they use now?] |
-| What happens if they do nothing? | [YOUR WORDS] |
+| Who decides? | The school head is the primary user. A district environmental health officer can use the same forecast to advise several schools. |
+| When do they decide? | 18:00 on the day before. Late enough that most of the day's readings are in, early enough to tell staff and parents before the next morning. |
+| What action can they take? | Move PE, sport and assemblies indoors; let parents of children with asthma know. |
+| What do they do today, without our tool? | Nothing turns today's readings into a call for tomorrow at their school. At best they look at the sky or at today's readings on a public map. |
+| What happens if they do nothing? | Outdoor activities go ahead whatever the air, so on bad days children, including those with asthma, exercise in unhealthy air. |
 
 ## 3. Why it matters here
 
@@ -33,8 +28,9 @@ Template to adapt: "Each evening, a ___ decides whether ___ tomorrow, using ___.
   guideline [2].
 - The WHO guideline for the 24-hour mean is 15 µg/m³ [3].
 
-[YOUR WORDS: two or three sentences on why a next-day warning helps *this* user, and who
-benefits most (children, people with asthma).]
+A head can only change tomorrow's timetable if they know the evening before; a reading taken
+during the day comes too late. Children breathing hard during sport, and especially those with
+asthma, benefit most, and the action asked of the school is cheap: the same lesson indoors.
 
 ## 4. The ML task
 
@@ -47,8 +43,8 @@ benefits most (children, people with asthma).]
 | Information allowed | Only data available by the cut-off on day D: PM2.5 history and weather up to then |
 | Main metric | Recall on the positive class, with precision kept above an agreed floor (section 6) |
 
-[YOUR WORDS: in two sentences, why this is classification and not regression, and why it is
-supervised.]
+The head's action is yes or no, so we predict a yes/no label and a chance, not a level. It is
+supervised because every past day has a known answer: the next day's measured mean.
 
 ### Decided: the exact threshold
 
@@ -59,35 +55,38 @@ The US EPA's 2024 index puts 35.5 µg/m³ and above in "Unhealthy for Sensitive 
 unhealthy for us but "Moderate" on the EPA scale. The WHO daily guideline (15 µg/m³) is much
 stricter [3].
 
-[YOUR WORDS: keep 35, switch to 35.4 to match the EPA band exactly, or argue for something
-else? Note: a lower threshold makes more days positive and changes the class balance.]
+We kept 35 because it is Ghana's own 24-hour limit (GS 1236:2019), which a Ghanaian user and
+regulator recognise; the 0.4 difference from the EPA band changes very few days. We did not use
+the WHO's 15: 87% of our site-days were above it, so a warning would fire almost every day.
 
 ### Decided: the daily cut-off time
 
 **Decided on 1 Dec 2026 (#23): 18:00 local time on day D.**
 
-[YOUR WORDS: what time on day D does the app make its prediction (e.g. 6 pm, 9 pm)? Readings
-after that time cannot be used. Tell Clifford and Mubarak, because it changes how the daily
-average and the features are built.]
+The app predicts at 18:00 on day D. Readings from 18:00 onwards are never used for that
+forecast; the "today" features are computed from the hours before 18:00 (`config.DECISION_HOUR`).
 
 ## 5. What a wrong answer costs
 
 | Model says | What really happens | Name | Consequence for the user |
 |---|---|---|---|
-| "Warning" | Air was unhealthy | True positive | [YOUR WORDS] |
-| "Likely safe" | Air was unhealthy | **False negative (missed bad day)** | [YOUR WORDS: who is harmed, and how?] |
-| "Warning" | Air was fine | False positive (false alarm) | [YOUR WORDS: what is lost? What happens to trust if this happens often?] |
-| "Likely safe" | Air was fine | True negative | [YOUR WORDS] |
+| "Warning" | Air was unhealthy | True positive | Activities move indoors and exposure is avoided. |
+| "Likely safe" | Air was unhealthy | **False negative (missed bad day)** | Children exercise outdoors in unhealthy air; those with asthma are harmed most. |
+| "Warning" | Air was fine | False positive (false alarm) | A day of outdoor activity is lost for nothing. If it happens often, heads stop trusting the warning. |
+| "Likely safe" | Air was fine | True negative | A normal school day. |
 
-[YOUR WORDS: which error is worse, and roughly how much worse? For example, "we would accept
-about N false alarms to avoid one missed bad day, because …".]
+A missed bad day is worse: it harms children's health, while a false alarm costs some outdoor
+time. We ranked the errors but did not put a number on the ratio, because that is the user's
+judgement and we did not interview a head. For scale: on the validation folds, moving recall
+from 0.80 to 0.90 costs 17 more false alarms for 17 more catches, about one false alarm per extra
+catch (`reports/experiments/d3_recall_targets.csv`).
 
 ## 6. Target to agree with the Modelling lead
 
 To be agreed with Mubarak before model selection (Week 12–13):
 
-- Minimum recall: [YOUR WORDS + Mubarak]
-- Lowest acceptable precision: [YOUR WORDS + Mubarak]
+- Minimum recall: 0.80 on the validation folds (`config.RECALL_TARGET`), matching the naive rule there.
+- Lowest acceptable precision: no formal floor was set. At recall 0.80 the folds gave precision 0.78 (`reports/final_threshold.json`), which we judged usable.
 - How the warning threshold on the model's probability will be chosen: on the validation
   folds only, never on the test set.
 
@@ -105,8 +104,10 @@ Out of scope:
 
 ## 8. User conversation (task P3)
 
-[Fill in after talking to a teacher or school head, if possible: date, role (no names
-needed), what they said about timing, wording and whether they would use it.]
+No conversation with a teacher or school head is recorded in the repository, so the timing,
+wording and recall target are the team's judgement; the report lists this as a limitation and a
+next step. [CHECK, Eric: if you did speak to someone, replace this paragraph with the date, their
+role and what they said.]
 
 ## Sources
 

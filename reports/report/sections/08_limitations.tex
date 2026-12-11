@@ -1,7 +1,25 @@
 % Owner: Eric. Length budget: 0.5 page.
-% Write in your own words. Replace every \YOURWORDS{...}.
 
 \section{Limitations}
 \label{sec:limitations}
-% Source material: docs/user_guide.md (P7), docs/model_card.md (E6) caveats.
-\YOURWORDS{Two locations only; low-cost sensor bias; one test season; provisional thresholds.}
+% Source material: docs/user_guide.md, docs/model_card.md caveats, docs/data_audit.md.
+\textbf{Two sites, low-cost sensors.} The model was trained on two places in one city. Both use
+uncorrected low-cost sensors, which read high in humid air, so ``above 35'' on our sensors is not % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+the same event as above 35 on a reference monitor. We could not correct them because no % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+reference monitor sits beside either site.
+
+\textbf{Sudden bad days are invisible.} The model only sees past PM2.5. When tomorrow is bad
+after a clean day, nothing in its inputs warns it: it caught 1 of 17 such days in the test % src: reports/results_final.csv (onset_days, onset_recall)
+season. Weather and CAMS inputs did not fix this on the folds.
+
+\textbf{One test season, and a different one.} The test year was much cleaner than the years we
+trained on. With 48 bad test evenings, our intervals are wide: recall could plausibly be anywhere % src: reports/results_final.csv
+from 0.32 to 0.78. The test season was also looked at more than once (Section~\ref{sec:methods}), % src: reports/results_final_ci.csv
+which we have labelled.
+
+\textbf{Costs not priced.} We ranked the errors but did not ask school heads how many false alarms
+they would accept to avoid one miss. The recall target of 0.80 is therefore our judgement, not % src: src/config.py (RECALL_TARGET)
+theirs.
+
+\textbf{Coverage.} A school more than a few kilometres from a sensor gets a forecast for somewhere
+else. The website names the nearest sensor and its distance, and warns that beyond 5~km the air may differ. % src: site/assets/app.js (FAR_KM)

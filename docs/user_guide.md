@@ -38,15 +38,19 @@ the same folder (after `source .venv/bin/activate`).
 4. If you see a yellow **Demo mode** banner, the numbers are made up for testing. Don't act on them.
 
 ## 3. When to check
-[YOUR WORDS: the time each evening the prediction is ready, from the cut-off decided in
-`docs/problem_framing.md`.]
+After 18:00 each evening. The forecast uses readings up to 18:00, and the Live page refreshes
+about every three hours, so check it in the evening before deciding about the next day.
 
 ## 4. Limitations: please read
-- **Advice only.** This is not an official Ghana EPA alert. [YOUR WORDS: one line on how it sits
-  beside official information.]
+- **Advice only.** This is not an official Ghana EPA alert. If the EPA or the Ghana Health Service issues an
+  alert, follow it; use AirWatch to plan ahead on days when there is none.
 - **Low-cost sensors.** Readings can be off, especially in very humid weather.
-- **Not every area has a sensor.** [YOUR WORDS: point to the coverage findings (issue E2) and say
-  what a school far from any sensor should do.]
+- **Not every area has a sensor.** Our two training sites cover a small part of the city,
+  and the live page uses 15 sensors (`docs/fairness.md`, section 1). The site tells you the
+  nearest sensor and its distance. If it is more than about 5 km away, treat the call as a hint
+  and watch local conditions.
 - **One day ahead only.** It does not forecast further.
-- **It will sometimes be wrong.** [YOUR WORDS: in plain terms, how often it misses a bad day and
-  how often it gives a false alarm, using the final test results (issue M6).]
+- **It will sometimes be wrong.** In the 2025/26 test season it warned
+  about 29 of 48 bad days, so it missed about 2 in 5. About 3 in 4 of its warnings were right
+  (10 false alarms in 39 warnings). It misses most often when a bad day follows a clean one
+  (`reports/results_final.csv`, `reports/fairness_by_site.csv`).

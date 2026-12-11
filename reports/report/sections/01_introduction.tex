@@ -1,11 +1,34 @@
 % Owner: Eric. Length budget: 0.75 page.
-% Write in your own words. Replace every \YOURWORDS{...}.
 
 \section{Introduction}
 \label{sec:intro}
-% Source material: docs/problem_framing.md (PR #37), sections 1-3.
-\YOURWORDS{Why next-day air-quality warnings matter in Accra; who decides (school head or district
-environmental health officer) and when; what they do today without the tool.}
+% Source material: docs/problem_framing.md sections 1-3.
+Air pollution caused about 1.1 million deaths across Africa in 2019, and the illness and deaths % src: docs/problem_framing.md section 3 (Fisher et al. 2021)
+it caused cost Ghana an estimated 0.95\% of GDP that year~\cite{fisher2021africa}. % src: docs/problem_framing.md section 3 (Fisher et al. 2021)
+In Accra the problem is strongly seasonal. During the Harmattan, from November to February, dry
+north-easterly winds carry Saharan dust south, and mean PM2.5 has been measured at
+89~\pmunit{} against 23~\pmunit{} in the rest of the year~\cite{alli2021accra}. % src: reports/report/references.bib (alli2021accra)
+Both figures are well above the World Health Organization's 24-hour guideline of % src: src/config.py (WHO_24H_GUIDELINE)
+15~\pmunit{}~\cite{who2021aqg}. % src: src/config.py (WHO_24H_GUIDELINE)
 
-\YOURWORDS{Our contributions, as a short list: the warning model, the honest season-based
-evaluation, the fairness and coverage review, and the app.}
+Children at school spend much of the day outdoors, and those with asthma are the most at risk
+on a bad-air day. A school head can reduce that exposure cheaply: move physical education and
+assemblies indoors and let parents of children with asthma know. The catch is timing. The
+decision has to be made the evening before, when tomorrow's air is not yet known, and the head
+has nothing that turns today's readings into a call for tomorrow at their own school.
+
+This project builds that missing warning. At 18:00 each day, using only sensor readings % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+available by then, it estimates the chance that tomorrow's 24-hour mean PM2.5 at the nearest % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+sensor will be above 35~\pmunit{}, Ghana's national limit~\cite{gs1236}, and turns it into % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+``warning'' or ``likely safe''. % src: src/config.py (PM25_THRESHOLD, DECISION_HOUR)
+
+Our contributions are:
+\begin{itemize}
+\item a next-day warning model built from the open sensors.AFRICA archive, compared honestly
+against the hard-to-beat rule ``tomorrow = today'';
+\item an evaluation that splits by season and month, never at random, with every experiment's
+rules written before it was run, including the leaks we avoided;
+\item a fairness and coverage review that reports results by site, not only on average;
+\item a public website that forecasts from live sensors and replays each test evening next to
+what actually happened.
+\end{itemize}

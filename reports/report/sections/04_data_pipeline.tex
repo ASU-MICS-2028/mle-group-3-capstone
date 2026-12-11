@@ -1,20 +1,93 @@
 % Owner: Clifford. Length budget: 1.5 pages.
-% Write in your own words. Replace every \YOURWORDS{...}.
 
 \section{Data and Pipeline}
 \label{sec:data}
-% Source material: reports/data_pipeline_section.md, data/README.md, docs/leakage_check.md
-% (PRs #38, #39); docs/datasheet.md (E1). Figures: reports/figures/01_*.png ... 06_*.png.
+% Source material: data/README.md, docs/leakage_check.md,
+% docs/datasheet.md. Figures: reports/figures/01_*.png ... 06_*.png.
 
 \subsection{Sources}
-\YOURWORDS{sensors.AFRICA archive, Open-Meteo weather and CAMS; licences (docs/regulatory.md
-section 4).}
+Our PM2.5 readings come from the sensors.AFRICA Air Quality Archive for Accra, published on
+openAFRICA under a CC~BY licence. The sensors are low-cost optical devices that report every few
+minutes. We use September 2023 to October 2026, which covers three Harmattan seasons. % src: reports/split_summary.csv (scripts/make_splits.py)
+In those three years the archive had sensors at only three places. Three of the four main
+sensors (4827, 4829 and 4831) sat side by side at Legon, near the University of Ghana; % src: data/processed/sites.csv (scripts/build_data.py)
+a fourth (4833) was at Asylum Down, near the city centre; and a third place had only 10 usable % src: docs/datasheet.md (sensor 4847)
+days, so we left it out. We call the two sites \emph{north} (\texttt{5.651\_-0.186}) and % src: data/processed/sites.csv
+\emph{south} (\texttt{5.568\_-0.206}); they are about 9.5~km apart. % src: scripts/make_fairness.py (site distance)
+We also downloaded hourly weather (ERA5) and atmospheric-composition model output (CAMS) for each
+site from Open-Meteo, and, for an outside check, the 15 Breathe Accra sensors through OpenAQ. % src: data/README.md, docs/breathe_accra_results.md
+The raw files are about 2~GB and are not committed; scripts download them again. % src: data/README.md
 
 \subsection{Cleaning and daily aggregation}
-\YOURWORDS{Time zone, hours-per-day rule, sensor fault checks, merging co-located sensors.}
+All cleaning is in code (\texttt{src/data.py}); raw files are never edited. The pipeline:
+\begin{enumerate}
+\item keeps PM2.5 readings only and drops negative, non-numeric and non-finite values, and values
+above 500~\pmunit{}, the sensor's effective range; % src: src/config.py (PM25_MAX_VALID)
+\item converts timestamps to Accra time (\texttt{Africa/Accra}, UTC+0); % src: src/config.py (TIMEZONE)
+\item flags sensor faults per sensor-day: \emph{stuck at zero} (over half the readings exactly 0), % src: src/config.py (QC_MAX_ZERO_SHARE)
+\emph{flatline} (hourly means barely move) and \emph{spike} (far above the other site on the same
+day). Sensor 4829, for example, read mostly zero from December 2024 to March 2025; % src: data/README.md (sensor fault checks)
+\item merges the Legon sensors into one site. On a day with three or more reporting, a sensor
+more than 5~\pmunit{} or 30\% from the group median is dropped; % src: data/README.md (co-located sensors)
+\item makes one row per site per day. A day's mean counts only if its readings cover at least
+18 of the 24 hours; % src: src/config.py (DAILY_MIN_HOURS)
+\item labels each row: 1 if the next day's mean is above 35~\pmunit{}. % src: src/config.py (PM25_THRESHOLD)
+\end{enumerate}
+Merging matters for honesty. The three Legon sensors agreed almost perfectly (hourly correlation
+0.996 to 0.999), so treating them as three sites would have counted one place three times. % src: docs/leakage_check.md (co-located sensors)
+The result is 1,562 labelled site-days. % src: reports/split_summary.csv (scripts/make_splits.py)
 
 \subsection{Leakage controls}
-\YOURWORDS{The 18:00 decision cut-off and what each feature may use (docs/leakage\_check.md).}
+The forecast is made at 18:00, so every feature for day $D$ may use only readings from hours that % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+start before 18:00 on $D$, and full days up to $D-1$. % src: src/config.py (DECISION_HOUR); docs/leakage_check.md
+``Today'' therefore means today's readings so far, not the full-day mean, which includes the
+evening and night after the decision. Fault checks are run separately on the before-18:00 hours, % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+so a fault late in the evening cannot blank or change a decision-time value. Archived weather
+and CAMS values for tomorrow are never used: they are built after the fact and are not what a
+user could have seen. Each of these rules has an automated test that changes the data after the
+cut-off and confirms the features do not move (\texttt{tests/test\_data.py},
+\texttt{tests/test\_features.py}). The full audit, feature by feature, is in
+\texttt{docs/leakage\_check.md}. Section~\ref{sec:results} shows how much each leak would have
+flattered the results.
 
 \subsection{What the data looks like}
-\YOURWORDS{Coverage, class balance by season, Harmattan contrast; cite each figure's script.}
+Table~\ref{tab:split} shows the three seasons. The share of bad days fell from 27\% in training % src: reports/split_summary.csv (scripts/make_splits.py)
+and 35\% in validation to 9\% in the test season. % src: reports/split_summary.csv (scripts/make_splits.py)
+Data from April to September 2025 is missing at both sites. % src: reports/data_completeness.csv (scripts/assess_data.py)
+Bad days cluster in the Harmattan (Fig.~\ref{fig:harmattan}), and tomorrow's level follows
+today's closely (Fig.~\ref{fig:adjacent}), which is why the rule ``tomorrow = today'' is a strong
+baseline.
+
+The drop in the test season is in the air, not only in our sensors. The 15 independent Breathe % src: docs/data_audit.md section 2 (scripts/data_audit.py)
+Accra sensors went from 38\% to 16\% of Harmattan days above 35, and 14 of the 15 were cleaner. % src: docs/data_audit.md section 2 (scripts/data_audit.py)
+Our sensors also read high in damp air: 1.6 times CAMS at 70--80\% humidity and 2.3 times at % src: docs/data_audit.md section 5 (scripts/data_audit.py)
+80--90\%, consistent with the literature on low-cost sensors~\cite{barkjohn2021purpleair}. % src: docs/data_audit.md section 5 (scripts/data_audit.py)
+
+\begin{table}[h]
+\centering
+\caption{Season-based split (site-days with a label)}
+\label{tab:split}
+\begin{tabular}{llrr}
+\toprule
+Set & Dates & Site-days & Bad \\
+\midrule
+Train & Sep 2023 -- Aug 2024 & 621 & 27\% \\ % src: reports/split_summary.csv
+Validation & Sep 2024 -- Mar 2025 & 379 & 35\% \\ % src: reports/split_summary.csv
+Test & Sep 2025 -- Oct 2026 & 562 & 9\% \\ % src: reports/split_summary.csv
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{05_harmattan_comparison.png}
+\caption{Daily PM2.5 in Harmattan months (Nov--Feb) and other months (scripts/create\_eda\_figures.py).}
+\label{fig:harmattan}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{06_adjacent_day_scatter.png}
+\caption{Today's PM2.5 against tomorrow's (scripts/create\_eda\_figures.py).}
+\label{fig:adjacent}
+\end{figure}

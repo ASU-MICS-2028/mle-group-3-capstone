@@ -1,18 +1,149 @@
 % Owner: Mubarak. Length budget: 2 pages.
-% Write in your own words. Replace every \YOURWORDS{...}.
 
 \section{Results and Diagnostics}
 \label{sec:results}
-% Source material: reports/results_models.csv, results_cv.csv, results_final.csv,
-% results_final_ci.csv (notebooks 03-05). Diagnostic charts: M7 (#14).
-% Every number on its own line with a `% src:` comment.
+% Source material: reports/results_cv.csv, results_final.csv, results_final_ci.csv,
+% reports/experiments/ (notebooks 03-05, scripts/run_experiments.py, scripts/run_neural_net.py).
 
-\subsection{Model comparison on validation}
-\YOURWORDS{Table and short reading of the comparison.}
+\subsection{Model comparison on the validation folds}
+Table~\ref{tab:cv} shows the best set-up of each family on the 13 rolling folds. Every learned % src: reports/rolling_folds.csv
+model lands within about 0.01 PR-AUC of the rule ``tomorrow = today'' (0.884), except the % src: reports/results_cv.csv (scripts/train_final.py)
+decision tree and the SVM, which are below it. The top three are tied under our rule.
+Gradient boosting and a class-weighted logistic regression score highest, but their stated
+chances are poor: their Brier skill over the rule is 0.07 and 0.11. % src: reports/results_cv.csv (scripts/train_final.py)
+The selected model, a logistic regression with $C = 0.1$ and no class weighting, is within the % src: reports/selected_model.json
+tie margin at 0.891 and has the best Brier skill among the tied models, 0.26. % src: reports/selected_model.json (scripts/train_final.py)
+Its largest weights are on the last six hours (0.97), the 7-day mean (0.76) and today so far % src: reports/final_model_coefficients.csv (scripts/train_final.py)
+(0.71). Permutation importance agrees: shuffling the last six hours costs the most. % src: reports/permutation_importance.csv (notebooks/05_final.ipynb)
+
+\begin{table}[h]
+\centering
+\caption{Best set-up per family, 13 rolling folds (664 site-days, 166 bad). LR: logistic regression; BSS: Brier skill score over the naive rule}
+\label{tab:cv}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+Model & PR-AUC & ROC-AUC & BSS \\
+\midrule
+Gradient boosting & 0.894 & 0.957 & 0.07 \\ % src: reports/results_cv.csv
+LR, $C=0.03$, weighted & 0.894 & 0.955 & 0.11 \\ % src: reports/results_cv.csv
+Random forest & 0.891 & 0.957 & 0.03 \\ % src: reports/results_cv.csv
+\textbf{LR, $C=0.1$ (selected)} & \textbf{0.891} & \textbf{0.956} & \textbf{0.26} \\ % src: reports/results_cv.csv, reports/selected_model.json
+Naive rule & 0.884 & 0.952 & 0 \\ % src: reports/results_cv.csv
+SVM (RBF) & 0.876 & 0.953 & 0.16 \\ % src: reports/results_cv.csv
+Decision tree & 0.849 & 0.951 & 0.21 \\ % src: reports/results_cv.csv
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Test-season result}
-\YOURWORDS{Final model vs naive rule with week-block bootstrap intervals; say plainly whether the
-recall target was met.}
+On the locked 2025/26 season, 480 evenings had a forecast and 48 of them were followed by a bad % src: reports/results_final.csv (scripts/train_final.py)
+day. Table~\ref{tab:test} compares the model with the rule. % src: reports/results_final.csv (scripts/train_final.py)
+
+\begin{table}[h]
+\centering
+\caption{Test season 2025/26, 480 evenings, 48 bad (95\% week-block bootstrap intervals)}
+\label{tab:test}
+\begin{tabular}{lrr}
+\toprule
+ & Final model & Naive rule \\
+\midrule
+Caught & 29 & 31 \\ % src: reports/fairness_by_site.csv
+Missed & 19 & 17 \\ % src: reports/fairness_by_site.csv
+False alarms & 10 & 16 \\ % src: reports/fairness_by_site.csv
+Recall & 0.60 (0.32--0.78) & 0.65 (0.37--0.79) \\ % src: reports/results_final_ci.csv
+Precision & 0.74 (0.43--0.90) & 0.66 (0.35--0.82) \\ % src: reports/results_final_ci.csv
+PR-AUC & 0.73 (0.40--0.89) & 0.68 (0.32--0.87) \\ % src: reports/results_final_ci.csv
+Brier skill vs rule & 0.35 (0.19--0.48) & 0 \\ % src: reports/results_final_ci.csv
+\bottomrule
+\end{tabular}
+\end{table}
+
+Said plainly: on the test season the model does not beat the rule. It caught about as many bad
+days (29 against 31) with six fewer false alarms (10 against 16). The paired differences, model % src: reports/fairness_by_site.csv (scripts/make_fairness.py)
+minus rule, are $-0.04$ for recall ($-0.14$ to $+0.05$) and $+0.08$ for precision ($-0.00$ to % src: reports/results_final_ci.csv (scripts/train_final.py)
+$+0.19$); both intervals include zero. The recall target of 0.80 was \emph{not} met: recall fell % src: reports/final_threshold.json, reports/results_final.csv
+to 0.60. Where the model is clearly better is in its chances: a Brier skill of 0.35 over the % src: reports/results_final_ci.csv (scripts/train_final.py)
+rule, with an interval well above zero. For a user who reads the chance and not only the yes or
+no, that is the main gain.
 
 \subsection{Diagnostics}
-\YOURWORDS{PR curve, calibration, errors on change days.}
+The fall in recall is not because the model stopped working. Its ranking skill held: ROC-AUC was
+0.956 on the folds and 0.948 on the test season, and the calibration plot (Fig.~\ref{fig:calib}) % src: docs/data_audit.md section 1 (scripts/data_audit.py)
+shows its chances stayed roughly honest. Three things changed in the data
+(\texttt{docs/data\_audit.md}). First, the test year was cleaner: 9\% of evenings were followed % src: reports/split_summary.csv (scripts/make_splits.py)
+by a bad day, against 35\% in validation. Second, bad days came out of nowhere: 34\% of test bad % src: reports/split_summary.csv; docs/data_audit.md section 3
+days followed an evening that was clean before 18:00, against 12\% the year before, and the % src: docs/data_audit.md section 3 (scripts/data_audit.py)
+model caught only 1 of 17 such \emph{onset} days. Third, many misses sat at the line: 15 of the % src: reports/results_final.csv (onset_days, onset_recall)
+19 misses were clean evenings followed by a day between 35 and 45, where two identical sensors % src: docs/data_audit.md section 3 (scripts/data_audit.py)
+side by side disagreed about which side of 35 the day fell on 24\% of the time. % src: docs/data_audit.md section 4 (scripts/data_audit.py)
+A model that sees only past PM2.5 has nothing to go on when tomorrow's air is unlike today's.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{m7_01_pr_curve.png}
+\caption{Precision-recall curves on the test season, final model and naive rule
+(notebooks/06\_diagnostics.ipynb).} % src: reports/figures/ (notebooks/06_diagnostics.ipynb)
+\label{fig:pr}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{m7_03_calibration.png}
+\caption{Calibration on the test season: predicted chance against the observed share of bad
+days (notebooks/06\_diagnostics.ipynb).} % src: reports/figures/ (notebooks/06_diagnostics.ipynb)
+\label{fig:calib}
+\end{figure}
+
+\subsection{Experiments: trying to do better}
+After the first test scoring we tried to improve the model, with the rules and the adoption test
+written down before each run (\texttt{docs/experiment\_protocol.md}). All runs used the validation
+folds only; the test season was not loaded. A challenger had to beat the current model on PR-AUC,
+Brier skill, or PR-AUC on clean-today days, with a paired week-block bootstrap interval above zero
+after a Bonferroni correction. Table~\ref{tab:exp} shows the results.
+
+\begin{table}[h]
+\centering
+\caption{Experiments on the 13 folds (A: PR-AUC; B: Brier skill vs rule; C: PR-AUC on clean-today days)}
+\label{tab:exp}
+\begin{tabular}{lrrr}
+\toprule
+Experiment & A & B & C \\
+\midrule
+\textbf{Current model} & \textbf{0.891} & \textbf{0.263} & \textbf{0.448} \\ % src: reports/experiments/experiments.csv
+Other site's reading today & 0.892 & 0.263 & 0.459 \\ % src: reports/experiments/experiments.csv
+Longer memory (14 days) & 0.892 & 0.271 & 0.460 \\ % src: reports/experiments/experiments.csv
+Log-normal regression & 0.883 & 0.214 & 0.398 \\ % src: reports/experiments/experiments.csv
+Extra weight on onset days & 0.888 & 0.262 & 0.424 \\ % src: reports/experiments/experiments.csv
+Recent days weigh more & 0.886 & 0.254 & 0.429 \\ % src: reports/experiments/experiments.csv
+Ensemble, LR + boosting & 0.896 & 0.278 & 0.465 \\ % src: reports/experiments/experiments.csv
+Monotonic boosting & 0.893 & 0.263 & 0.451 \\ % src: reports/experiments/experiments.csv
+Two more years (2019--21) & 0.890 & 0.268 & 0.431 \\ % src: reports/experiments/experiments.csv
+Neural net, 16 units & 0.886 & 0.255 & 0.457 \\ % src: reports/experiments/round3_neural_net.csv
+Neural net, 32 + 16 units & 0.820 & 0.024 & 0.300 \\ % src: reports/experiments/round3_neural_net.csv
+\midrule
+\multicolumn{4}{l}{\emph{Leaks, never eligible}} \\
+Random split instead of time folds & 0.894 & 0.288 & 0.430 \\ % src: reports/experiments/experiments.csv
+``Today'' = full-day mean & 0.898 & 0.283 & 0.472 \\ % src: reports/experiments/experiments.csv
+\bottomrule
+\end{tabular}
+\end{table}
+
+No challenger passed. The best, the ensemble, gained 0.005 PR-AUC, with a corrected interval of % src: reports/experiments/README.md (paired_vs_current.csv)
+$-0.006$ to $+0.037$, so we kept the simpler model. Weather and dust could not help on the days % src: reports/experiments/paired_vs_current.csv
+that matter: on evenings clean by 18:00, they separated bad tomorrows from clean ones with a % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+ROC-AUC of only 0.41 to 0.58, close to a coin toss. % src: reports/experiments/d1_onset_separation.csv (scripts/run_experiments.py)
+The small neural network tied with the current model; the larger one was worse beyond chance, % src: reports/experiments/round3_paired_vs_current.csv (scripts/run_neural_net.py)
+with PR-AUC $-0.071$ ($-0.154$ to $-0.018$). With about 1,000 training days and eight inputs, a % src: reports/experiments/round3_paired_vs_current.csv (scripts/run_neural_net.py)
+network has little to learn that a linear model misses, and more to overfit.
+
+The leaks in the last two rows look \emph{better} than our honest model. That is the point of
+showing them: a random split or a feature that peeks past 18:00 would have produced a more % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+impressive number that the website could never reproduce.
+
+One change was adopted. The original rule needed 14 hours of readings before 18:00 to make a % src: docs/experiment_protocol.md (round 2)
+forecast. A pre-registered round tested 6 hours instead (C1): on the folds it added 17 evenings % src: reports/experiments/README.md (round 2)
+and 2 extra catches with no extra false alarms. On the test season, as a labelled second look, it % src: reports/experiments/round2_c1_coverage.csv (scripts/run_round2.py)
+gave a forecast on 525 evenings instead of 480 but caught no extra bad day (29 of 52 in both). % src: reports/experiments/round2_c1_test_another_look.csv (scripts/run_round2.py)
+The idea came from looking at the test season while building the website, which is why we
+report it separately and do not count it as evidence.

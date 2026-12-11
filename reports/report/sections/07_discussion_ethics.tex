@@ -1,12 +1,23 @@
 % Owner: Kobina (ethics review); Mubarak (discussion of results). Length budget: 1.5 pages.
-% Write in your own words. Replace every \YOURWORDS{...}.
 
 \section{Discussion}
 \label{sec:discussion}
 
 \subsection{What the results mean for the user}
 % Owner: Mubarak / Eric.
-\YOURWORDS{What the test-season recall and precision mean for a school head in practice.}
+For a school head at the northern site, a test-season recall of 0.74 and precision of 0.78 mean % src: reports/results_final.csv (site 5.651_-0.186)
+that about three bad days in four came with a warning the evening before, and about three
+warnings in four were followed by a bad day. Across both sites the model warned on 8\% of % src: reports/results_final.csv (warning_rate)
+evenings, so the cost in lost outdoor time is small. The misses matter more. Most were days that
+gave no sign by the evening and only just crossed the line, so a head should treat a ``likely
+safe'' whose chance sits just under the warning line as a reason to watch the morning reading,
+not as an all-clear. That is
+why the website shows the chance and its main drivers next to the call.
+
+We also tested the saved model, unchanged, on 15 independent Breathe Accra sensors it had never % src: docs/breathe_accra_results.md
+seen, from 1 September 2025 to 30 November 2026. It caught 110 of 209 bad days with 52 false % src: docs/breathe_accra_results.md (scripts/breathe_accra_check.py)
+alarms; the rule caught 123 with 87. The same pattern as at our own sites, slightly fewer % src: docs/breathe_accra_results.md (scripts/breathe_accra_check.py)
+catches for far fewer false alarms, held across the city.
 
 \subsection{Ethical and fairness review}
 \label{sec:ethics}
@@ -19,8 +30,8 @@ about 9.5~km apart % src: scripts/make_fairness.py
 and a rough 2~km coverage radius. % src: src/config.py (COVERAGE_RADIUS_KM)
 Schools far from those spots get no real warning, and protection is uneven even where we do have
 sensors: the model caught most bad days near \texttt{5.651\_-0.186} % src: data/processed/sites.csv
-(29 of 40) % src: reports/fairness_by_site.csv (scripts/make_fairness.py)
-but missed all 12 near \texttt{5.568\_-0.206}, % src: reports/fairness_by_site.csv (scripts/make_fairness.py)
+(29 of 39 scored bad days) % src: reports/fairness_by_site.csv (scripts/make_fairness.py)
+but missed all 9 near \texttt{5.568\_-0.206}, where 3 more bad days had no forecast at all, % src: reports/fairness_by_site.csv (scripts/make_fairness.py)
 where quick pollution spikes stayed below the
 35~\pmunit{} cutoff at 18:00. % src: src/config.py (PM25_THRESHOLD, DECISION_HOUR)
 

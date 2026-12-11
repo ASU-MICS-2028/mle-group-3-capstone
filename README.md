@@ -453,8 +453,9 @@ Do not start the fallback until that go/no-go decision is recorded.
 Declared under the course AI policy (project brief, section 9). We used AI assistants (Claude Code
 and Google Gemini) to scaffold the repository, to draft and debug the code in `src/`, `scripts/`,
 the notebooks, the tests, the Streamlit app and the website, to draft document skeletons, to check
-quoted figures against the repository, and to turn members' own notes into draft prose. All design
-decisions, analysis and writing were reviewed and owned by the team.
+quoted figures against the repository, and to draft the text of the report, the documents and the
+slides from our results files and notes. The team reviewed, corrected and edited every part, and
+all design decisions, analysis and writing are owned by the team.
 
 - Every number in the documents is traced to the notebook, script or results file that produced
   it; `src/report_check.py` checks the report's numbers against their sources.

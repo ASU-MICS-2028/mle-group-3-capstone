@@ -5,7 +5,7 @@ Issues: #17 (§1), #18 (§2), #19 (§3) · Status: **draft skeleton**
 
 > Every number below comes from a file in `reports/`, made by the script named next to it.
 > Re-run `python scripts/make_fairness.py` after the final model changes and update the numbers.
-> Every `[YOUR WORDS: …]` is analysis Kobina must write in his own voice. **Note on wording:** we
+> **Note on wording:** we
 > have two places, so these are results *by site*; they are not results by group of people.
 
 ## 1. Who is missing? Sensor coverage across Accra (E2, #17)

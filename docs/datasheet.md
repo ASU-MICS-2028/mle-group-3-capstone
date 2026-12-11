@@ -5,8 +5,7 @@ Issue: #16 · Status: **draft skeleton**
 
 > Follows the question set of Gebru et al., "Datasheets for Datasets" (2021): motivation,
 > composition, collection, preprocessing, uses, distribution, maintenance.
-> Facts are filled in from the pipeline and cite the file that holds them. Every
-> `[YOUR WORDS: …]` must be written by Kobina in his own voice. Items marked **CHECK (Clifford)**
+> Facts are filled in from the pipeline and cite the file that holds them. Items marked **CHECK (Clifford)**
 > need the Data lead to confirm against the downloaded files, which are not in the repository.
 
 **The dataset in one line.** One row per sensor site per day in Greater Accra, September 2023 to

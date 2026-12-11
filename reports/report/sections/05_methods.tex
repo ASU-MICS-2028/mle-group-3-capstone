@@ -1,27 +1,105 @@
 % Owner: Mubarak. Length budget: 2 pages.
-% Write in your own words. Replace every \YOURWORDS{...}.
 
 \section{Methods}
 \label{sec:methods}
-% Source material: PRs #40-#44 (src/labels.py, validation.py, features.py, models.py,
-% tuning.py, final.py) and notebooks 02-05. Derivations: M8 (#15).
+% Source material: src/labels.py, validation.py, features.py, models.py, tuning.py, final.py;
+% notebooks 02-05; reports/methods_derivations.md.
 
 \subsection{Split and validation design}
-\YOURWORDS{Season-based split with purge; rolling folds; why the test season is touched once.}
+We split by time, never at random. The training season runs from September 2023 to August 2024,
+validation from September 2024 to March 2025, and the test season from September 2025 to % src: reports/split_summary.csv (scripts/make_splits.py)
+October 2026 (Table~\ref{tab:split}). Rows whose label day crosses a boundary are purged, so no
+training label falls inside a later set (\texttt{src/validation.py}).
+
+To choose a model we used rolling-origin folds over the training and validation seasons. Each
+fold trains on every earlier month and scores the next month, then rolls forward one month.
+There are 13 folds, March 2024 to March 2025, scoring 664 site-days, 166 of them bad. % src: reports/rolling_folds.csv, reports/experiments/README.md (src/tuning.py)
+Training labels that fall inside the scored month are purged. This gives many small honest tests
+instead of one, and it scores Harmattan and non-Harmattan months alike.
+
+The test season was locked until the model, its settings and the warning line were fixed. It
+was first scored on 30 November 2026 and re-run unchanged on 1 December. One later change, a % src: docs/experiment_protocol.md (test season afterwards)
+coverage rule described in Section~\ref{sec:results}, was scored on it once more, and we label
+that result as a second look. Every experiment after the first scoring had its rules committed
+to the repository before it ran (\texttt{docs/experiment\_protocol.md}), so a lucky result could
+not be picked after the fact.
 
 \subsection{Features}
-\YOURWORDS{Feature groups and the leakage guarantee.}
+The model uses eight summaries of the site's own PM2.5 history, all known at 18:00 on day $D$: % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+today so far, the last six hours, today's worst hour, yesterday's mean, the change since
+yesterday, the 3-day and 7-day means, and the number of bad days in the past week. % src: src/features.py (PM_FEATURES)
+Multi-day means use full days up to $D-1$ plus today so far. Lags are taken on a complete daily % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+calendar, so a missing day gives an empty value rather than silently using an older row. Missing
+values are filled with the training median and flagged with an indicator, so the model can learn
+that ``no reading'' is itself informative.
+
+We also built weather (ERA5) and atmospheric-model (CAMS) features, averaged over the hours
+before 18:00, and calendar features. Neither helped on the folds, and the calendar features % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+caused harm: with one training Harmattan, month alone let a model learn ``December means
+unhealthy'' and miss almost every bad day in the June to August 2024 fold. % src: reports/results_feature_sets.csv (notebooks/03_models.ipynb)
+The final model therefore uses PM2.5 history only.
 
 \subsection{Models}
-\YOURWORDS{Naive rule, logistic regression, decision tree, random forest, gradient boosting, SVM;
-Pipelines fitted on training rows only.}
+We compared the rule ``tomorrow = today'' (warn if today's reading so far is above 35) with five % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+classical classifiers: logistic regression, a decision tree, a random forest, gradient boosting
+and a support vector machine with an RBF kernel. Each learned model is a scikit-learn Pipeline
+(median fill with missing-value flags, then scaling where the model needs it), so every
+preprocessing step is fitted on training rows only. Each family had a small grid of settings, including with and without class weighting, giving 80 % src: reports/results_cv.csv (scripts/train_final.py)
+set-ups in all. % src: reports/results_cv.csv (scripts/train_final.py)
+The ranking rule was fixed before the comparison: the best PR-AUC on the folds wins, but anything
+within 0.005 of the best counts as a tie; among ties, the best Brier skill wins, then the simplest % src: src/tuning.py (select_final)
+family. At the lecturer's request we also tested two small neural networks (multi-layer
+perceptrons) under the same rules, as a comparison only.
 
 \subsection{Derivations}
-% LO3: two derivations (M8, #15), e.g. the logistic-regression log-loss gradient and the Gini
-% impurity split criterion.
-\YOURWORDS{Derivation 1.}
+\textbf{Logistic regression.} For a site-day with feature vector $\mathbf{x}_i$ (after filling
+and scaling, $d=16$ inputs), the model gives % src: reports/derivation_checks.json (inputs)
+\begin{equation}
+p_i = \sigma(z_i) = \frac{1}{1+e^{-z_i}}, \qquad z_i = \mathbf{w}^\top\mathbf{x}_i + b .
+\end{equation}
+Here $z_i$ is the log-odds, $\log\frac{p_i}{1-p_i}$, so each weight is the change in log-odds
+for one standard deviation of its feature. Treating each label as a Bernoulli draw,
+$P(y_i\mid\mathbf{x}_i)=p_i^{y_i}(1-p_i)^{1-y_i}$. Taking minus the log and summing over days % src: reports/methods_derivations.md
+gives the log-loss; substituting $\log p_i = z_i-\log(1+e^{z_i})$ and % src: reports/methods_derivations.md
+$\log(1-p_i)=-\log(1+e^{z_i})$, % src: reports/methods_derivations.md
+\begin{equation}
+\ell(\mathbf{w},b) = \sum_{i=1}^{n}\left[\log\left(1+e^{z_i}\right) - y_i z_i\right]. % src: reports/methods_derivations.md
+\end{equation}
+scikit-learn adds an L2 penalty and minimises
+$J = \tfrac12\lVert\mathbf{w}\rVert^2 + C\,\ell$, with $C = 0.1$ chosen on the folds. % src: reports/selected_model.json (scripts/train_final.py)
+Differentiating one term with respect to $z_i$ gives
+$\frac{e^{z_i}}{1+e^{z_i}} - y_i = p_i - y_i$, and the chain rule through $z_i$ multiplies by
+$\mathbf{x}_i$, so
+\begin{equation}
+\nabla_{\mathbf{w}} J = \mathbf{w} + C\sum_{i=1}^{n}(p_i-y_i)\,\mathbf{x}_i . % src: reports/methods_derivations.md
+\end{equation}
+Each day nudges the weights by its error times its features: a missed bad day ($y_i=1$, small % src: reports/methods_derivations.md
+$p_i$) pulls the weights towards that day's pattern. The Hessian is
+$I + C\,X^\top S X$ with $S=\mathrm{diag}(p_i(1-p_i))$, which is positive definite, so $J$ is % src: reports/methods_derivations.md
+convex and the solver's minimum is the only one. The penalty matters here because the inputs move
+together (today, the last six hours and the 3-day mean are strongly correlated), and with only % src: reports/derivation_checks.json (rows)
+1,000 fitting days unpenalised weights would be unstable. % src: reports/derivation_checks.json (scripts/check_derivations.py)
+We checked the formula in code against finite differences (largest gap $3.3\times10^{-9}$) and % src: reports/derivation_checks.json (scripts/check_derivations.py)
+found the gradient at the fitted weights to be $1.1\times10^{-6}$, effectively zero. % src: reports/derivation_checks.json (scripts/check_derivations.py)
 
-\YOURWORDS{Derivation 2.}
+\textbf{The first split of a decision tree.} For a group with a share $p$ of bad days, Gini
+impurity is $G = 1 - p^2 - (1-p)^2 = 2p(1-p)$: 0 when the group is all one class, 0.5 when it is % src: reports/methods_derivations.md
+half and half. A tree tries every feature and every cut and keeps the one with the largest
+weighted drop,
+\begin{equation}
+\Delta G = G_{\text{parent}} - \frac{n_L}{n}G_L - \frac{n_R}{n}G_R .
+\end{equation}
+On the 1,000 fitting days, 29.8\% were bad, so $G_{\text{parent}}=0.418$. % src: reports/derivation_checks.json (scripts/check_derivations.py)
+The best cut is ``today so far $\le 34.5$''. The 706 days below it were 6.8\% bad ($G_L=0.127$); % src: reports/derivation_checks.json (scripts/check_derivations.py)
+the 294 above were 85\% bad ($G_R=0.255$). % src: reports/derivation_checks.json (scripts/check_derivations.py)
+So $\Delta G = 0.418 - 0.706\times0.127 - 0.294\times0.255 = 0.254$, and scikit-learn picks the % src: reports/derivation_checks.json (scripts/check_derivations.py)
+same split. The runner-up, the 7-day mean at 32.8, gives 0.248. % src: reports/derivation_checks.json (scripts/check_derivations.py)
+The most informative single question is ``is today already above about 35?'', which is the naive % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+rule. This explains why that rule is so hard to beat.
 
 \subsection{Threshold selection}
-\YOURWORDS{How the warning threshold was chosen on validation folds to meet the recall target.}
+The model outputs a probability; a warning needs a line. We pooled the out-of-fold predictions
+from the 13 folds and chose the highest threshold at which recall reached the target of 0.80. % src: reports/final_threshold.json (scripts/train_final.py)
+The result was 0.4995, with fold recall 0.80 and precision 0.78. % src: reports/final_threshold.json (scripts/train_final.py)
+The final model was then refitted on the training and validation seasons together and applied,
+unchanged, to the test season.

@@ -1,6 +1,18 @@
 % Owner: All. Length budget: 0.25 page.
-% Write in your own words. Replace every \YOURWORDS{...}.
 
 \section{Conclusion and Next Steps}
 \label{sec:conclusion}
-\YOURWORDS{What we built, what it achieved, what we would do next.}
+We built an evening warning of unhealthy air for Accra schools from open sensor data, and tested
+it as honestly as we could: split by season, with the test year locked, rules written before
+each experiment, and results reported by site. A regularised logistic regression on eight
+PM2.5-history features matched the strong rule ``tomorrow = today'' on catches, with fewer false
+alarms and much better calibrated chances. It did not reach its recall target on a cleaner test
+year, and it fails on bad days that give no sign the evening before, most visibly at the
+southern site. Five classical models, a neural network and eight other changes all landed in the
+same place, which suggests the limit is in the inputs, not the learner.
+
+Next we would: compare our sensors with the reference monitor at the US Embassy in Accra and
+apply a local correction; test tomorrow's weather \emph{forecasts}, which a user could have at
+18:00, as inputs for sudden bad days; re-test the per-site warning lines on the 2026/27 % src: docs/fairness.md (per-site lines)
+Harmattan; and ask school heads how they would act on a warning with a middling chance, to set the recall target
+with them rather than for them.
