@@ -18,5 +18,7 @@ decision time at 18:00.
 
 Last, I expanded the README so a new teammate could follow the data and the pipeline.
 
-My work is in pull request #38 (issues #1 to #5). Mubarak reviewed it and extended it in #39. I
+Mubarak reviewed my work and extended the pipeline. I
 presented slot 2, on data and features.
+
+Pull requests on GitHub: #38 (issues #1 to #5).
