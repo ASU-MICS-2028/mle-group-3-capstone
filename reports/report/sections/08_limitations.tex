@@ -17,9 +17,10 @@ trained on. With 48 bad test evenings, our intervals are wide: recall could plau
 from 0.32 to 0.78. The test season was also looked at more than once (Section~\ref{sec:methods}), % src: reports/results_final_ci.csv
 which we have labelled.
 
-\textbf{Costs not priced.} We ranked the errors but did not ask school heads how many false alarms
-they would accept to avoid one miss. The recall target of 0.80 is therefore our judgement, not % src: src/config.py (RECALL_TARGET)
-theirs.
+\textbf{No user was consulted.} We did not speak to a school head or a district health officer.
+The 18:00 timing, the wording of the advice and the recall target of 0.80 are therefore our % src: src/config.py (RECALL_TARGET)
+judgement, not theirs, and we did not price a miss against a false alarm. Talking to heads is the
+first piece of future work.
 
 \textbf{Coverage.} A school more than a few kilometres from a sensor gets a forecast for somewhere
 else. The website names the nearest sensor and its distance, and warns that beyond 5~km the air may differ. % src: site/assets/app.js (FAR_KM)

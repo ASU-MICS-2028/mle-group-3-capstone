@@ -98,7 +98,7 @@ The most informative single question is ``is today already above about 35?'', wh
 rule. This explains why that rule is so hard to beat.
 
 \subsection{Threshold selection}
-The model outputs a probability; a warning needs a line. We pooled the out-of-fold predictions
+The model outputs a probability, so a warning needs a cut-off. We pooled the out-of-fold predictions
 from the 13 folds and chose the highest threshold at which recall reached the target of 0.80. % src: reports/final_threshold.json (scripts/train_final.py)
 The result was 0.4995, with fold recall 0.80 and precision 0.78. % src: reports/final_threshold.json (scripts/train_final.py)
 The final model was then refitted on the training and validation seasons together and applied,

@@ -86,6 +86,12 @@ catch (`reports/experiments/d3_recall_targets.csv`).
 To be agreed with Mubarak before model selection (Week 12–13):
 
 - Minimum recall: 0.80 on the validation folds (`config.RECALL_TARGET`), matching the naive rule there.
+  Why 0.80: no published standard fixes a recall level for air-quality warnings, so this is our
+  judgement. The U.S. EPA judges warning programmes by probability of detection (recall) together
+  with the false-alarm rate, and warns that frequent false alarms make people ignore warnings
+  (source 5). A recent review reports a PM2.5 warning model in Seoul that kept detection at 80%
+  while cutting false alarms from 46% to 21% (source 6), so 80% is a level published warning
+  models reach.
 - Lowest acceptable precision: no formal floor was set. At recall 0.80 the folds gave precision 0.78 (`reports/final_threshold.json`), which we judged usable.
 - How the warning threshold on the model's probability will be chosen: on the validation
   folds only, never on the test set.
@@ -104,10 +110,9 @@ Out of scope:
 
 ## 8. User conversation (task P3)
 
-No conversation with a teacher or school head is recorded in the repository, so the timing,
-wording and recall target are the team's judgement; the report lists this as a limitation and a
-next step. [CHECK, Eric: if you did speak to someone, replace this paragraph with the date, their
-role and what they said.]
+We did not speak to a teacher or school head. The 18:00 timing, the wording of the advice and
+the recall target are the team's judgement. The report lists this as a limitation, and talking to
+school heads is the first piece of future work.
 
 ## Sources
 
@@ -120,3 +125,9 @@ role and what they said.]
    5 µg/m³ annual).
 4. US EPA, "Final updates to the Air Quality Index for particle pollution: fact sheet," Feb. 2024.
    https://www.epa.gov/system/files/documents/2024-02/pm-naaqs-air-quality-index-fact-sheet.pdf
+5. U.S. Environmental Protection Agency, *Guidelines for Developing an Air Quality (Ozone and
+   PM2.5) Forecasting Program*, EPA-456/R-03-002, June 2003.
+   https://www.airnow.gov/sites/default/files/2020-06/aq-forecasting-guidance-1016.pdf
+6. J. Xi and S. Chen, "Evaluating AI-based PM2.5 forecasts: from concentration accuracy to
+   pollution warnings and operational applications: a critical review," *Processes*, vol. 14,
+   no. 23, art. 3751, 2026. doi:10.3390/pr14233751

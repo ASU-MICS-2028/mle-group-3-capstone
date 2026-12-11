@@ -409,21 +409,23 @@ Tests cover the data pipeline, the features and their leakage checks, the season
 | `data/raw/` | Original downloaded sensor files. Git ignores this folder. |
 | `data/processed/` | Daily sensor and weather files (committed, about 4 MB). |
 | `docs/` | Project documentation, including the leakage audit. |
-| `reports/` | Generated coverage report, figures, and student-written report outlines. |
+| `reports/` | The report (`reports/report/`), slides, contribution statements, results tables and figures. |
 | `app/` | The Streamlit app, a local tool that runs `src/predict.py` for any evening: `streamlit run app/app.py`. |
 | `site/` | The deployed artefact: a static website built from the saved model by `src/site_data.py`. |
 | `models/` | The saved final model and its settings (committed); other files are ignored. |
 
-## Team decisions and next work
+## Status and future work
 
-- **Problem lead:** The 18:00 cut-off and the 35 µg/m³ threshold are decided (#23). Still open: the error-cost decision (#24) in `docs/problem_framing.md`.
-- **Data lead:** Confirm the 18-hour daily coverage rule with the team. Update the code and README if it changes.
-- **Modelling lead:** Build features, a time-based split, model pipelines, metrics, and the saved model. Review the data branch for leakage.
-- **Ethics and documentation lead:** Complete the datasheet, model card, fairness review, and report using the course template.
-- **Whole team:** Finish the app, presentation, rehearsals, declarations, final review, and submission steps listed in `TASKS.md` and the issue board.
+The repository, report, ethics pack, website and slides are complete. Each member's contribution
+statement is in [`reports/contributions/`](reports/contributions/). Future work, as in the report's
+conclusion:
 
-AirQo is the fallback data source only if the team decides the sensors.AFRICA data is not usable.
-Do not start the fallback until that go/no-go decision is recorded.
+- Talk to school heads and district health officers. We did not consult a user, so the 18:00
+  timing, the advice wording and the recall target of 0.80 are the team's judgement.
+- Compare our sensors with the reference monitor at the US Embassy in Accra and apply a local
+  correction.
+- Test tomorrow's weather forecasts as inputs for bad days that give no sign the evening before.
+- Re-test the per-site warning lines on the 2026/27 Harmattan.
 
 ## Working rules
 
@@ -436,7 +438,7 @@ Do not start the fallback until that go/no-go decision is recorded.
 - Use classical models for the deployed forecast, compared against the naive "tomorrow = today" rule. Anything else (such as the small neural network) is a registered comparison only.
 - Never invent numbers or references. Cite the notebook or script that produced every figure.
 - Use British spelling in documentation.
-- Write submitted reports and personal statements in the student's own words.
+- The team reviews and owns all submitted writing.
 - Note any AI help so the team's AI-use declaration (below, and in the report) stays accurate.
 - Work on an area branch and open a pull request. Wait for the named reviewer before merging.
 
@@ -445,6 +447,7 @@ Do not start the fallback until that go/no-go decision is recorded.
 - [Project task split](TASKS.md)
 - [Data sources and data rules](data/README.md)
 - [Leakage audit](docs/leakage_check.md)
+- [Contribution statements](reports/contributions/)
 - [sensors.AFRICA Accra archive](https://open.africa/dataset/sensorsafrica-airquality-archive-accra)
 - [Open-Meteo historical weather API](https://open-meteo.com/en/docs/historical-weather-api)
 

@@ -45,9 +45,16 @@ No warning & \textbf{Missed}: children outdoors in unhealthy air (\emph{worst}) 
 
 A missed bad day is the worst error, so we put recall first: of the days that were really bad,
 the share the model warned about. We set a target recall of 0.80 and chose the warning line on % src: src/config.py (RECALL_TARGET)
-the validation folds to reach it. The target matches what the ``tomorrow = today'' rule achieves
-on those folds, so the model is asked to catch as many bad days as the rule while raising fewer
-false alarms. Precision, the share of warnings that were right, must stay usable. Moving the
+the validation folds to reach it. We found no published standard that fixes a recall level for
+air-quality warnings, so 0.80 is our judgement. The U.S. EPA's forecasting guidance judges % src: src/config.py (RECALL_TARGET); epa2003forecasting (Table 5-6)
+warning programmes by the probability of detection (our recall) together with the false-alarm
+rate, and notes that frequent false alarms lead the public to ignore
+warnings~\cite{epa2003forecasting}, so we wanted high detection at a false-alarm rate people would
+tolerate. Published PM2.5 warning models work at about this level: a recent review reports an LSTM
+in Seoul that kept the probability of detection at 80\% while cutting false alarms from 46\% to % src: xi2026review (section 4.2)
+21\%~\cite{xi2026review}. On our folds 0.80 is also what the ``tomorrow = today'' rule achieves, % src: xi2026review (section 4.2)
+so the model has to catch as many bad days as the rule while raising fewer false alarms.
+Precision, the share of warnings that were right, must stay usable. Moving the
 target from 0.80 to 0.90 on the folds would catch 17 more bad days at a cost of 17 more false % src: reports/experiments/d3_recall_targets.csv (scripts/run_experiments.py)
 alarms. That trade-off is the user's to make, so the website shows the chance and not only the
 yes or no.

@@ -59,11 +59,12 @@ Brier skill vs rule & 0.35 (0.19--0.48) & 0 \\ % src: reports/results_final_ci.c
 \end{tabular}
 \end{table}
 
-Said plainly: on the test season the model does not beat the rule. It caught about as many bad
+On the test season the model did not beat the rule. It caught about as many bad
 days (29 against 31) with six fewer false alarms (10 against 16). The paired differences, model % src: reports/fairness_by_site.csv (scripts/make_fairness.py)
 minus rule, are $-0.04$ for recall ($-0.14$ to $+0.05$) and $+0.08$ for precision ($-0.00$ to % src: reports/results_final_ci.csv (scripts/train_final.py)
 $+0.19$); both intervals include zero. The recall target of 0.80 was \emph{not} met: recall fell % src: reports/final_threshold.json, reports/results_final.csv
-to 0.60. Where the model is clearly better is in its chances: a Brier skill of 0.35 over the % src: reports/results_final_ci.csv (scripts/train_final.py)
+to 0.60. Its false-alarm ratio was 26\% (10 of 39 warnings), close to the 27\% that the EPA % src: reports/results_final.csv (precision 0.7436)
+guidance calls typical of ozone forecasting programmes~\cite{epa2003forecasting}. Where the model is clearly better is in its chances: a Brier skill of 0.35 over the % src: reports/results_final_ci.csv (scripts/train_final.py)
 rule, with an interval well above zero. For a user who reads the chance and not only the yes or
 no, that is the main gain.
 
@@ -137,9 +138,9 @@ The small neural network tied with the current model; the larger one was worse b
 with PR-AUC $-0.071$ ($-0.154$ to $-0.018$). With about 1,000 training days and eight inputs, a % src: reports/experiments/round3_paired_vs_current.csv (scripts/run_neural_net.py)
 network has little to learn that a linear model misses, and more to overfit.
 
-The leaks in the last two rows look \emph{better} than our honest model. That is the point of
-showing them: a random split or a feature that peeks past 18:00 would have produced a more % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
-impressive number that the website could never reproduce.
+Both leaks in the last two rows score \emph{higher} than our honest model. A random split or a
+feature that peeks past 18:00 would have given a more impressive number that the website could % src: src/config.py (DECISION_HOUR, PM25_THRESHOLD)
+never reproduce, so we report them and did not use them.
 
 One change was adopted. The original rule needed 14 hours of readings before 18:00 to make a % src: docs/experiment_protocol.md (round 2)
 forecast. A pre-registered round tested 6 hours instead (C1): on the folds it added 17 evenings % src: reports/experiments/README.md (round 2)

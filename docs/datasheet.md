@@ -129,15 +129,11 @@ water and grow, so the sensor over-reads. Evidence we have:
 So our label means "the sensor's 24-hour mean is above 35", not "the air breached the national
 standard" (`docs/regulatory.md` §3.2).
 
-### Check against the US Embassy reference monitor (required by the brief)
-**Not done yet.** The brief asks for a comparison with the US Embassy reference monitor in Accra.
-Plan (Clifford + Kobina):
-1. Download the US Embassy Accra hourly PM2.5 for the same period (AirNow / State Department
-   archive). **CHECK:** source URL and licence.
-2. Daily-average both on Accra local days with the same 18-hour rule.
-3. Report the correlation, mean bias and the share of days both call "above 35" (`scripts/` +
-   a figure in `reports/figures/`).
-[TODO (Kobina): waiting on Clifford's check in issue #58 before filling this in.]
+### Check against the US Embassy reference monitor (future work)
+We did not compare our sensors with the US Embassy reference monitor in Accra before submission.
+It is listed as future work in the report's conclusion and the README. The plan: download the
+Embassy's hourly PM2.5 for the same period, average both on Accra local days with the same 18-hour
+rule, and report the correlation, the mean bias and the share of days both call "above 35".
 
 ## 4. Preprocessing, cleaning, labelling
 
