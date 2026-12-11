@@ -8,7 +8,8 @@
 \subsection{Model comparison on the validation folds}
 Table~\ref{tab:cv} shows the best set-up of each family on the 13 rolling folds. Every learned % src: reports/rolling_folds.csv
 model lands within about 0.01 PR-AUC of the rule ``tomorrow = today'' (0.884), except the % src: reports/results_cv.csv (scripts/train_final.py)
-decision tree and the SVM, which are below it. The top three are tied under our rule.
+decision tree and the SVM, which are below it. Fourteen set-ups from the top three families fall
+within the 0.005 tie margin. % src: reports/results_cv.csv (notebooks/04_validation.ipynb)
 Gradient boosting and a class-weighted logistic regression score highest, but their stated
 chances are poor: their Brier skill over the rule is 0.07 and 0.11. % src: reports/results_cv.csv (scripts/train_final.py)
 The selected model, a logistic regression with $C = 0.1$ and no class weighting, is within the % src: reports/selected_model.json
@@ -60,7 +61,7 @@ Brier skill vs rule & 0.35 (0.19--0.48) & 0 \\ % src: reports/results_final_ci.c
 \end{table}
 
 On the test season the model did not beat the rule. It caught about as many bad
-days (29 against 31) with six fewer false alarms (10 against 16). The paired differences, model % src: reports/fairness_by_site.csv (scripts/make_fairness.py)
+days (29 against 31) with six fewer false alarms (10 against 16). The paired differences, model % src: reports/results_final.csv (scripts/train_final.py)
 minus rule, are $-0.04$ for recall ($-0.14$ to $+0.05$) and $+0.08$ for precision ($-0.00$ to % src: reports/results_final_ci.csv (scripts/train_final.py)
 $+0.19$); both intervals include zero. The recall target of 0.80 was \emph{not} met: recall fell % src: reports/final_threshold.json, reports/results_final.csv
 to 0.60. Its false-alarm ratio was 26\% (10 of 39 warnings), close to the 27\% that the EPA % src: reports/results_final.csv (precision 0.7436)
