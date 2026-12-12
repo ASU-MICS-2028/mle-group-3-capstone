@@ -48,7 +48,7 @@ seasons. It can be changed with `--start-month` and
 python scripts/download_data.py
 python scripts/assess_data.py
 python scripts/build_data.py
-python scripts/download_weather.py
+python scripts/download_exogenous.py
 ```
 
 `scripts/assess_data.py` measures raw rows, valid P2 rows, date range, and the share
@@ -57,13 +57,13 @@ writes `reports/data_completeness.csv`; the measurements are generated from down
 files and must not be hand-edited.
 
 `scripts/build_data.py` converts source timestamps to `Africa/Accra`, keeps P2 only,
-and outputs `site,date,pm25_mean,n_readings,n_hours`. A day is currently considered
-adequate when readings cover at least 18 distinct local hours. This is a provisional
-75% coverage rule for team review; it must be agreed before final modelling. Rows for
+and outputs `site,date,pm25_mean,n_readings,n_hours`. A day counts only when
+readings cover at least 18 distinct local hours (75%), the completeness rule the US EPA
+uses for 24-hour PM2.5 averages (40 CFR Part 50, Appendix N). Rows for
 gaps between a sensor's first and last observed dates are retained with an empty mean.
 Negative, non-numeric, and non-finite PM2.5 readings are excluded, and so are readings
-above `config.PM25_MAX_VALID` (500 µg/m³, the PMS5003 sensor's effective range; provisional,
-to be confirmed in the datasheet). It also writes `data/processed/sites.csv` with each
+above `config.PM25_MAX_VALID` (500 µg/m³, the top of the PMS5003 sensor's effective range; every PM2.5
+row in the archive comes from a PMS5003, `docs/datasheet.md` §3). It also writes `data/processed/sites.csv` with each
 sensor's location id, coordinates and `colocation_group`.
 
 **Co-located sensors.** 4827, 4829, 4831 (and from late 2025, 4947, 4948, 4950) share one

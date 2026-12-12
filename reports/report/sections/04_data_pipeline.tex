@@ -30,7 +30,7 @@ day). Sensor 4829, for example, read mostly zero from December 2024 to March 202
 \item merges the Legon sensors into one site. On a day with three or more reporting, a sensor
 more than 5~\pmunit{} or 30\% from the group median is dropped; % src: data/README.md (co-located sensors)
 \item makes one row per site per day. A day's mean counts only if its readings cover at least
-18 of the 24 hours; % src: src/config.py (DAILY_MIN_HOURS)
+18 of the 24 hours, the U.S. EPA's completeness rule for daily PM2.5~\cite{epa40cfr50n}; % src: src/config.py (DAILY_MIN_HOURS)
 \item labels each row: 1 if the next day's mean is above 35~\pmunit{}. % src: src/config.py (PM25_THRESHOLD)
 \end{enumerate}
 We merged them because the three Legon sensors agreed almost perfectly (hourly correlation

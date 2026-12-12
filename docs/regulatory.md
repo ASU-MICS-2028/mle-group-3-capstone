@@ -119,8 +119,9 @@ What CC BY 4.0 s.3(a)(1) requires when we share the material, changed or not [6]
 - say it is licensed under CC BY 4.0 and link the licence text.
 s.3(a)(2) lets us meet these "in any reasonable manner based on the medium" [6].
 
-**CHECK (Clifford):** confirm the exact licence version on the openAFRICA dataset page in a browser;
-the page blocks scripts (Cloudflare check, #54), so we could not read it. `data/README.md` says "CC-BY" without a version.
+The openAFRICA catalogue record (read through its public API on 12 Dec 2026) gives the licence as
+"Creative Commons Attribution" (`cc-by`) with no version number. We give the attribution listed
+above, which is what CC BY 4.0 asks for.
 
 Proposed attribution block (README and app footer):
 

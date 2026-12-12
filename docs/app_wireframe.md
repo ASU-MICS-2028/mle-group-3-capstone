@@ -1,7 +1,7 @@
 # App wireframe — AirWatch Accra (task P4)
 
-Owner: Eric (Problem lead) · Reviewer: Kobina · Status: **first version built** (`app/app.py`,
-running on demo data and the naive rule)
+Owner: Eric (Problem lead) · Reviewer: Kobina · Status: the first sketch, kept to show how the app
+started. The built app now runs the saved model on real data; how to use it is in `docs/user_guide.md`.
 
 ## The one screen
 

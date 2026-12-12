@@ -34,8 +34,8 @@ BASELINE_METHOD = "Simple rule: tomorrow will be like today"
 MODEL_FILE = config.MODELS / "final_model.joblib"
 MODEL_META = config.MODELS / "final_model.json"
 DRIVERS_FILE = config.EXOGENOUS_FILE
-"""CAMS and weather up to the decision hour. Not weather_daily.csv: its full-day
-values include the hours after the decision, so a model reading them would leak."""
+"""CAMS and weather averaged over hours before the decision hour only, so nothing after
+18:00 on day D reaches the model."""
 TODAY_COLUMN = "pm25_to_cutoff"
 """Day D's mean PM2.5 from readings before ``config.DECISION_HOUR`` (src/data.py).
 The full-day mean of D is not known yet at the evening decision."""

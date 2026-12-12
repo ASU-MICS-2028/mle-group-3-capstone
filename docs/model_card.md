@@ -15,7 +15,7 @@ Reviewer: Eric · Issue: #21 · Status: **draft skeleton**
 | Model | Logistic regression (scikit-learn Pipeline: median imputer with missing-value indicators, standard scaler, classifier), C = 0.1, no class weighting | `reports/selected_model.json`; `src/models.py` |
 | Inputs | 8 features from the sensor's own PM2.5 history, all known at 18:00 on day D: `pm25_today`, `pm25_last6h`, `pm25_peak_hour`, `pm25_yesterday`, `pm25_change_1d`, `pm25_mean_3d`, `pm25_mean_7d`, `days_above_7d` | `reports/final_model_coefficients.csv`; `src/features.py` |
 | Output | A chance (0–1) that tomorrow's 24-hour mean PM2.5 at the sensor is above 35 µg/m³, and a warning when the chance is at least **0.4995** | `reports/final_threshold.json`; `src/config.py` (`PM25_THRESHOLD`) |
-| How the threshold was set | The highest threshold reaching recall 0.80 (`config.RECALL_TARGET`, **provisional** until P2, #24) on pooled validation-fold predictions (664 rows) | `reports/final_threshold.json`; `src/final.py` |
+| How the threshold was set | The highest threshold reaching recall 0.80 (`config.RECALL_TARGET`, agreed in #24; reasons in `docs/numbers_and_choices.md`) on pooled validation-fold predictions (664 rows) | `reports/final_threshold.json`; `src/final.py` |
 | Training data | All labelled site-days 2023-09-14 to 2025-03-17 (train + validation seasons), two sites | `src/final.py` (`run_final`); `reports/split_summary.csv` |
 | Chosen how | 80 candidates (5 model families × settings × weighting × 2 feature sets) on monthly expanding-window folds; ties within 0.005 PR-AUC broken by Brier skill, then simplicity | `src/tuning.py`; `notebooks/04_validation.ipynb`; PR #43 |
 | Developers | ICS553 Group 3, Ashesi University, Fall 2026. Modelling lead: Mubarak | `TASKS.md` |
@@ -137,8 +137,9 @@ season): 5.568_-0.206 goes from 0 to 2 of 9 scored bad days caught (false alarms
 - Two sites and one test season with 48 unhealthy days: wide intervals; treat per-site numbers as
   indicative.
 - The label depends on uncorrected low-cost sensors that over-read in humid air (`docs/datasheet.md`
-  §3); the sensor check against the US Embassy reference monitor is **not yet done**.
-- The 18:00 decision time is confirmed (#23); the recall target (0.80) is provisional (#24).
+  §3); we did not compare them with the US Embassy reference monitor (future work).
+- The 18:00 decision time (#23) and the recall target of 0.80 (#24) are team judgements; the
+  reasons are in `docs/numbers_and_choices.md`.
 - April–September 2025 is missing, so training holds only one full dry-to-wet transition (2024);
   the 2025 one falls in the gap.
 - We should check our sensors against an official reference monitor, add per-site thresholds or

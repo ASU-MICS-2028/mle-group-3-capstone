@@ -81,9 +81,9 @@ judgement and we did not interview a head. For scale: on the validation folds, m
 from 0.80 to 0.90 costs 17 more false alarms for 17 more catches, about one false alarm per extra
 catch (`reports/experiments/d3_recall_targets.csv`).
 
-## 6. Target to agree with the Modelling lead
+## 6. Target agreed with the Modelling lead
 
-To be agreed with Mubarak before model selection (Week 12–13):
+Agreed with Mubarak before model selection (#24):
 
 - Minimum recall: 0.80 on the validation folds (`config.RECALL_TARGET`), matching the naive rule there.
   Why 0.80: no published standard fixes a recall level for air-quality warnings, so this is our
