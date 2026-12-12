@@ -458,14 +458,4 @@ conclusion:
 
 ## AI-use declaration
 
-Declared under the course AI policy (project brief, section 9). We used AI assistants (Claude and Claude Code from Anthropic,
-and Google Gemini) to scaffold the repository, to draft and debug the code in `src/`, `scripts/`,
-the notebooks, the tests, the Streamlit app and the website, to draft document skeletons, to check
-quoted figures against the repository, and to draft the text of the report, the documents and the
-slides from our results files and notes. The team reviewed, corrected and edited every part, and
-all design decisions, analysis and writing are owned by the team.
-
-- Every number in the documents is traced to the notebook, script or results file that produced
-  it; `src/report_check.py` checks the report's numbers against their sources.
-- No private or personal data were uploaded to any AI tool. The sensor and weather data are public
-  open data.
+We used Claude and Claude Code (Anthropic) and Google Gemini for research, explanations, debugging code, and drafting and editing text. All design decisions, analysis and writing were reviewed and owned by the team. No private or personal data were uploaded to any AI tool.
