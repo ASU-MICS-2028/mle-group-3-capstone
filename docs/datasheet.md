@@ -5,8 +5,7 @@ Issue: #16 · Status: **draft skeleton**
 
 > Follows the question set of Gebru et al., "Datasheets for Datasets" (2021): motivation,
 > composition, collection, preprocessing, uses, distribution, maintenance.
-> Facts are filled in from the pipeline and cite the file that holds them. Items marked **CHECK (Clifford)**
-> need the Data lead to confirm against the downloaded files, which are not in the repository.
+> Facts are filled in from the pipeline and cite the file that holds them.
 
 **The dataset in one line.** One row per sensor site per day in Greater Accra, September 2023 to
 October 2026: the day's mean PM2.5 from sensors.AFRICA low-cost sensors, decision-time PM2.5
@@ -19,7 +18,7 @@ summaries up to 18:00, quality flags, and CAMS/ERA5 weather drivers. Built by
 |---|---|
 | For what purpose was the dataset created? | To train and evaluate a next-day warning of unhealthy PM2.5 for schools in Accra (`README.md`). Right now, there isn't a free, neighbourhood-level next-day air quality warning for Accra: the EPA posts current readings, not tomorrow's forecast (Ghana Air Quality Portal checked by Kobina, 5 Dec 2026: no next-day forecast). Our dataset tries to fill that gap so schools can plan ahead. |
 | Who created it? | ICS553 Group 3, Ashesi University, Fall 2026. Pipeline by Clifford (#38) and Mubarak (#39). The underlying readings are from sensors.AFRICA. |
-| Who funded it? | No funding. The source sensors are run by sensors.AFRICA. **CHECK (Clifford):** who funds and hosts the Accra sensors, from the openAFRICA page. |
+| Who funded it? | No funding. The sensors are run by sensors.AFRICA, which publishes the archive on openAFRICA (author "Sensors Africa" in the catalogue record, read 12 Dec 2026). The record does not say who funds the Accra sensors. |
 
 ## 2. Composition
 
@@ -43,8 +42,9 @@ co-location group.
 Source: `reports/data_completeness.csv` (`scripts/assess_data.py`); positions from
 `data/processed/sites.csv` (`scripts/build_data.py`). So the archive has only **three** positions in
 three years, and only two have enough data to model. These sensor ids have rows but **no** PM2.5 (P2)
-readings: 4828, 4832, 4834, 4848, 4907, 4909, 4913, 4915, 4917, 4919, 4921 and 4949; **CHECK (Clifford):** say what they measure
-(probably temperature/humidity).
+readings: 4828, 4832, 4834, 4848, 4907, 4909, 4913, 4915, 4917, 4919, 4921 and 4949. They are the
+temperature and humidity units (DHT22) that sit beside the particle sensors: every row they have is
+`temperature` or `humidity`, apart from five stray PM rows from 4949 (counted over all raw files).
 
 The two modelled positions are about 9.5 km apart (straight-line distance between the two
 coordinates; `docs/fairness.md`).
@@ -90,10 +90,13 @@ around those two spots; anyone living far away gets nothing from it.
 ## 3. Collection process
 
 - **Instrument.** Low-cost optical particle sensors. `config.PM25_MAX_VALID` records the
-  Plantower PMS5003 (effective range 0–500 µg/m³). **CHECK (Clifford):** confirm the model for every
-  sensor id from the archive or sensors.AFRICA documentation.
+  Plantower PMS5003 (effective range 0–500 µg/m³). Checked over all raw files: 99% of PM2.5 rows are
+  labelled `pms5003`; the other 1% (82,564 rows from sensors at the north position) are labelled
+  `DHT22`, a temperature and humidity sensor that cannot measure particles, so the label is wrong
+  in the archive. The pipeline picks PM2.5 by `value_type` (P2), not by sensor type.
 - **Sampling.** Readings every few minutes (about 2,200 PM2.5 rows per sensor per day in full
-  months, `reports/data_completeness.csv`). **CHECK (Clifford):** the nominal interval.
+  months, `reports/data_completeness.csv`). In November 2025 the median gap between PM2.5 readings
+  was about 33 seconds for sensors 4827, 4829, 4831 and 4833, and 337 seconds for 4947, 4948 and 4950.
 - **Time frame.** Readings September 2023 – October 2026 (`config.DEFAULT_START_MONTH`,
   `DEFAULT_END_MONTH`). Three Harmattan seasons: 2023/24, 2024/25, 2025/26.
 - **Who collected it.** sensors.AFRICA (Code for Africa). We downloaded the monthly archive files
@@ -141,8 +144,8 @@ All in code (`src/data.py`, `scripts/build_data.py`); raw files are never edited
 1. Keep PM2.5 (`value_type` P2) only; drop negative, non-numeric and non-finite values and readings
    above 500 µg/m³ (`config.PM25_MAX_VALID`).
 2. Convert timestamps to `Africa/Accra`; group by sensor and local day.
-3. A day counts only if readings cover at least 18 distinct hours (`config.DAILY_MIN_HOURS`,
-   provisional).
+3. A day counts only if readings cover at least 18 distinct hours (`config.DAILY_MIN_HOURS`, the
+   US EPA's 75% completeness rule for 24-hour PM2.5 averages).
 4. Fault checks per sensor-day, recorded in `qc_flag`: `stuck_zero`, `flatline`, `spike`
    (thresholds in `src/config.py`, `QC_*`).
 5. Merge co-located sensors into one site by position; with 3+ sensors, drop a sensor more than
@@ -173,7 +176,7 @@ committed.
   the sources with the scripts. Derived site-day values **are** in the repo
   (`reports/test_predictions.csv`, and the built daily files once committed, #35), so the
   attribution below applies to the repo too.
-- Source licences: sensors.AFRICA archive CC BY (`data/README.md`; version **CHECK (Clifford)**);
+- Source licences: sensors.AFRICA archive CC BY, no version given in the openAFRICA record (`data/README.md`);
   Open-Meteo data CC BY 4.0; CAMS and ERA5 under the Copernicus licence. What attribution we owe
   is in `docs/regulatory.md` §4.
 

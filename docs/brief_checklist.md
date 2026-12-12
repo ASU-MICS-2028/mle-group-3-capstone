@@ -1,78 +1,54 @@
-# Brief and rubric checklist (internal)
+# Brief and rubric: where each item is
 
-Internal planning aid, not a submitted deliverable. Source: the ICS553 Final Project brief
-(`ICS553_Final_Project.pdf`, shared by the lecturer). Check the PDF itself before relying on
-any line here.
+Each line of the ICS553 Final Project brief (§5 deliverables, §7 rubric, §9 AI policy) and the
+place in this repository that answers it.
 
-## Key dates
+## Assessment rubric (100 points)
 
-| Date | Milestone | Expected by then |
+| Criterion | Points | Evidence |
 |---|---|---|
-| Fri 20 Nov | Mid-check | Data in hand, EDA done, baseline model running |
-| Week 12 | — | Feature engineering, at least 4 models compared |
-| Fri 4 Dec | Project clinic | Validation, fairness analysis, first full report draft |
-| Fri 11 Dec | Code repo due | Repo, report draft, ethics pack, artefact complete |
-| 14–18 Dec | Presentations | Slides, live defence, final report |
+| A. Problem framing | 10 | `docs/problem_framing.md` (decision-maker, decision, label, cost of each error); the report's Problem Formulation and Cost Matrix section; every chosen number explained in `docs/numbers_and_choices.md` |
+| B. Presentation | 10 | `reports/presentation/AirWatch_Accra_talk.pptx` (17 slides, every member presents a section, references slide, AI-use declaration on the last slide) |
+| C. Technical understanding | 20 | Two derivations (logistic regression gradient, Gini split) in the report's Methods section, checked against the fitted models by `scripts/check_derivations.py` (`reports/derivation_checks.json`); leakage audit `docs/leakage_check.md` |
+| D. Technical report | 20 | `reports/report/AirWatch_Accra_technical_report.pdf` (8 pages, IEEE format, all sections below); every number tagged with its source and checked by `scripts/check_report_sources.py` |
+| E. Code submission | 20 | `README.md` (end-to-end reproduction), `requirements.txt`, `scripts/run_all.sh`, `src/`, notebooks 01 to 06, 132 tests run by GitHub Actions (`.github/workflows/tests.yml`) |
+| F. Deployment and usable artefact | 10 | Website https://asu-mics-2028.github.io/mle-group-3-capstone/ (live page refreshed every 3 hours), Streamlit app `app/app.py`, plain-language `docs/user_guide.md` |
+| G. Process and contribution | 10 | Pull request and review history on GitHub, closed issues, `reports/contributions/` (one statement per member) |
 
-## Assessment rubric (100 points = 40% of the course)
+## Learning outcomes
 
-| Criterion | Points | Main evidence in this repo | Issues |
-|---|---|---|---|
-| A. Problem framing | 10 | `docs/problem_framing.md`, report Problem formulation & cost matrix | #23, #24 |
-| B. Presentation | 10 | Slides, six slots, every member speaks | #32 |
-| C. Technical understanding | 20 | Oral defence: everyone explains the whole system and both derivations | #15, #32 |
-| D. Technical report | 20 | 8–12 page IEEE-style PDF with every required section (below) | #22, #31 |
-| E. Code submission | 20 | README that reproduces end to end, `requirements.txt`, data code, notebooks, tests | #6, #34 |
-| F. Deployment & usable artefact | 10 | Streamlit app a non-expert can run from the README | #27, #28, #29 |
-| G. Process & contribution | 10 | PR and review history, ½-page contribution statements | #33 |
-
-## Learning outcomes to make visible
-
-| LO | What the brief asks for | Where it lives |
+| LO | Brief asks for | Evidence |
 |---|---|---|
-| LO1 | Decision, label, cost of errors, task type justified | Problem framing (#23, #24) |
-| LO2 | Reproducible pipeline: data prep, features, model selection, evaluation, basic deployment | `src/`, notebooks, `scripts/run_all.sh` (#6) |
-| LO3 | Derive at least two methods we use, with the maths | Methods section (#15) |
-| LO4 | Right metrics, diagnostic plots, honest validation, uncertainty | #9, #11, #12, #13, #14 |
-| LO5 | Datasheet, Model Card, disaggregated metrics, harm analysis, regulatory mapping, one mitigation | #16–#21 |
-| LO6 | Report, user-facing explainer, clear talk with Q&A | #29, #31, #32 |
-| LO7 | Ground 3–5 methodological choices in the literature | Related work (#22) |
+| LO1 | Decision, label, cost of errors, task type | `docs/problem_framing.md`, report Problem Formulation section |
+| LO2 | Reproducible pipeline to a basic deployment | `scripts/run_all.sh`, `src/`, website and app |
+| LO3 | Derive two methods we use | Report Methods section, `scripts/check_derivations.py` |
+| LO4 | Right metrics, diagnostics, honest validation, uncertainty | PR-AUC and recall, season split, 13 rolling folds, week-block bootstrap intervals (`reports/results_final_ci.csv`), `notebooks/06_diagnostics.ipynb` |
+| LO5 | Datasheet, model card, disaggregated metrics, harm analysis, regulation, a mitigation | `docs/datasheet.md`, `docs/model_card.md`, `docs/fairness.md` §2 (by site and season) and §2.3 (per-site threshold mitigation), `docs/regulatory.md` |
+| LO6 | Report, user-facing explainer, talk | Report PDF, website "why this forecast" panel, `docs/user_guide.md`, slides |
+| LO7 | Ground methodological choices in the literature | Report Related Work section; sources for each choice in `docs/numbers_and_choices.md` |
 
 ## Required report sections (brief §5)
 
-- [ ] Abstract
-- [ ] Introduction
-- [ ] Related work (LO7)
-- [ ] Problem formulation & cost matrix
-- [ ] Data & pipeline
-- [ ] Methods (with derivations)
-- [ ] Results & diagnostics
-- [ ] Discussion, including the Ethical & fairness review
-- [ ] Limitations
-- [ ] Conclusion
-- [ ] **Reproducibility statement** (no issue owns this yet; suggest Data + Modelling leads with #6)
-- [ ] AI-use declaration
-- [ ] References
-- [ ] Appendix
+- [x] Abstract
+- [x] Introduction
+- [x] Related work
+- [x] Problem formulation and cost matrix
+- [x] Data and pipeline
+- [x] Methods, with two derivations
+- [x] Results and diagnostics
+- [x] Discussion, including the ethical and fairness review
+- [x] Limitations
+- [x] Conclusion
+- [x] Reproducibility statement
+- [x] AI-use declaration
+- [x] References
+- [x] Appendix
 
-## Other required deliverables
+## Other deliverables
 
-- [ ] Ethics pack: Datasheet, Model Card, disaggregated fairness results, proxy analysis, regulatory mapping
-- [ ] `data/` note on where the data comes from (no private data committed)
-- [ ] ½-page contribution statement per member, submitted with the repo
-- [ ] AI-use declaration in **every** deliverable. Brief §9: a missing declaration is treated as
-      an academic-honesty violation. Format:
-      "AI-use declaration: We used [tool(s)] for [purpose(s)]. All design decisions, analysis and
-      writing were reviewed and owned by the team. No private or personal data were uploaded to
-      any AI tool."
-
-## Points from the data review that affect grading
-
-Full write-up and proposed changes: Roadmap #35 comment (29 Nov). Implemented on `data/review-fixes`.
-
-
-- Three of the four main sensors (4827, 4829, 4831) share one position and read almost the same
-  values. Per-site fairness (LO5) effectively compares two places, and pooled results count one
-  place three times. State this in Data, Results and Limitations whichever way the team decides.
-- The prediction cutoff time is not yet recorded. Until it is, the leakage audit cannot sign off
-  same-day features, which the naive baseline and most features depend on.
+- [x] Ethics pack: datasheet, model card, disaggregated fairness results, proxy analysis
+  (`docs/fairness.md` §3), regulatory mapping
+- [x] `data/README.md`: where the data come from and their licences; no private data committed
+- [x] Deployment artefact and slides
+- [x] AI-use declaration in the brief's format in the README, the report and the slides
+- [x] Contribution statements, one per member (`reports/contributions/`)

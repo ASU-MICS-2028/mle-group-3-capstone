@@ -37,16 +37,23 @@ Every part of the pipeline is in `main`: download and cleaning, labels and the s
 decision-time features, five models against the naive rule, rolling validation, the final model
 scored on the 2025/26 test season (more than once in the end; every later look is labelled), diagnostics, two derivations, the fairness review, the
 website (the deployed artefact, https://asu-mics-2028.github.io/mle-group-3-capstone/) and the
-Streamlit app (a local tool that runs the model for any evening). The [Roadmap (#35)](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/35)
-tracks what is left.
+Streamlit app (a local tool that runs the model for any evening). Future work is listed under
+[Status and future work](#status-and-future-work).
 
 To rebuild everything, see [Reproduce end to end](#reproduce-end-to-end).
 
 ## How the pieces fit together
 
-Who hands what to whom. Numbers are GitHub issues; the [Roadmap (#35)](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/35) lists all 34, and the team board has an interactive map of every task.
+![AirWatch Accra architecture: sources, data pipeline, modelling, checks and delivery](docs/architecture/architecture.png)
 
-**Critical path** (any delay here delays everything): #1 → #2 → #8 → #9 → #11 → #12 → #13 → #28.
+The editable source is [`docs/architecture/architecture.drawio`](docs/architecture/architecture.drawio)
+(open it in draw.io or diagrams.net). Why each number in the pipeline was chosen, and which come
+from a published source, is in [`docs/numbers_and_choices.md`](docs/numbers_and_choices.md).
+
+### How the team split the work
+
+Who handed what to whom while building it. Numbers are GitHub issues, all closed; the
+[Roadmap (#35)](https://github.com/ASU-MICS-2028/mle-group-3-capstone/issues/35) lists them.
 
 ```mermaid
 flowchart TB
@@ -57,7 +64,7 @@ flowchart TB
   end
   subgraph C["Clifford · Data lead"]
     D1["Download + check<br/>(#1)"] --> D2["Clean → daily_pm25.csv<br/>(#2)"]
-    D3["Weather (#3)"]
+    D3["Weather + dust drivers (#3)"]
   end
   subgraph M["Mubarak · Modelling lead"]
     M1["Label + time split<br/>(#8)"] --> M4["Baselines + 5 models<br/>(#9 #10 #11)"] --> M5["Validation (#12)"] --> M6["Final model<br/>+ threshold (#13)"]
@@ -116,14 +123,11 @@ Sensor 4847 has much less usable data.
 These are measurements from the selected period, not a claim that every day is complete.
 Run the assessment script after downloading data to regenerate the report.
 
-### Weather
+### Weather and dust
 
-Weather comes from the [Open-Meteo historical weather archive](https://open-meteo.com/en/docs/historical-weather-api).
-The script uses the Accra coordinates in `src/config.py` and the `Africa/Accra` timezone.
-It does not need an API key.
-
-The weather output columns are `date`, `temperature_mean_c`, `relative_humidity_mean_pct`, `precipitation_mm`,
-`wind_speed_mean_kmh`, and `wind_direction_dominant_deg`.
+`scripts/download_exogenous.py` fetches hourly ERA5 weather and CAMS dust and PM2.5 for each sensor
+position from Open-Meteo (no API key), and averages only the hours before 18:00 on each day.
+That file, `data/processed/exogenous_daily.csv`, is the only weather input the model sees.
 
 ### Data files and columns
 
@@ -134,7 +138,6 @@ The weather output columns are `date`, `temperature_mean_c`, `relative_humidity_
 | `data/processed/daily_pm25.csv` | `site`, `date`, `pm25_mean`, then `n_readings`, `n_hours`, `n_hours_to_cutoff`, the decision-time columns `pm25_to_cutoff`, `pm25_last6h`, `pm25_peak_hour`, and `n_sensors`. By default `site` is a position name such as `5.651_-0.186` (co-located sensors averaged); with `--no-merge-colocated` it is the sensor id. |
 | `data/processed/exogenous_daily.csv` | Per site and day: CAMS PM2.5/dust/AOD and ERA5 humidity, temperature, dew point, rain and wind, averaged over hours before the decision hour. |
 | `data/processed/sites.csv` | One row per PM2.5 sensor: `site`, `location`, `lat`, `lon`, `colocation_group`. |
-| `data/processed/weather_daily.csv` | One row per Accra date, with the weather columns listed above. |
 
 The raw archive files are large (about 2 GB) and are not committed. The processed files are committed.
 Download them with the scripts below. The completeness report and generated charts are tracked in Git.
@@ -145,8 +148,8 @@ The data code keeps `P2` readings only. It converts timestamps to Accra time bef
 It drops missing, non-numeric, non-finite, and negative PM2.5 values.
 Readings above 500 µg/m³ (`config.PM25_MAX_VALID`, the top of the sensor's range) are dropped as implausible.
 
-The current daily coverage rule requires readings in **18 distinct local hours**.
-That is 75% of the day. It is a provisional rule and needs team approval.
+A day counts only if readings cover **18 distinct local hours** (75% of the day), the same
+completeness rule the US EPA uses for 24-hour PM2.5 averages (40 CFR Part 50, Appendix N).
 The code keeps days below the rule, but leaves their `pm25_mean` empty.
 The `n_readings` and `n_hours` columns help explain why a day was kept or blanked.
 
@@ -169,8 +172,7 @@ The deployed model is classical (logistic regression). A small neural network wa
 
 The decision time is **18:00 on day D** (`config.DECISION_HOUR`, agreed in #23).
 Features for day D use readings before 18:00 (`pm25_to_cutoff`, `pm25_last6h`, `pm25_peak_hour`)
-and full days up to D−1. The full-day values of day D, and `weather_daily.csv`, include readings
-from later that night, so they are never model inputs.
+and full days up to D−1. The full-day values of day D include readings from later that night, so they are never model inputs.
 See [docs/leakage_check.md](docs/leakage_check.md).
 
 ## Set up the project
@@ -254,7 +256,6 @@ python scripts/download_data.py
 python scripts/assess_data.py
 python scripts/build_data.py
 python scripts/download_exogenous.py
-python scripts/download_weather.py
 python scripts/create_eda_figures.py
 ```
 
@@ -275,8 +276,7 @@ The scripts make these outputs:
 2. `scripts/assess_data.py` writes `reports/data_completeness.csv`.
 3. `scripts/build_data.py` writes `data/processed/daily_pm25.csv` and `data/processed/sites.csv`.
 4. `scripts/download_exogenous.py` writes `data/processed/exogenous_daily.csv` (CAMS and ERA5, decision-time only). Use this for model features.
-5. `scripts/download_weather.py` writes `data/processed/weather_daily.csv` (full-day values; for EDA only, not features).
-6. `scripts/create_eda_figures.py` writes charts under `reports/figures/`.
+5. `scripts/create_eda_figures.py` writes charts under `reports/figures/`.
 
 `scripts/run_all.sh` runs these and every modelling step in one go.
 
@@ -360,7 +360,7 @@ python scripts/train_final.py          # or run notebooks/05_final.ipynb
 ```
 
 Chooses the warning threshold on the validation folds to reach `config.RECALL_TARGET`
-(0.80, provisional until P2), refits the selected model on 2023/24 + 2024/25, scores the
+(0.80; reasons in [docs/numbers_and_choices.md](docs/numbers_and_choices.md)), refits the selected model on 2023/24 + 2024/25, scores the
 test season once, and saves `models/final_model.joblib` + `models/final_model.json` (read by
 `src/predict.py`). Outputs: `reports/results_final.csv`, `reports/results_final_ci.csv`,
 `reports/test_predictions.csv`, `reports/final_threshold.json`,
@@ -401,13 +401,13 @@ Tests cover the data pipeline, the features and their leakage checks, the season
 |---|---|
 | `src/config.py` | Shared paths, timezone, threshold, coverage setting, and source locations. |
 | `src/data.py` | Reads raw P2 data and builds daily sensor tables. |
-| `src/weather.py` | Downloads and shapes daily Open-Meteo weather. |
+| `src/exogenous.py` | Fetches CAMS dust and ERA5 weather per site, cut off at 18:00. |
 | `src/eda.py` | Loads the daily table and makes EDA figures. |
 | `scripts/` | Command-line data and figure workflows. |
 | `notebooks/` | Numbered notebooks that import reusable code from `src/`. |
 | `tests/` | Automated tests for shared project code. |
 | `data/raw/` | Original downloaded sensor files. Git ignores this folder. |
-| `data/processed/` | Daily sensor and weather files (committed, about 4 MB). |
+| `data/processed/` | Daily sensor, driver and site files (committed). |
 | `docs/` | Project documentation, including the leakage audit. |
 | `reports/` | The report (`reports/report/`), slides, contribution statements, results tables and figures. |
 | `app/` | The Streamlit app, a local tool that runs `src/predict.py` for any evening: `streamlit run app/app.py`. |
@@ -450,6 +450,8 @@ conclusion:
 - [Project task split](TASKS.md)
 - [Data sources and data rules](data/README.md)
 - [Leakage audit](docs/leakage_check.md)
+- [Why each number: sources and judgement calls](docs/numbers_and_choices.md)
+- [Rubric map: where each brief item is](docs/brief_checklist.md)
 - [Technical report (PDF)](reports/report/AirWatch_Accra_technical_report.pdf)
 - [Presentation slides](reports/presentation/AirWatch_Accra_talk.pptx)
 - [Contribution statements](reports/contributions/)

@@ -6,12 +6,11 @@ cd "$(dirname "$0")/.."
 export PYTHONPATH="$PWD"  # absolute: notebook kernels start inside notebooks/
 
 if [ ! -f data/processed/daily_pm25.csv ]; then
-  echo "== Data: download, check, clean, drivers, weather"
+  echo "== Data: download, check, clean, CAMS and ERA5 drivers"
   python scripts/download_data.py      # 403? See README "Reproduce end to end".
   python scripts/assess_data.py
   python scripts/build_data.py
   python scripts/download_exogenous.py
-  python scripts/download_weather.py
 else
   echo "== Data: using the existing data/processed/ files"
 fi

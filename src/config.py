@@ -73,9 +73,10 @@ TEST_START = "2025-09-01"
 
 RECALL_TARGET = 0.80
 """Share of unhealthy days the warning must catch, used to set the probability
-threshold on validation folds (M6). PROVISIONAL: matches the naive rule's recall on
-the validation folds until the Problem lead's cost matrix and recall floor are agreed
-(P2, #24). Change it here; scripts/train_final.py picks it up."""
+threshold on validation folds (M6). Our judgement, agreed in #24: no standard fixes a
+recall level for air-quality warnings; the US EPA judges warnings by detection rate and
+false alarms together, published PM2.5 warning models reach 80% detection, and 0.80 is
+what the naive rule reaches on our folds (docs/numbers_and_choices.md)."""
 
 MIN_SITE_LABELLED_DAYS = 100
 """Sites with fewer labelled days than this are left out of modelling (sensor 4847
@@ -124,14 +125,16 @@ SEASON_LABELS = ("2023/24", "2024/25", "2025/26")
 # catalog, then copied byte-for-byte into DATA_RAW.
 
 PM25_VALUE_TYPE = "P2"
-DAILY_MIN_HOURS = 18  # Provisional: 75% of local hours; confirm with the team.
+DAILY_MIN_HOURS = 18
+"""A day's mean counts only with readings in 18 of 24 local hours (75%): the US EPA's
+completeness rule for 24-hour PM2.5 averages (40 CFR Part 50, Appendix N)."""
 
 PM25_MAX_VALID = 500.0
 """µg/m³. Readings above this are dropped as physically implausible for these sensors.
 
 The Plantower PMS5003 used by sensors.AFRICA has an effective range of 0–500 µg/m³
-(manufacturer datasheet). Provisional; confirm with the team and record it in the
-datasheet (E1).
+(manufacturer datasheet). Every PM2.5 row in the raw archive comes from a PMS5003
+(docs/datasheet.md section 3).
 """
 
 MERGE_COLOCATED_SENSORS = True
